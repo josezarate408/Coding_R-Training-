@@ -11,6 +11,9 @@ BOOK = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BOOK)
 SRC = os.path.join(BOOK, 'src')
 OUT = os.path.join(ROOT, 'chapters')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pieces
+CHUNK = re.compile(r'^```\{r([^\n]*)\}\n(.*?)^```', re.S | re.M)
 TOC = yaml.safe_load(open(os.path.join(BOOK, 'toc.yml')))
 CHS = [dict(c, part=p['name']) for p in TOC['parts'] for c in p['chapters']]
 for c in CHS:
@@ -34,19 +37,26 @@ opts_chunk$set(comment = "", fig.width = 6.4, fig.height = 4, dpi = 144, fig.ali
 '''
 
 
-def knit(c):
+def knit(c, blocks):
     figdir = f"figures/ch{c['n']:02d}-"
     md = os.path.join(BOOK, '.cache', c['file'] + '.md')
     os.makedirs(os.path.dirname(md), exist_ok=True)
     for f in os.listdir(os.path.join(ROOT, 'figures')) if os.path.isdir(os.path.join(ROOT, 'figures')) else []:
         if f.startswith(f"ch{c['n']:02d}-"):
             os.remove(os.path.join(ROOT, 'figures', f))
+    # leave a marker after every example; the piece-by-piece explanations go there
+    k = [-1]
+    def mark(m):
+        k[0] += 1
+        return m.group(0) + (f"\n\n<!--PIECES {k[0]}-->\n" if k[0] in blocks else '')
+    tmp = os.path.join(BOOK, '.cache', c['file'] + '.Rmd')
+    open(tmp, 'w').write(CHUNK.sub(mark, open(c['src']).read()))
     r = KNIT_SETUP + f'''
 opts_knit$set(base.dir = "{ROOT}/", root.dir = "{ROOT}")
 opts_chunk$set(fig.path = "{figdir}")
 options(readr.show_col_types = FALSE, dplyr.summarise.inform = FALSE)
 set.seed(2024)
-knit("{c['src']}", output = "{md}", quiet = TRUE, envir = new.env())
+knit("{tmp}", output = "{md}", quiet = TRUE, envir = new.env())
 '''
     p = subprocess.run(['Rscript', '-e', r], capture_output=True, text=True, env=dict(os.environ, LC_ALL='C.UTF-8'))
     if p.returncode:
@@ -215,9 +225,17 @@ def h2_from(raw, tag):
 
 
 def build_chapter(c, search):
-    md = knit(c)
-    body, toc = postprocess(pandoc(md), c)
     quiz, recall, chs, terms = extras(c)
+    items = [dict(id=f"{c['n']:02d}-{k}", code=m.group(2)) for k, m in enumerate(CHUNK.finditer(open(c['src']).read())) if 'include=FALSE' not in m.group(1)]
+    sols = [dict(id=f"{c['n']:02d}-c{k}", code=x['solution']) for k, x in enumerate(chs)]
+    tok = pieces.parse(items + sols)
+    blocks = {int(z['id'][3:]): pieces.block(tok[z['id']], z['code'], z['id'], open_=c['n'] <= 2) for z in items}
+    for x, z in zip(chs, sols):
+        x['pieces'] = pieces.block(tok[z['id']], z['code'], z['id'], open_=True)
+    pieces.check()
+    md = knit(c, blocks)
+    body, toc = postprocess(pandoc(md), c)
+    body = re.sub(r'<!--PIECES (\d+)-->', lambda m: blocks[int(m.group(1))], body)
     em = end_matter(c, quiz, recall, chs, terms)
     for hid, t in re.findall(r'<h2 id="([^"]+)" class="unnumbered">(.*?)</h2>', em):
         toc.append((2, hid, '', t))
@@ -233,6 +251,7 @@ def build_chapter(c, search):
         head += '<ol class="path" aria-label="Where this chapter fits">' + ''.join(f'<li{" class=on aria-current=step" if c["n"] in s else ""}>{t}</li>' for t, s in steps) + '</ol>'
     if c.get('goals'):
         head += '<div class="goals"><p>By the end you can</p><ul>' + ''.join(f'<li>{g}</li>' for g in c['goals']) + '</ul></div>'
+    head += '<p><button id="allp" class="try" type="button">Open every code breakdown</button></p>'
     full = head + body + em
     open(os.path.join(OUT, c['file'] + '.html'), 'w').write(page(f'{c["n"]}. {c["title"]}', full, '../', c, toc_html(toc), pn))
     # search entries, one per numbered section
@@ -264,7 +283,7 @@ def build_index():
 <ul class="howto"><li><b>Go in order.</b> Each chapter uses only what came before it. Chapters 1 to 3 teach the language, 4 to 7 work on the data, and 8 and 9 turn it into graphs and APA tables.</li>
 <li><b>Stop at each <span class="chip check">Quick check</span>.</b> Decide on your answer before you open it.</li>
 <li><b>Play with the examples.</b> Tap <b>Try it</b> under any example to change the code and run it, right on the page. Nothing you do can break it.</li>
-<li><b>Read the code explanations.</b> After an example, a box walks through the code in plain English. You can also tap any <span style="text-decoration:underline dotted;text-underline-offset:4px">dotted</span> function or symbol to see what it means, or look it up in the <a href="dictionary.html">function dictionary</a>.</li>
+<li><b>Read the code explanations.</b> Under every example, <b>What each piece means</b> takes each line apart: every name, symbol, number and pair of quotes. Then a box says what the code does as a whole. The breakdowns are open in Chapters 1 and 2. After that, tap one to open it, or use the button at the top of the page to open them all. You can also tap any <span style="text-decoration:underline dotted;text-underline-offset:4px">dotted</span> function or symbol to see what it means, or look it up in the <a href="dictionary.html">function dictionary</a>.</li>
 <li><b>Use the Explore boxes.</b> They let you tap your way through an idea before you write code for it.</li>
 <li><b>Finish with the quiz and Code it yourself.</b> They run real R too, so you can practice on a phone or tablet with nothing installed.</li></ul>
 <h2 id="packages">The packages</h2>

@@ -74,7 +74,7 @@
       const k = +b.dataset.k, c = C[k], ta = $('cxt' + k), out = $('cxo' + k), f = $('cxf' + k), h = $('cxh' + k);
       if (b.dataset.a === 'reset') { ta.value = c.starter.trim(); store.set(key + '-' + k, null); f.textContent = ''; return; }
       if (b.dataset.a === 'hint') { h.innerHTML = `<div class="hint"><b>Hint:</b> ${c.hint}</div>`; return; }
-      if (b.dataset.a === 'sol') { h.innerHTML = `<div class="hint"><b>One solution:</b><pre class="out">${esc(c.solution.trim())}</pre><button class="use">Put it in the editor</button></div>`; h.querySelector('.use').onclick = () => { ta.value = c.solution.trim(); }; return; }
+      if (b.dataset.a === 'sol') { h.innerHTML = `<div class="hint"><b>One solution:</b><pre class="out">${esc(c.solution.trim())}</pre><button class="use">Put it in the editor</button>${c.pieces || ''}</div>`; h.querySelector('.use').onclick = () => { ta.value = c.solution.trim(); }; return; }
       if (/___/.test(ta.value)) { f.style.color = 'var(--bad)'; f.textContent = 'Fill in every ___ first.'; return; }
       f.textContent = ''; b.disabled = true;
       L.lock(async () => {

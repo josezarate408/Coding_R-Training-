@@ -17,7 +17,7 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>1. Getting started<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="goals"><p>By the end you can</p><ul><li>run a line of R and store the result</li><li>load a package</li><li>read an error without panicking</li></ul></div><p>R is a free language for working with data. You type an instruction, R carries it out, and the instructions you saved can be run again next week, next year, or by someone else. This chapter gets you to the point where you can run code, store a result, and stay calm when something turns red.</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>1. Getting started<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="goals"><p>By the end you can</p><ul><li>run a line of R and store the result</li><li>take any line of code apart and say what each piece does</li><li>load a package</li><li>read an error without panicking</li></ul></div><p><button id="allp" class="try" type="button">Open every code breakdown</button></p><p>R is a free language for working with data. You type an instruction, R carries it out, and the instructions you saved can be run again next week, next year, or by someone else. This chapter gets you to the point where you can run code, store a result, and stay calm when something turns red.</p>
 <h2 id="r-and-rstudio"><span class="secno">1.1</span> R and RStudio<a class="hlink" href="#r-and-rstudio" aria-label="Link to this section">#</a></h2>
 <p>You need two free programs:</p>
 <ol type="1">
@@ -73,6 +73,7 @@
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">+</span> <span class="dv">3</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 5</code></pre>
 </div>
+<details class="pieces" open><summary>What each piece means</summary><p class="ln">2 + 3</p><dl><div><dt>2</dt><dd>A number.</dd></div><div><dt>+</dt><dd>Plus.</dd></div><div><dt>3</dt><dd>A number.</dd></div></dl></details>
 <div class="box code">
 <p><code>+</code> adds. R works out the line and prints the answer underneath.</p>
 </div>
@@ -85,6 +86,7 @@
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dv">8</span> <span class="sc">*</span> <span class="dv">60</span> <span class="sc">*</span> <span class="dv">5</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 2400</code></pre>
 </div>
+<details class="pieces" open><summary>What each piece means</summary><dl><div><dt># minutes in a school week of sleep, at 8 hours a night</dt><dd>A note for people. R skips everything after #.</dd></div></dl><p class="ln">8 * 60 * 5</p><dl><div><dt>8</dt><dd>A number.</dd></div><div><dt>*</dt><dd>Times.</dd></div><div><dt>60, 5</dt><dd>A number.</dd></div></dl></details>
 <div class="box code">
 <p><code>*</code> multiplies: 8 hours × 60 minutes × 5 nights. The line starting with <code>#</code> is only a note, so R skips it.</p>
 </div>
@@ -100,6 +102,7 @@
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>sleep <span class="sc">*</span> <span class="dv">60</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 450</code></pre>
 </div>
+<details class="pieces" open><summary>What each piece means</summary><p class="ln">sleep &lt;- 7.5</p><dl><div><dt>sleep</dt><dd>The name we store the result under. Hours of sleep.</dd></div><div><dt>&lt;-</dt><dd>&quot;Gets.&quot; Stores what&#x27;s on the right under the name on the left.</dd></div><div><dt>7.5</dt><dd>The number being stored.</dd></div></dl><p class="ln">sleep</p><dl><div><dt>sleep</dt><dd>Hours of sleep.</dd></div></dl><p class="ln">sleep * 60</p><dl><div><dt>*</dt><dd>Times.</dd></div><div><dt>60</dt><dd>A number.</dd></div></dl></details>
 <div class="box code">
 <p>What each line does:</p>
 <ul>
@@ -114,6 +117,7 @@
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>sleep</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 8.5</code></pre>
 </div>
+<details class="pieces" open><summary>What each piece means</summary><p class="ln">sleep &lt;- sleep + 1</p><dl><div><dt>sleep</dt><dd>The name we store the result under. Hours of sleep.</dd></div><div><dt>&lt;-</dt><dd>&quot;Gets.&quot; Stores what&#x27;s on the right under the name on the left.</dd></div><div><dt>sleep</dt><dd>Hours of sleep.</dd></div><div><dt>+</dt><dd>Plus.</dd></div><div><dt>1</dt><dd>A number.</dd></div></dl><p class="ln">sleep</p><p class="same">Nothing new: these pieces are explained above.</p></details>
 <div class="box code">
 <p>R does the right side first (7.5 + 1), then stores the answer back in <code>sleep</code>. The old value is replaced.</p>
 </div>
@@ -131,6 +135,7 @@
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>Sleep</span></code></pre></div>
 <pre class="output err"><code>Error: object &#39;Sleep&#39; not found</code></pre>
 </div>
+<details class="pieces" open><summary>What each piece means</summary><p class="ln">Sleep</p><dl><div><dt>Sleep</dt><dd>With a capital S. R sees a different name from sleep, and it doesn&#x27;t exist.</dd></div></dl></details>
 <p>“Object not found” almost always means one of three things: a typo, the wrong capitals, or you haven’t run the line that makes the object.</p>
 <details class="check">
 <summary>
@@ -146,17 +151,101 @@ After running <code>x &lt;- 10</code> and then <code>x + 5</code>, what is store
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="dv">81</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 9</code></pre>
 </div>
+<details class="pieces" open><summary>What each piece means</summary><p class="ln">round(7.4567, digits = 2)</p><dl><div><dt>round( )</dt><dd>Rounds a number to the digits you ask for.</dd></div><div><dt>7.4567</dt><dd>The number to round.</dd></div><div><dt>digits = 2</dt><dd>How many digits to keep after the decimal point.</dd></div></dl><p class="ln">sqrt(81)</p><dl><div><dt>sqrt( )</dt><dd>Square root.</dd></div><div><dt>81</dt><dd>The number to take the root of.</dd></div></dl><p class="punct">Always the same: <code>( )</code> after a function name holds what you give it; <code>,</code> separates one thing from the next.</p></details>
 <div class="box code">
 <ul>
 <li><code>round(7.4567, digits = 2)</code>: take this number and keep 2 digits after the decimal point.</li>
 <li><code>sqrt(81)</code>: the square root of 81.</li>
 </ul>
 </div>
-<p>The things inside the parentheses are <strong>arguments</strong>. <code>round()</code> takes a number and how many digits to keep. To see what any function takes, ask for its help page with a question mark: <code>?round</code>. Scroll to the <strong>Examples</strong> at the bottom first; they are usually the clearest part.</p>
-<h2 id="packages-extra-functions"><span class="secno">1.5</span> Packages: extra functions<a class="hlink" href="#packages-extra-functions" aria-label="Link to this section">#</a></h2>
+<p>The things inside the parentheses are <strong>arguments</strong>. <code>round()</code> takes a number and how many digits to keep. <code>digits =</code> is the name of the second one, so R knows what the 2 is for. To see what any function takes, ask for its help page with a question mark: <code>?round</code>. Scroll to the <strong>Examples</strong> at the bottom first; they are usually the clearest part.</p>
+<h2 id="how-to-read-a-line-of-code"><span class="secno">1.5</span> How to read a line of code<a class="hlink" href="#how-to-read-a-line-of-code" aria-label="Link to this section">#</a></h2>
+<p>A line of code looks like a jumble until you know that it’s built from only a few kinds of pieces:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Piece</th>
+<th>How to spot it</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Function</td>
+<td>a word right before <code>(</code></td>
+<td>An action: <code>round</code>, <code>mean</code></td>
+</tr>
+<tr class="even">
+<td>Argument</td>
+<td>inside the <code>( )</code></td>
+<td>What the function works on, or a setting for it</td>
+</tr>
+<tr class="odd">
+<td>Object</td>
+<td>a word with no quotes and no <code>(</code></td>
+<td>Something you stored earlier</td>
+</tr>
+<tr class="even">
+<td>Text</td>
+<td>inside <code>" "</code></td>
+<td>Used exactly as it’s written</td>
+</tr>
+<tr class="odd">
+<td>Number</td>
+<td>digits, no quotes</td>
+<td>A number</td>
+</tr>
+<tr class="even">
+<td><code>TRUE</code>, <code>FALSE</code>, <code>NA</code></td>
+<td>capitals, no quotes</td>
+<td>Yes, no, missing</td>
+</tr>
+<tr class="odd">
+<td>Operator</td>
+<td>a symbol: <code>&lt;-</code>, <code>+</code>, <code>==</code></td>
+<td>Stores, calculates or asks</td>
+</tr>
+</tbody>
+</table>
+<p>Take four lines apart yourself:</p>
+<div class="lab" data-lab="anatomy">
+
+</div>
+<h3 id="three-questions-for-any-line"><span class="secno">1.5.1</span> Three questions for any line<a class="hlink" href="#three-questions-for-any-line" aria-label="Link to this section">#</a></h3>
+<p>When you meet a line you don’t understand, ask these in order:</p>
+<ol type="1">
+<li><strong>Is something being stored?</strong> Look for <code>&lt;-</code>. The name on its left is where the result goes.</li>
+<li><strong>What’s the action?</strong> Find the word right before each <code>(</code>. If one function sits inside another, start with the inside one.</li>
+<li><strong>What is it working on?</strong> Look inside the <code>( )</code>. The first thing is usually the data. After that come settings, written as <code>name = value</code>.</li>
+</ol>
+<p>Try it on this line:</p>
+<div class="cell">
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>nightly <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">7</span>, <span class="fl">6.5</span>, <span class="fl">8.2</span>)), <span class="at">digits =</span> <span class="dv">1</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>nightly</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7.2</code></pre>
+</div>
+<details class="pieces" open><summary>What each piece means</summary><p class="ln">nightly &lt;- round(mean(c(7, 6.5, 8.2)), digits = 1)</p><dl><div><dt>nightly</dt><dd>The name we store the result under. The average hours per night.</dd></div><div><dt>&lt;-</dt><dd>&quot;Gets.&quot; Stores what&#x27;s on the right under the name on the left.</dd></div><div><dt>round( )</dt><dd>Rounds a number to the digits you ask for.</dd></div><div><dt>mean( )</dt><dd>The average.</dd></div><div><dt>c( )</dt><dd>Combines values into one vector.</dd></div><div><dt>7, 6.5, 8.2</dt><dd>One of the values.</dd></div><div><dt>digits = 1</dt><dd>How many digits to keep after the decimal point.</dd></div></dl><p class="ln">nightly</p><dl><div><dt>nightly</dt><dd>The average hours per night.</dd></div></dl><p class="punct">Always the same: <code>( )</code> after a function name holds what you give it; <code>,</code> separates one thing from the next.</p></details>
+<div class="box code">
+<ol type="1">
+<li><strong>Stored?</strong> Yes. <code>nightly &lt;-</code> says the result will be called <code>nightly</code>.</li>
+<li><strong>Actions?</strong> Three. From the inside: <code>c()</code> combines the numbers, <code>mean()</code> averages them, <code>round()</code> rounds the average.</li>
+<li><strong>Working on what?</strong> <code>c()</code> gets three numbers. <code>mean()</code> gets what <code>c()</code> made. <code>round()</code> gets the average, plus the setting <code>digits = 1</code>.</li>
+</ol>
+<p>In plain English: “nightly gets the average of 7, 6.5 and 8.2, rounded to 1 digit.”</p>
+</div>
+<div class="box remember">
+<p>Every example in this training has a <strong>What each piece means</strong> section under it. It takes the code apart line by line, so you never have to guess what a symbol, a word or a pair of quotes is doing.</p>
+</div>
+<h2 id="packages-extra-functions"><span class="secno">1.6</span> Packages: extra functions<a class="hlink" href="#packages-extra-functions" aria-label="Link to this section">#</a></h2>
 <p>R comes with thousands of functions, and <strong>packages</strong> add more. This training uses the <strong>tidyverse</strong>, a family of packages for working with data. Two steps:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;tidyverse&quot;</span>)   <span class="co"># once per computer</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)              <span class="co"># every time you open R</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;tidyverse&quot;</span>)   <span class="co"># once per computer</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)              <span class="co"># every time you open R</span></span></code></pre></div>
+<details class="pieces" open><summary>What each piece means</summary><p class="ln">install.packages(&quot;tidyverse&quot;)   # once per computer</p><dl><div><dt>install.packages( )</dt><dd>Downloads a package. Once per computer.</dd></div><div><dt>&quot;tidyverse&quot;</dt><dd>The package to download. It needs quotes here.</dd></div><div><dt># once per computer</dt><dd>A note for people. R skips everything after #.</dd></div></dl><p class="ln">library(tidyverse)              # every time you open R</p><dl><div><dt>library( )</dt><dd>Switches a package on for this session.</dd></div><div><dt>tidyverse</dt><dd>The package to load. No quotes needed.</dd></div><div><dt># every time you open R</dt><dd>A note for people. R skips everything after #.</dd></div></dl><p class="punct">Always the same: <code>( )</code> after a function name holds what you give it; <code>" "</code> marks text.</p></details>
 <div class="box code">
 <ul>
 <li><code>install.packages()</code> downloads the package. The name needs quotes.</li>
@@ -167,7 +256,7 @@ After running <code>x &lt;- 10</code> and then <code>x + 5</code>, what is store
 <p>Installing is buying a book and putting it on your shelf. <code>library()</code> is taking it down to read. You buy it once, but you take it down every time you need it.</p>
 </div>
 <p>When you load the tidyverse, R prints some lines about “conflicts.” That is information, not an error. It tells you that two packages share a function name and which one R will use.</p>
-<h3 id="the-packages-in-this-training"><span class="secno">1.5.1</span> The packages in this training<a class="hlink" href="#the-packages-in-this-training" aria-label="Link to this section">#</a></h3>
+<h3 id="the-packages-in-this-training"><span class="secno">1.6.1</span> The packages in this training<a class="hlink" href="#the-packages-in-this-training" aria-label="Link to this section">#</a></h3>
 <table>
 <thead>
 <tr class="header">
@@ -235,15 +324,16 @@ After running <code>x &lt;- 10</code> and then <code>x + 5</code>, what is store
 </tbody>
 </table>
 <p>One line, <code>library(tidyverse)</code>, loads the ones marked Yes. To install everything at once:</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;tidyverse&quot;</span>, <span class="st">&quot;readxl&quot;</span>, <span class="st">&quot;janitor&quot;</span>,</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>                   <span class="st">&quot;skimr&quot;</span>, <span class="st">&quot;flextable&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;tidyverse&quot;</span>, <span class="st">&quot;readxl&quot;</span>, <span class="st">&quot;janitor&quot;</span>,</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>                   <span class="st">&quot;skimr&quot;</span>, <span class="st">&quot;flextable&quot;</span>))</span></code></pre></div>
+<details class="pieces" open><summary>What each piece means</summary><p class="ln">install.packages(c(&quot;tidyverse&quot;, &quot;readxl&quot;, &quot;janitor&quot;,</p><dl><div><dt>install.packages( )</dt><dd>Downloads a package. Once per computer.</dd></div><div><dt>c( )</dt><dd>Combines values into one vector.</dd></div><div><dt>&quot;tidyverse&quot;, &quot;readxl&quot;, &quot;janitor&quot;</dt><dd>One of the values. It&#x27;s text, so it has quotes.</dd></div></dl><p class="ln">&quot;skimr&quot;, &quot;flextable&quot;))</p><dl><div><dt>&quot;skimr&quot;, &quot;flextable&quot;</dt><dd>One of the values. It&#x27;s text, so it has quotes.</dd></div></dl><p class="punct">Always the same: <code>( )</code> after a function name holds what you give it; <code>,</code> separates one thing from the next; <code>" "</code> marks text.</p></details>
 <div class="box code">
 <p><code>c()</code> holds several names together, so one command installs all five.</p>
 </div>
 <div class="box plain">
 <p>You’ll also see <strong>base R</strong> in other people’s code: what R can do with no packages. The tidyverse does the same jobs with names that read more like English. We use the tidyverse wherever there’s a choice, and point out the base R version when you’re likely to run into it.</p>
 </div>
-<h2 id="when-it-goes-wrong"><span class="secno">1.6</span> When it goes wrong<a class="hlink" href="#when-it-goes-wrong" aria-label="Link to this section">#</a></h2>
+<h2 id="when-it-goes-wrong"><span class="secno">1.7</span> When it goes wrong<a class="hlink" href="#when-it-goes-wrong" aria-label="Link to this section">#</a></h2>
 <p>It will, daily, for everyone who codes. R has three kinds of message:</p>
 <table>
 <colgroup>
@@ -278,17 +368,20 @@ After running <code>x &lt;- 10</code> and then <code>x + 5</code>, what is store
 </table>
 <p>Three errors you’ll meet this week:</p>
 <div class="cell">
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>slep <span class="sc">*</span> <span class="dv">60</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>slep <span class="sc">*</span> <span class="dv">60</span></span></code></pre></div>
 <pre class="output err"><code>Error: object &#39;slep&#39; not found</code></pre>
 </div>
+<details class="pieces" open><summary>What each piece means</summary><p class="ln">slep * 60</p><dl><div><dt>slep</dt><dd>A typo for sleep, so R can&#x27;t find it.</dd></div><div><dt>*</dt><dd>Times.</dd></div><div><dt>60</dt><dd>A number.</dd></div></dl></details>
 <div class="cell">
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;7.5&quot;</span> <span class="sc">*</span> <span class="dv">60</span></span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;7.5&quot;</span> <span class="sc">*</span> <span class="dv">60</span></span></code></pre></div>
 <pre class="output err"><code>Error in &quot;7.5&quot; * 60: non-numeric argument to binary operator</code></pre>
 </div>
+<details class="pieces" open><summary>What each piece means</summary><p class="ln">&quot;7.5&quot; * 60</p><dl><div><dt>&quot;7.5&quot;</dt><dd>Text. The quotes say &quot;use this as it is.&quot;</dd></div><div><dt>*</dt><dd>Times.</dd></div><div><dt>60</dt><dd>A number.</dd></div></dl><p class="punct">Always the same: <code>" "</code> marks text.</p></details>
 <div class="cell">
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">raed.csv</span>(<span class="st">&quot;survey.csv&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">raed.csv</span>(<span class="st">&quot;survey.csv&quot;</span>)</span></code></pre></div>
 <pre class="output err"><code>Error in raed.csv(&quot;survey.csv&quot;): could not find function &quot;raed.csv&quot;</code></pre>
 </div>
+<details class="pieces" open><summary>What each piece means</summary><p class="ln">raed.csv(&quot;survey.csv&quot;)</p><dl><div><dt>raed.csv( )</dt><dd>A typo for read.csv, so R can&#x27;t find it.</dd></div><div><dt>&quot;survey.csv&quot;</dt><dd>The file to read.</dd></div></dl><p class="punct">Always the same: <code>( )</code> after a function name holds what you give it; <code>" "</code> marks text.</p></details>
 <div class="box code">
 <p>Translated:</p>
 <ul>
@@ -301,9 +394,9 @@ After running <code>x &lt;- 10</code> and then <code>x + 5</code>, what is store
 <div class="box remember">
 <p>Read the error from the first line, find the name or symbol it mentions, and look there. When you’re stuck, paste the whole message into a search engine. Someone has had it before you.</p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Script</dt><dd>A saved file of R code, ending in .R.</dd></div><div><dt>Console</dt><dd>Where R runs code and prints answers.</dd></div><div><dt>Object</dt><dd>A value stored under a name with <code>&lt;-</code>.</dd></div><div><dt>Function</dt><dd>A ready-made action, like <code>round()</code>.</dd></div><div><dt>Argument</dt><dd>Something you hand to a function, inside its parentheses.</dd></div><div><dt>Package</dt><dd>An add-on with extra functions. Install once, load with <code>library()</code> each session.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What is the difference between a script and the console?</summary><div>A script is a file you can save and rerun. The console runs code right away and doesn't save it for you.</div></details><details class="recall"><summary>Why does <code>x &lt;- 5</code> print nothing?</summary><div>It stores a value. Type <code>x</code> to see it.</div></details><details class="recall"><summary>How often do you run <code>install.packages()</code> and <code>library()</code>?</summary><div>Install once per computer. Load with library() every time you open R.</div></details><details class="recall"><summary>Name three causes of 'object not found.'</summary><div>A typo, wrong capitals, or not having run the line that creates it.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What does R do with everything after a <code>#<\/code>?", "o": ["Prints it", "Skips it", "Stores it"], "a": 1, "w": "It's a comment, for people to read."}, {"q": "You run <code>score &lt;- 80<\/code>, then <code>score + 10<\/code>, then <code>score<\/code>. What prints last?", "o": ["80", "90", "10"], "a": 0, "w": "score + 10 shows 90 but doesn't store it, so score is still 80."}, {"q": "R finishes your code but shows a <b>warning<\/b>. What should you do?", "o": ["Nothing, R fixed it", "Read it and check the result", "Reinstall R"], "a": 1, "w": "You got a result, but it may not be the one you wanted."}, {"q": "Which name will work for an object?", "o": ["<code>sleep hours<\/code>", "<code>2sleep<\/code>", "<code>sleep_2<\/code>"], "a": 2, "w": "No spaces, and a name can't start with a number."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Store and use", "task": "<p>Store 6.5 in an object called <code>screen_time<\/code>. Then store the same time in minutes in <code>screen_minutes<\/code>.<\/p>", "starter": "screen_time <- ___\nscreen_minutes <- screen_time * ___\nscreen_minutes\n", "hint": "There are 60 minutes in an hour.", "solution": "screen_time <- 6.5\nscreen_minutes <- screen_time * 60\nscreen_minutes\n", "check": "if (!isTRUE(all.equal(screen_time, 6.5))) 'screen_time should be 6.5.' else if (!isTRUE(all.equal(screen_minutes, 390))) 'Multiply by the number of minutes in an hour.' else TRUE", "win": "390 minutes, and you used one object to build another."}, {"title": "Fix three bugs", "task": "<p>This code has three mistakes. Find and fix them so that <code>avg<\/code> holds the average, rounded to 1 digit.<\/p>", "starter": "Total <- 15.5\nnights <- \"2\"\navg <- rond(total / nights, digits = 1)\navg\n", "hint": "Check the capital letter, the quotation marks, and the spelling of the function.", "solution": "total <- 15.5\nnights <- 2\navg <- round(total / nights, digits = 1)\navg\n", "check": "if (!exists('avg')) 'avg was not created yet.' else if (isTRUE(all.equal(avg, 7.8))) TRUE else 'avg should come out as 7.8.'", "win": "A capital letter, a pair of quotes and a typo: the three classics."}]</script></article><nav class="prev-next-area"><span></span><a class="right-next" href="../chapters/02-syntax.html"><span><small>next</small>2. Understanding R syntax</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Script</dt><dd>A saved file of R code, ending in .R.</dd></div><div><dt>Console</dt><dd>Where R runs code and prints answers.</dd></div><div><dt>Object</dt><dd>A value stored under a name with <code>&lt;-</code>.</dd></div><div><dt>Function</dt><dd>A ready-made action, like <code>round()</code>.</dd></div><div><dt>Argument</dt><dd>Something you hand to a function, inside its parentheses.</dd></div><div><dt>Package</dt><dd>An add-on with extra functions. Install once, load with <code>library()</code> each session.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What is the difference between a script and the console?</summary><div>A script is a file you can save and rerun. The console runs code right away and doesn't save it for you.</div></details><details class="recall"><summary>Why does <code>x &lt;- 5</code> print nothing?</summary><div>It stores a value. Type <code>x</code> to see it.</div></details><details class="recall"><summary>How often do you run <code>install.packages()</code> and <code>library()</code>?</summary><div>Install once per computer. Load with library() every time you open R.</div></details><details class="recall"><summary>Name three causes of 'object not found.'</summary><div>A typo, wrong capitals, or not having run the line that creates it.</div></details><details class="recall"><summary>What three questions help you read any line of code?</summary><div>Is something being stored? What's the action? What is it working on?</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "In <code>avg &lt;- mean(hours, na.rm = TRUE)<\/code>, what is <code>na.rm = TRUE<\/code>?", "o": ["The data", "A setting for mean()", "The name of the result"], "a": 1, "w": "Settings are written as name = value. This one says to skip missing values."}, {"q": "In <code>round(sqrt(50), 1)<\/code>, what does R do first?", "o": ["round()", "sqrt(50)", "The 1"], "a": 1, "w": "The inside function goes first."}, {"q": "What does R do with everything after a <code>#<\/code>?", "o": ["Prints it", "Skips it", "Stores it"], "a": 1, "w": "It's a comment, for people to read."}, {"q": "You run <code>score &lt;- 80<\/code>, then <code>score + 10<\/code>, then <code>score<\/code>. What prints last?", "o": ["80", "90", "10"], "a": 0, "w": "score + 10 shows 90 but doesn't store it, so score is still 80."}, {"q": "R finishes your code but shows a <b>warning<\/b>. What should you do?", "o": ["Nothing, R fixed it", "Read it and check the result", "Reinstall R"], "a": 1, "w": "You got a result, but it may not be the one you wanted."}, {"q": "Which name will work for an object?", "o": ["<code>sleep hours<\/code>", "<code>2sleep<\/code>", "<code>sleep_2<\/code>"], "a": 2, "w": "No spaces, and a name can't start with a number."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Store and use", "task": "<p>Store 6.5 in an object called <code>screen_time<\/code>. Then store the same time in minutes in <code>screen_minutes<\/code>.<\/p>", "starter": "screen_time <- ___\nscreen_minutes <- screen_time * ___\nscreen_minutes\n", "hint": "There are 60 minutes in an hour.", "solution": "screen_time <- 6.5\nscreen_minutes <- screen_time * 60\nscreen_minutes\n", "check": "if (!isTRUE(all.equal(screen_time, 6.5))) 'screen_time should be 6.5.' else if (!isTRUE(all.equal(screen_minutes, 390))) 'Multiply by the number of minutes in an hour.' else TRUE", "win": "390 minutes, and you used one object to build another.", "pieces": "<details class=\"pieces\" open><summary>What each piece means<\/summary><p class=\"ln\">screen_time &lt;- 6.5<\/p><dl><div><dt>screen_time<\/dt><dd>The name we store the result under. The screen time we stored.<\/dd><\/div><div><dt>&lt;-<\/dt><dd>&quot;Gets.&quot; Stores what&#x27;s on the right under the name on the left.<\/dd><\/div><div><dt>6.5<\/dt><dd>The number being stored.<\/dd><\/div><\/dl><p class=\"ln\">screen_minutes &lt;- screen_time * 60<\/p><dl><div><dt>screen_minutes<\/dt><dd>The name we store the result under. The screen time in minutes.<\/dd><\/div><div><dt>screen_time<\/dt><dd>The screen time we stored.<\/dd><\/div><div><dt>*<\/dt><dd>Times.<\/dd><\/div><div><dt>60<\/dt><dd>A number.<\/dd><\/div><\/dl><p class=\"ln\">screen_minutes<\/p><dl><div><dt>screen_minutes<\/dt><dd>The screen time in minutes.<\/dd><\/div><\/dl><\/details>"}, {"title": "Fix three bugs", "task": "<p>This code has three mistakes. Find and fix them so that <code>avg<\/code> holds the average, rounded to 1 digit.<\/p>", "starter": "Total <- 15.5\nnights <- \"2\"\navg <- rond(total / nights, digits = 1)\navg\n", "hint": "Check the capital letter, the quotation marks, and the spelling of the function.", "solution": "total <- 15.5\nnights <- 2\navg <- round(total / nights, digits = 1)\navg\n", "check": "if (!exists('avg')) 'avg was not created yet.' else if (isTRUE(all.equal(avg, 7.8))) TRUE else 'avg should come out as 7.8.'", "win": "A capital letter, a pair of quotes and a typo: the three classics.", "pieces": "<details class=\"pieces\" open><summary>What each piece means<\/summary><p class=\"ln\">total &lt;- 15.5<\/p><dl><div><dt>total<\/dt><dd>The name we store the result under. The total we stored.<\/dd><\/div><div><dt>&lt;-<\/dt><dd>&quot;Gets.&quot; Stores what&#x27;s on the right under the name on the left.<\/dd><\/div><div><dt>15.5<\/dt><dd>The number being stored.<\/dd><\/div><\/dl><p class=\"ln\">nights &lt;- 2<\/p><dl><div><dt>nights<\/dt><dd>The name we store the result under. The number of nights.<\/dd><\/div><div><dt>2<\/dt><dd>The number being stored.<\/dd><\/div><\/dl><p class=\"ln\">avg &lt;- round(total / nights, digits = 1)<\/p><dl><div><dt>avg<\/dt><dd>The name we store the result under. The average we worked out.<\/dd><\/div><div><dt>round( )<\/dt><dd>Rounds a number to the digits you ask for.<\/dd><\/div><div><dt>total<\/dt><dd>The total we stored.<\/dd><\/div><div><dt>/<\/dt><dd>Divided by.<\/dd><\/div><div><dt>nights<\/dt><dd>The number of nights.<\/dd><\/div><div><dt>digits = 1<\/dt><dd>How many digits to keep after the decimal point.<\/dd><\/div><\/dl><p class=\"ln\">avg<\/p><dl><div><dt>avg<\/dt><dd>The average we worked out.<\/dd><\/div><\/dl><p class=\"punct\">Always the same: <code>( )<\/code> after a function name holds what you give it; <code>,<\/code> separates one thing from the next.<\/p><\/details>"}]</script></article><nav class="prev-next-area"><span></span><a class="right-next" href="../chapters/02-syntax.html"><span><small>next</small>2. Understanding R syntax</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#r-and-rstudio">1.1 R and RStudio</a></li><li><a href="#running-your-first-code">1.2 Running your first code</a><ul><li><a href="#comments">1.2.1 Comments</a></li></ul></li><li><a href="#storing-things-in-objects">1.3 Storing things in objects</a><ul><li><a href="#naming-rules">1.3.1 Naming rules</a></li></ul></li><li><a href="#using-functions">1.4 Using functions</a></li><li><a href="#packages-extra-functions">1.5 Packages: extra functions</a><ul><li><a href="#the-packages-in-this-training">1.5.1 The packages in this training</a></li></ul></li><li><a href="#when-it-goes-wrong">1.6 When it goes wrong</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#r-and-rstudio">1.1 R and RStudio</a></li><li><a href="#running-your-first-code">1.2 Running your first code</a><ul><li><a href="#comments">1.2.1 Comments</a></li></ul></li><li><a href="#storing-things-in-objects">1.3 Storing things in objects</a><ul><li><a href="#naming-rules">1.3.1 Naming rules</a></li></ul></li><li><a href="#using-functions">1.4 Using functions</a></li><li><a href="#how-to-read-a-line-of-code">1.5 How to read a line of code</a><ul><li><a href="#three-questions-for-any-line">1.5.1 Three questions for any line</a></li></ul></li><li><a href="#packages-extra-functions">1.6 Packages: extra functions</a><ul><li><a href="#the-packages-in-this-training">1.6.1 The packages in this training</a></li></ul></li><li><a href="#when-it-goes-wrong">1.7 When it goes wrong</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

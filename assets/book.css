@@ -241,3 +241,10 @@ button.try:hover { border-color: var(--primary); }
 dl.dict dt { font: 700 14px/1.6 SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; } dl.dict dd code { font-size: 13px; overflow-wrap: anywhere; } dl.dict > div[hidden] { display: none; }
 .box .cell .box.code, .box .cell + .box.code { box-shadow: none; }
 .lab pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+details.pieces { margin: 0 0 1.4em; border: 1px solid var(--line); border-radius: 6px; } details.pieces > summary { padding: 11px 14px; font-weight: 600; cursor: pointer; } details.pieces[open] > summary { border-bottom: 1px solid var(--line); }
+.pieces .ln { margin: 0; padding: 7px 14px; background: var(--soft); font: 600 14px/1.5 SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pieces dl { margin: 0; padding: 6px 14px 10px; } .pieces dl > div { display: grid; grid-template-columns: minmax(5.5rem, 38%) 1fr; gap: 0 12px; padding: 5px 0; } .pieces dl > div + div { border-top: 1px solid var(--line); }
+.pieces dt { margin: 0; font: 600 14px/1.55 SFMono-Regular, Menlo, Consolas, monospace; color: #1b6a85; overflow-wrap: anywhere; } .pieces dd { margin: 0; font-size: 15.5px; line-height: 1.5; } [data-theme="dark"] .pieces dt { color: #7ccbe3; }
+.pieces .same, .pieces .punct { margin: 0; padding: 6px 14px 10px; font-size: 14.5px; color: var(--mute); } .pieces .punct { border-top: 1px solid var(--line); padding-top: 10px; }
+.hint .pieces { margin-top: 12px; background: var(--bg); } .lab .tok.seen { border-color: #2b7f9b; } .lab .say .cap { display: inline; }

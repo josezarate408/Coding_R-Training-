@@ -3,7 +3,7 @@ subtitle: "Learn R by doing, from your first line of code to a finished graph, w
 parts:
   - name: "Part I. The language"
     chapters:
-      - {n: 1, slug: getting-started, title: "Getting started", goals: ["run a line of R and store the result", "load a package", "read an error without panicking"]}
+      - {n: 1, slug: getting-started, title: "Getting started", goals: ["run a line of R and store the result", "take any line of code apart and say what each piece does", "load a package", "read an error without panicking"]}
       - {n: 2, slug: syntax, title: "Understanding R syntax", goals: ["tell ( ), [ ] and { } apart", "ask R yes-or-no questions", "write one piece of code across several lines with the pipe"]}
       - {n: 3, slug: data-types, title: "Data types and structures", goals: ["say what type a value is", "build a tibble", "pull out just the rows and columns you want"]}
   - name: "Part II. Getting data ready"

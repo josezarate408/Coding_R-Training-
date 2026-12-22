@@ -10,7 +10,10 @@ recall:
   - ["Why does <code>x &lt;- 5</code> print nothing?", "It stores a value. Type <code>x</code> to see it."]
   - ["How often do you run <code>install.packages()</code> and <code>library()</code>?", "Install once per computer. Load with library() every time you open R."]
   - ["Name three causes of 'object not found.'", "A typo, wrong capitals, or not having run the line that creates it."]
+  - ["What three questions help you read any line of code?", "Is something being stored? What's the action? What is it working on?"]
 quiz:
+  - {q: "In <code>avg &lt;- mean(hours, na.rm = TRUE)</code>, what is <code>na.rm = TRUE</code>?", o: ["The data", "A setting for mean()", "The name of the result"], a: 1, w: "Settings are written as name = value. This one says to skip missing values."}
+  - {q: "In <code>round(sqrt(50), 1)</code>, what does R do first?", o: ["round()", "sqrt(50)", "The 1"], a: 1, w: "The inside function goes first."}
   - {q: "What does R do with everything after a <code>#</code>?", o: ["Prints it", "Skips it", "Stores it"], a: 1, w: "It's a comment, for people to read."}
   - {q: "You run <code>score &lt;- 80</code>, then <code>score + 10</code>, then <code>score</code>. What prints last?", o: ["80", "90", "10"], a: 0, w: "score + 10 shows 90 but doesn't store it, so score is still 80."}
   - {q: "R finishes your code but shows a <b>warning</b>. What should you do?", o: ["Nothing, R fixed it", "Read it and check the result", "Reinstall R"], a: 1, w: "You got a result, but it may not be the one you wanted."}

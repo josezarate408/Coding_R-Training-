@@ -26,6 +26,14 @@ descriptives <- survey %>%
   )
 descriptives
 
+# What it does:
+#   What each step does:
+#   - pivot_longer(everything(), ...) stacks the five columns into one, with
+#     the measure's name beside each value.
+#   - drop_na(value) removes missing answers, so n counts only the students
+#     who answered.
+#   - summarise(..., .by = Measure) gives one row per measure.
+
 table1 <- descriptives %>%
   mutate(
     Measure = case_when(
@@ -38,6 +46,12 @@ table1 <- descriptives %>%
     across(c(M, SD), \(x) sprintf("%.2f", x))
   )
 table1
+
+# What it does:
+#   - Each case_when() line swaps a variable name for a label.
+#   - across(c(M, SD), ...) formats both columns in one go.
+#   - In "%.2f", % means "put the number here," .2 means two decimals, and f
+#     means an ordinary decimal number.
 
 # Styling it with flextable ---------------------------------------------
 
@@ -53,9 +67,22 @@ flextable(table1) %>%
   align(j = 1, align = "left", part = "all") %>%
   autofit()
 
+# What it does:
+#   Read it as a list of rules:
+#   - border_remove() clears every line, and the three hline lines add back
+#     the ones APA wants.
+#   - part says where: "header", "body" or "all".
+#   - j picks columns, and i picks rows.
+#   - italic(...) handles the symbols.
+#   - autofit() sizes the columns to fit.
+
 # Let a function do the rest --------------------------------------------
 
 source("scripts/apa_table.R")
+
+# What it does:
+#   Runs everything in that file, so apa_table() is ready to use. Do it once
+#   per session.
 
 apa1 <- table1 %>%
   apa_table(
@@ -65,11 +92,24 @@ apa1 <- table1 %>%
   )
 apa1
 
+# What it does:
+#   The table goes in through the pipe. The other three arguments are the
+#   words around it. In a note, put stars around anything that should be
+#   italic, such as *N*. APA uses italics for symbols and for the labels on a
+#   scale.
+
 # Saving to Word --------------------------------------------------------
 
 # save_as_docx(apa1, path = "table1.docx")
 
+# What it does:
+#   Saves apa1 as a Word file in your working directory.
+
 # save_as_docx(apa1, apa2, path = "all_tables.docx")
+
+# What it does:
+#   List as many tables as you like, with commas between them, then the file
+#   name.
 
 # Table 2: Who took part ------------------------------------------------
 
@@ -82,6 +122,13 @@ participants <- survey %>%
   count(variable, Characteristic) %>%
   mutate(percent = n / sum(n) * 100, .by = variable)
 participants
+
+# What it does:
+#   - str_c("Grade ", grade) turns 6 into "Grade 6." It also makes grade text,
+#     like the other two, so the three can be stacked.
+#   - pivot_longer(everything(), ...) stacks the three columns.
+#   - replace_na() gives missing answers a label, so readers can see them.
+#   - count() finds *n*, and n / sum(n) * 100 turns it into a percent.
 
 headings <- tibble(
   variable       = c("gender", "grade", "home_language"),
@@ -102,6 +149,14 @@ table2 <- bind_rows(
   ) %>%
   select(Characteristic, n, `%`)
 
+# What it does:
+#   The new ideas:
+#   - bind_rows() stacks the headings and the counts.
+#   - arrange(variable, desc(is_heading)) puts each heading on top of its own
+#     group.
+#   - "\u00a0" is a space that Word won't remove. Three of them make the
+#     indent.
+
 apa2 <- table2 %>%
   apa_table(
     number = 2,
@@ -109,6 +164,10 @@ apa2 <- table2 %>%
     note   = "*N* = 240. Percentages may not total 100 because of rounding."
   )
 apa2
+
+# What it does:
+#   The same function, with a new number, title and note. This is where
+#   writing it once pays off.
 
 # Table 3: Comparing two groups -----------------------------------------
 
@@ -126,6 +185,13 @@ means <- long %>%
   pivot_wider(names_from = in_program, values_from = m_sd)
 means
 
+# What it does:
+#   - -in_program means "stack every column except this one."
+#   - "%.2f (%.2f)" has two slots. The mean fills the first, and the standard
+#     deviation fills the second, inside parentheses.
+#   - .by = c(Measure, in_program) gives one row per measure and group.
+#   - pivot_wider() puts the two groups side by side.
+
 tests <- long %>%
   summarise(
     result = list(t.test(value ~ in_program)),
@@ -139,10 +205,29 @@ tests <- long %>%
   select(-result)
 tests
 
+# What it does:
+#   This is the hardest code in the training, so take it slowly:
+#   - t.test(value ~ in_program) compares value between the two groups. It
+#     gives back a list (Chapter 3), so we store it inside list().
+#   - map_dbl() goes down the column of results and pulls one number out of
+#     each. x$p.value is the same $ you've used all along.
+#   - The sign of *t* depends on the order. R takes the groups alphabetically,
+#     so this is No minus Yes, and a negative *t* means the program group
+#     scored higher. That's why No comes first in the table below.
+#   - R runs Welch's *t* test unless you say otherwise. It doesn't assume the
+#     groups have equal spread, and it's why df has decimals.
+
 format_p <- function(p) {
   if_else(p < .001, "< .001", str_remove(sprintf("%.3f", p), "^0"))
 }
 format_p(c(0.0321, 0.2, 0.00004))
+
+# What it does:
+#   - p < .001: is it tiny? Then write "< .001".
+#   - Otherwise, sprintf("%.3f", p) keeps three decimals, and str_remove(...,
+#     "^0") takes off the zero in front.
+#   - The last line tries it on three values. Always test a function you've
+#     written.
 
 table3 <- means %>%
   left_join(tests, by = "Measure") %>%
@@ -159,6 +244,13 @@ table3 <- means %>%
   select(Measure, `No program M (SD)` = No,
          `Program M (SD)` = Yes, t, df, p)
 
+# What it does:
+#   - left_join() adds the test results next to the means.
+#   - case_when() puts in the readable labels.
+#   - sprintf() and format_p() format the numbers.
+#   - select() sets the column order and renames two at once. Names with
+#     spaces need backticks.
+
 apa3 <- table3 %>%
   apa_table(
     number = 3,
@@ -170,6 +262,13 @@ apa3 <- table3 %>%
   compose(i = 3, j = 3, part = "header",
           value = as_paragraph("Program ", as_i("M"), " (", as_i("SD"), ")"))
 apa3
+
+# What it does:
+#   - The first part is the same as before.
+#   - i = 3, j = 2, part = "header" points to one cell: row 3, column 2 of the
+#     header.
+#   - as_paragraph() builds the text for that cell from pieces, and as_i()
+#     makes a piece italic.
 
 # Write about it, don't repeat it ---------------------------------------
 

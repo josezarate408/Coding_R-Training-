@@ -34,7 +34,7 @@ All of it is invented. No real students or schools.
 
 ## Changing the book
 
-Chapters are in `book/src/` (`.Rmd` for the text, `.extra.yml` for quizzes and challenges). To rebuild, you need R, pandoc, the packages above, and Python with PyYAML and openpyxl:
+Chapters are in `book/src/` (`.Rmd` for the text, `.extra.yml` for quizzes and challenges). The piece-by-piece code explanations come from `book/pieces.py`; the build stops if any piece of code has no explanation. To rebuild, you need R, pandoc, the packages above, and Python with PyYAML and openpyxl:
 
 ```
 Rscript book/make_data.R && python3 book/make_xlsx.py   # only to regenerate the data

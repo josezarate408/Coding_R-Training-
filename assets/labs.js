@@ -19,6 +19,18 @@
         say(n ? S[n - 1][3] : ''); };
       onTap(b, () => { n = n < S.length ? n + 1 : 0; keep(b, draw); }); draw();
     },
+    anatomy(el) {
+      const [b, say] = frame(el, 'Take a line apart', 'Tap every piece to see what it does. Then read the whole line in plain English.');
+      const S = [[[['sleep', 'A name you choose. The result will be stored under it.'], ['<-', 'The arrow, read as "gets." It stores what\'s on the right under the name on the left.'], ['7.5', 'The value being stored: a number, so no quotes.']], 'Sleep gets 7.5.'],
+        [[['round', 'A function: the action to do.'], ['(', 'Opens the function. What it needs starts here.'], ['7.456', 'The first argument: the number to work on.'], [',', 'Separates one argument from the next.'], ['digits', 'The name of an argument: a setting this function has.'], ['=', 'Gives that setting its value.'], ['1', 'The value of the setting: keep 1 digit.'], [')', 'Closes the function. Every ( needs one.']], 'Round 7.456 to 1 digit.'],
+        [[['avg', 'The name to store the result under.'], ['<-', '"Gets."'], ['mean', 'A function: work out the average.'], ['(', 'Opens the function.'], ['hours', 'An object made earlier. No quotes, because it\'s a name and not text.'], [',', 'Next argument coming.'], ['na.rm', 'A setting, short for "NA remove."'], ['=', 'Gives the setting its value.'], ['TRUE', 'Yes: skip the missing values.'], [')', 'Closes the function.']], 'Avg gets the average of hours, skipping missing values.'],
+        [[['students', 'The table to start from.'], ['%>%', 'The pipe: "and then." You\'ll learn it in Chapter 2.'], ['filter', 'A function: keep only some rows.'], ['(', 'Opens the function.'], ['city', 'A column in the table. No quotes.'], ['==', 'A question: is it equal to?'], ['"Salinas"', 'Text to compare with. Text always has quotes.'], [')', 'Closes the function.']], 'Take students, and then keep the rows where city is Salinas.']];
+      let n = 0, seen = {}, cur = -1;
+      const draw = () => { const P = S[n][0], left = P.length - Object.keys(seen).length;
+        b.innerHTML = `<p class="cap">Line ${n + 1} of ${S.length}</p><div class="chips" style="gap:5px">${P.map((p, i) => `<button class="tok${seen[i] ? ' seen' : ''}" data-i="${i}" aria-pressed="${i === cur}">${esc(p[0])}</button>`).join('')}</div>${left ? '' : `<p><b>In plain English:</b> ${S[n][1]}</p><div class="chips"><button class="go" data-n="1">${n < S.length - 1 ? 'Next line' : 'Start over'}</button></div>`}`;
+        say(cur >= 0 ? `<code>${esc(P[cur][0])}</code> ${esc(P[cur][1])}${left ? ` <span class="cap">(${left} left)</span>` : ''}` : ''); };
+      onTap(b, t => { if (t.dataset.n) { n = (n + 1) % S.length; seen = {}; cur = -1; } else { cur = +t.dataset.i; seen[cur] = 1; } keep(b, draw); }); draw();
+    },
     bugs(el) {
       const [b, say] = frame(el, 'Spot the bug', 'Each line has one mistake. Tap the piece where it goes wrong.');
       const S = [[['mean', '[', 'hours', ']'], [1, 3], 'Functions run with parentheses: <code>mean(hours)</code>.'], [['c(', '6', ',', '7', '8', ')'], [3, 4], 'There is a comma missing between 7 and 8.'], [['school', '<-', 'Lincoln'], [2], 'Text needs quotes: <code>"Lincoln"</code>. Without them, R looks for an object.'], [['sleep', '=', '7', '&', 'stress', '>', '5'], [1], 'To ask a question, use two: <code>sleep == 7</code>.'], [['Round', '(', '7.46', ',', '1', ')'], [0], 'Capitals count. The function is <code>round()</code>.'], [['x', '%>%', 'sum()', '%>%', 'sqrt()', '%>%'], [5], 'Nothing comes after the last pipe, so R would sit and wait. The last step has no <code>%&gt;%</code>.']];
@@ -146,3 +158,13 @@
 })();
 /* Dictionary page filter */
 (function () { const q = document.getElementById('dq'); if (!q) return; q.addEventListener('input', () => { const v = q.value.trim().toLowerCase(); document.querySelectorAll('dl.dict > div').forEach(d => { d.hidden = !d.textContent.toLowerCase().includes(v); }); }); })();
+
+/* Open or close every "What each piece means" on the page, and remember the choice */
+(function () {
+  const b = document.getElementById('allp'), all = [...document.querySelectorAll('details.pieces')]; if (!b) return; if (!all.length) { b.remove(); return; }
+  let on = false; try { on = localStorage.getItem('rt-pieces') === '1'; } catch (e) { }
+  const paint = () => { b.textContent = all.every(d => d.open) ? 'Close every code breakdown' : 'Open every code breakdown'; };
+  if (on) all.forEach(d => { d.open = true; }); paint();
+  b.addEventListener('click', () => { const o = !all.every(d => d.open); all.forEach(d => { d.open = o; }); try { localStorage.setItem('rt-pieces', o ? '1' : '0'); } catch (e) { } paint(); });
+  all.forEach(d => d.addEventListener('toggle', paint));
+})();

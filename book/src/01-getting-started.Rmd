@@ -124,7 +124,52 @@ sqrt(81)
 - `sqrt(81)`: the square root of 81.
 :::
 
-The things inside the parentheses are **arguments**. `round()` takes a number and how many digits to keep. To see what any function takes, ask for its help page with a question mark: `?round`. Scroll to the **Examples** at the bottom first; they are usually the clearest part.
+The things inside the parentheses are **arguments**. `round()` takes a number and how many digits to keep. `digits =` is the name of the second one, so R knows what the 2 is for. To see what any function takes, ask for its help page with a question mark: `?round`. Scroll to the **Examples** at the bottom first; they are usually the clearest part.
+
+## How to read a line of code
+
+A line of code looks like a jumble until you know that it's built from only a few kinds of pieces:
+
+| Piece | How to spot it | What it does |
+|---|---|---|
+| Function | a word right before `(` | An action: `round`, `mean` |
+| Argument | inside the `( )` | What the function works on, or a setting for it |
+| Object | a word with no quotes and no `(` | Something you stored earlier |
+| Text | inside `" "` | Used exactly as it's written |
+| Number | digits, no quotes | A number |
+| `TRUE`, `FALSE`, `NA` | capitals, no quotes | Yes, no, missing |
+| Operator | a symbol: `<-`, `+`, `==` | Stores, calculates or asks |
+
+Take four lines apart yourself:
+
+<div class="lab" data-lab="anatomy"></div>
+
+### Three questions for any line
+
+When you meet a line you don't understand, ask these in order:
+
+1. **Is something being stored?** Look for `<-`. The name on its left is where the result goes.
+2. **What's the action?** Find the word right before each `(`. If one function sits inside another, start with the inside one.
+3. **What is it working on?** Look inside the `( )`. The first thing is usually the data. After that come settings, written as `name = value`.
+
+Try it on this line:
+
+```{r}
+nightly <- round(mean(c(7, 6.5, 8.2)), digits = 1)
+nightly
+```
+
+::: {.box .code}
+1. **Stored?** Yes. `nightly <-` says the result will be called `nightly`.
+2. **Actions?** Three. From the inside: `c()` combines the numbers, `mean()` averages them, `round()` rounds the average.
+3. **Working on what?** `c()` gets three numbers. `mean()` gets what `c()` made. `round()` gets the average, plus the setting `digits = 1`.
+
+In plain English: "nightly gets the average of 7, 6.5 and 8.2, rounded to 1 digit."
+:::
+
+::: {.box .remember}
+Every example in this training has a **What each piece means** section under it. It takes the code apart line by line, so you never have to guess what a symbol, a word or a pair of quotes is doing.
+:::
 
 ## Packages: extra functions
 
