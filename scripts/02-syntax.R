@@ -104,26 +104,52 @@ round(sqrt(sum(sort(x))), 2)
 
 # The pipe operator -----------------------------------------------------
 
-x |>
-  sort() |>
-  sum() |>
-  sqrt() |>
+library(tidyverse)
+
+x %>% sum()
+
+# One piece of code, several lines --------------------------------------
+
+round(sqrt(sum(sort(x))), 2)
+
+step1 <- sort(x)
+step2 <- sum(step1)
+step3 <- sqrt(step2)
+round(step3, 2)
+
+x %>%
+  sort() %>%
+  sum() %>%
+  sqrt() %>%
   round(2)
 
-# |> or %>%? ------------------------------------------------------------
+# How to lay it out -----------------------------------------------------
 
-library(tidyverse)     # %>% comes from here
+# Running and fixing it -------------------------------------------------
 
-c(7, 6, 8) |> mean()
-c(7, 6, 8) %>% mean()
+x %>%
+  sort() %>%
+  sum() %>%
+  # sqrt() %>%
+  round(2)
 
-answer <- x |> sum() |> sqrt()
+# Saving the result -----------------------------------------------------
+
+answer <- x %>%
+  sum() %>%
+  sqrt()
+
 answer
+
+# The other pipe you'll see: |> -----------------------------------------
+
+c(7, 6, 8) %>% mean()
+c(7, 6, 8) |> mean()
 
 # Reading code out loud -------------------------------------------------
 
-# tired <- survey |>
-#   filter(sleep_hours < 7 & grade %in% c(7, 8)) |>
+# tired <- survey %>%
+#   filter(sleep_hours < 7 & grade %in% c(7, 8)) %>%
 #   arrange(desc(stress_fall))
 
 # Your turn -------------------------------------------------------------
@@ -144,10 +170,20 @@ answer
 # how_many
 
 # 3. Unnest it with a pipe: Rewrite round(sqrt(sum(x)), 1) as a pipe, and store it in piped.
+# library(tidyverse)
 # x <- c(12, 30, 9)
 #
-# piped <- x |>
-#   ___ |>
-#   ___ |>
+# piped <- x %>%
+#   ___ %>%
+#   ___ %>%
 #   ___
 # piped
+
+# 4. Fix the broken pipe: This should store the average of hours, rounded to 1 digit, in avg. The pipes are in the wrong places. Fix the layout.
+# library(tidyverse)
+# hours <- c(7, 6.5, 8.2)
+#
+# avg <- hours
+#   %>% mean()
+#   %>% round(1)
+# avg

@@ -23,9 +23,9 @@ Three files, three tables. `schools` is small enough to print whole, and `head(v
 A **join** combines two tables by matching a column they share, called the **key**. The survey and the schools table share `school`:
 
 ```{r}
-survey |>
-  left_join(schools, by = "school") |>
-  select(student_id, school, city, counselors) |>
+survey %>%
+  left_join(schools, by = "school") %>%
+  select(student_id, school, city, counselors) %>%
   head(4)
 ```
 
@@ -56,8 +56,8 @@ It's like looking up each student's school in a phone book and writing what you 
 
 ```{r}
 nrow(survey)
-survey |> left_join(schools, by = "school") |> nrow()
-survey |> inner_join(schools, by = "school") |> nrow()
+survey %>% left_join(schools, by = "school") %>% nrow()
+survey %>% inner_join(schools, by = "school") %>% nrow()
 ```
 
 ::: {.box .code}
@@ -67,8 +67,8 @@ Each line counts rows: before any join, after a left join, and after an inner jo
 The inner join lost 7 students without a word. `anti_join()` tells you who:
 
 ```{r}
-survey |>
-  anti_join(schools, by = "school") |>
+survey %>%
+  anti_join(schools, by = "school") %>%
   count(school)
 ```
 
@@ -87,8 +87,8 @@ Run `anti_join()` before every join. It shows what won't match, which is usually
 One student can have several visits. Join them directly and the student is repeated once per visit:
 
 ```{r}
-survey |>
-  left_join(visits, by = "student_id") |>
+survey %>%
+  left_join(visits, by = "student_id") %>%
   nrow()
 ```
 
@@ -99,16 +99,16 @@ Join the visits and count the rows. A student with three visits now takes up thr
 More rows than students! An average taken from this table would count frequent visitors several times. **Summarise first, then join:**
 
 ```{r}
-visit_counts <- visits |>
+visit_counts <- visits %>%
   summarise(n_visits = n(), total_minutes = sum(minutes),
             .by = student_id)
 
-survey_plus <- survey |>
-  left_join(visit_counts, by = "student_id") |>
+survey_plus <- survey %>%
+  left_join(visit_counts, by = "student_id") %>%
   mutate(n_visits = replace_na(n_visits, 0))
 
 nrow(survey_plus)
-survey_plus |> count(n_visits)
+survey_plus %>% count(n_visits)
 ```
 
 ::: {.box .code}
@@ -130,8 +130,8 @@ The same facts can be laid out two ways.
 **Wide**: one row per student, one column per time.
 
 ```{r}
-wide <- survey |>
-  select(student_id, stress_fall, stress_spring) |>
+wide <- survey %>%
+  select(student_id, stress_fall, stress_spring) %>%
   head(3)
 wide
 ```
@@ -147,7 +147,7 @@ Keep the ID and the two stress columns, and only the first 3 students, so the ne
 ### `pivot_longer()`: wide to long
 
 ```{r}
-long <- wide |>
+long <- wide %>%
   pivot_longer(
     cols         = c(stress_fall, stress_spring),
     names_to     = "season",
@@ -173,7 +173,7 @@ The arguments:
 The way back:
 
 ```{r}
-long |>
+long %>%
   pivot_wider(names_from = season, values_from = stress)
 ```
 
@@ -185,8 +185,8 @@ long |>
 Its best use is turning a summary into a table people can read:
 
 ```{r}
-survey |>
-  count(school, in_program) |>
+survey %>%
+  count(school, in_program) %>%
   pivot_wider(names_from = in_program, values_from = n)
 ```
 
@@ -210,7 +210,7 @@ Does a variable's **value** appear in the column names (fall, spring, 2025, 2026
 You've met `if_else()` (two outcomes) and `case_when()` (several). They can also look at more than one column:
 
 ```{r}
-survey <- survey |>
+survey <- survey %>%
   mutate(
     support = case_when(
       is.na(stress_fall) | is.na(sleep_hours) ~ "Unknown",
@@ -219,7 +219,7 @@ survey <- survey |>
       .default = "No flag"
     )
   )
-survey |> count(support)
+survey %>% count(support)
 ```
 
 ::: {.box .code}
@@ -237,14 +237,14 @@ Order matters, because the first match wins. If "Check in" came before "Reach ou
 `mutate()` after `group_by()` keeps every row and lets you use the group's average:
 
 ```{r}
-survey |>
-  group_by(school) |>
+survey %>%
+  group_by(school) %>%
   mutate(
     school_mean = mean(stress_fall, na.rm = TRUE),
     vs_school   = stress_fall - school_mean
-  ) |>
-  ungroup() |>
-  select(student_id, stress_fall, school_mean, vs_school) |>
+  ) %>%
+  ungroup() %>%
+  select(student_id, stress_fall, school_mean, vs_school) %>%
   head(4)
 ```
 
@@ -274,7 +274,7 @@ The letters are the order: **y**ear, **m**onth, **d**ay. Slashes, dashes and mon
 All four are the same day. Pick the function that matches how the text is **written**, and R always stores it as year-month-day.
 
 ```{r}
-visits <- visits |>
+visits <- visits %>%
   mutate(visit_date = mdy(visit_date))
 class(visits$visit_date)
 ```
@@ -287,13 +287,13 @@ class(visits$visit_date)
 Now you can take dates apart:
 
 ```{r}
-visits <- visits |>
+visits <- visits %>%
   mutate(
     month   = month(visit_date, label = TRUE),
     weekday = wday(visit_date, label = TRUE)
   )
-visits |> select(visit_date, month, weekday) |> head(3)
-visits |> count(month)
+visits %>% select(visit_date, month, weekday) %>% head(3)
+visits %>% count(month)
 ```
 
 ::: {.box .code}
@@ -307,8 +307,8 @@ And do math with them:
 as.numeric(ymd("2026-03-20") - ymd("2026-03-02"))
 ymd("2026-03-02") + days(14)
 
-visits |>
-  filter(visit_date >= ymd("2026-02-01")) |>
+visits %>%
+  filter(visit_date >= ymd("2026-02-01")) %>%
   nrow()
 ```
 
@@ -331,10 +331,10 @@ A **string** is a piece of text. You've used `str_squish()`, `str_to_title()` an
 `student_name` holds two things, "Last, First." Split it at the comma:
 
 ```{r}
-survey |>
+survey %>%
   separate_wider_delim(student_name, delim = ", ",
-                       names = c("last_name", "first_name")) |>
-  select(student_id, last_name, first_name) |>
+                       names = c("last_name", "first_name")) %>%
+  select(student_id, last_name, first_name) %>%
   head(3)
 ```
 
@@ -346,10 +346,10 @@ survey |>
 `topic` works the same way:
 
 ```{r}
-visits <- visits |>
+visits <- visits %>%
   separate_wider_delim(topic, delim = " - ",
                        names = c("area", "detail"))
-visits |> count(area, sort = TRUE)
+visits %>% count(area, sort = TRUE)
 ```
 
 ::: {.box .code}
@@ -359,9 +359,9 @@ The same tool with a different place to cut. `"Stress - exams"` becomes `Stress`
 ### Join text together
 
 ```{r}
-survey |>
-  mutate(label = str_c("Grade ", grade, ", ", school)) |>
-  select(student_id, label) |>
+survey %>%
+  mutate(label = str_c("Grade ", grade, ", ", school)) %>%
+  select(student_id, label) %>%
   head(3)
 ```
 
@@ -374,13 +374,13 @@ survey |>
 The `referral` column mixes a source with a detail, such as `teacher: Ms. Ortiz`.
 
 ```{r}
-visits |> count(referral)
+visits %>% count(referral)
 
-visits |>
+visits %>%
   mutate(
     source  = str_extract(referral, "^[a-z]+"),
     teacher = str_extract(referral, "(Ms|Mr)\\. [A-Za-z]+")
-  ) |>
+  ) %>%
   count(source, teacher)
 ```
 
@@ -414,15 +414,15 @@ You don't have to memorize these. Keep a short list and look up the rest:
 The city is in `schools`, visits are in `visits`, and students are in `survey`. We already have `survey_plus`, with visit counts.
 
 ```{r}
-survey_plus |>
-  left_join(schools, by = "school") |>
-  filter(!is.na(city)) |>
-  mutate(visited = n_visits > 0) |>
+survey_plus %>%
+  left_join(schools, by = "school") %>%
+  filter(!is.na(city)) %>%
+  mutate(visited = n_visits > 0) %>%
   summarise(
     students    = n(),
     pct_visited = round(mean(visited) * 100),
     .by         = city
-  ) |>
+  ) %>%
   arrange(desc(pct_visited))
 ```
 

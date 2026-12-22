@@ -135,7 +135,7 @@ answers <- tibble(
   reply = c("Often", "Never", "Sometimes", "Often", "Never")
 )
 
-answers |> count(reply)
+answers %>% count(reply)
 ```
 
 ::: {.box .code}
@@ -146,11 +146,11 @@ answers |> count(reply)
 R put them in alphabetical order, which makes no sense here. A factor lets you set the order:
 
 ```{r}
-answers <- answers |>
+answers <- answers %>%
   mutate(reply = factor(reply,
                         levels = c("Never", "Sometimes", "Often")))
 
-answers |> count(reply)
+answers %>% count(reply)
 levels(answers$reply)
 ```
 
@@ -289,10 +289,10 @@ Rows are observations (one student). Columns are variables (one thing you measur
 Each job has a function named for what it does:
 
 ```{r}
-students |> pull(sleep)              # one column, as a vector
-students |> slice(2)                 # rows by position
-students |> filter(sleep < 7)        # rows by a condition
-students |> select(name, sleep)      # columns by name
+students %>% pull(sleep)              # one column, as a vector
+students %>% slice(2)                 # rows by position
+students %>% filter(sleep < 7)        # rows by a condition
+students %>% select(name, sleep)      # columns by name
 ```
 
 ::: {.box .code}
@@ -336,8 +336,8 @@ A table has two directions, so you give two things: **[rows, columns]**.
 **Problem.** Get the names of the 7th graders and their sleep, both ways.
 
 ```{r}
-students |>
-  filter(grade == 7) |>
+students %>%
+  filter(grade == 7) %>%
   select(name, sleep)
 
 students[students$grade == 7, c("name", "sleep")]
@@ -370,7 +370,7 @@ class(student[["sleep"]])
 
 <details class="check"><summary>How would you get the names of the people in `students` who are in grade 8?</summary>
 
-`students |> filter(grade == 8) |> pull(name)`. It gives "Luis".
+`students %>% filter(grade == 8) %>% pull(name)`. It gives "Luis".
 
 </details>
 

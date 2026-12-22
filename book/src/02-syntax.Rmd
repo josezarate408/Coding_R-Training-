@@ -338,77 +338,150 @@ You have to start in the middle and read outward. There's a better way.
 
 ## The pipe operator
 
-The **pipe** takes what's on its left and hands it to the function on its right, as the first argument. Read it as "**and then**":
+The **pipe**, `%>%`, takes what's on its left and hands it to the function on its right. Read it as "**and then**." It comes with the tidyverse, so load that first:
 
 ```{r}
-x |>
-  sort() |>
-  sum() |>
-  sqrt() |>
+library(tidyverse)
+
+x %>% sum()
+```
+
+::: {.box .code}
+- `library(tidyverse)` makes `%>%` available. Without it, you get `could not find function "%>%"`.
+- `x %>% sum()` means "take `x`, and then add it up." It's the same as `sum(x)`.
+:::
+
+::: {.box .plain}
+`x %>% f(y)` is the same as `f(x, y)`. The thing before the pipe slides into the first slot, so you don't type it again.
+:::
+
+<div class="lab" data-lab="pipe"></div>
+
+### One piece of code, several lines
+
+Here's the nested code from the last section again. It works, but you have to read it from the middle:
+
+```{r}
+round(sqrt(sum(sort(x))), 2)
+```
+
+You could split it into steps, but then you need a new name for every one:
+
+```{r}
+step1 <- sort(x)
+step2 <- sum(step1)
+step3 <- sqrt(step2)
+round(step3, 2)
+```
+
+::: {.box .code}
+Each line stores a result, and the next line uses it. It's easy to follow, but `step1`, `step2` and `step3` are clutter you'll never use again.
+:::
+
+With pipes, it's **one piece of code written over several lines**, with one step on each:
+
+```{r}
+x %>%
+  sort() %>%
+  sum() %>%
+  sqrt() %>%
   round(2)
 ```
 
 ::: {.box .code}
-Each `|>` passes the result on to the next line. The empty `()` means "nothing extra to add." In `round(2)`, the value arrives through the pipe, so you only write the number of digits.
+- `x %>%`: start with `x`, and then…
+- `sort() %>%`: put it in order, and then…
+- `sum() %>%`: add it up, and then…
+- `sqrt() %>%`: take the square root, and then…
+- `round(2)`: round to 2 decimals. There's no pipe here, so this is the end.
+
+Each step works on the result of the line above it. That's why `sort()`, `sum()` and `sqrt()` have nothing in their parentheses: the value arrives through the pipe.
 :::
 
-Take `x`, *and then* sort it, *and then* add it up, *and then* take the square root, *and then* round to 2 digits. Same answer, read top to bottom.
+All three versions give the same answer. Only the last one reads top to bottom, with no leftover names.
 
-<div class="lab" data-lab="pipe"></div>
+### How to lay it out
 
-::: {.box .plain}
-`x |> f(y)` is exactly the same as `f(x, y)`. The thing before the pipe slides into the first slot.
+Four habits keep piped code easy to read:
+
+1. **Start with the data** on a line of its own.
+2. **One step per line.**
+3. **End every line with `%>%`, except the last.** The pipe tells R "there's more coming."
+4. **Indent** the steps by two spaces. RStudio does this for you when you press Enter.
+
+<div class="lab" data-lab="order"></div>
+
+::: {.box .mistake}
+Two mistakes everyone makes:
+
+- **A pipe at the start of a line.** R thinks the line above was finished, runs it, and then stops with `unexpected SPECIAL`. Move the pipe up to the end of the line before.
+- **A pipe after the last step.** R waits for more and shows `+` in the console. Press **Esc**, delete the last `%>%`, and run it again.
 :::
 
-### `|>` or `%>%`?
+### Running and fixing it
 
-You'll see both.
-
-| | `\|>` | `%>%` |
-|---|---|---|
-| Name | native pipe | magrittr pipe |
-| Comes from | R itself, version 4.1 or newer | loaded with the tidyverse |
-| Needs a package? | No | Yes |
-| Parentheses needed? | Yes: `x \|> sum()` | Optional |
+- **To run it all,** put your cursor on any line of the pipe and press **Ctrl + Enter** (Mac: **Cmd + Return**). RStudio runs the whole thing, because it's one piece of code.
+- **To run part of it,** select from the first line down to the step you want, but leave out the `%>%` at the end of your selection.
+- **To skip a step,** put `#` in front of it. The rest still runs:
 
 ```{r}
-library(tidyverse)     # %>% comes from here
-
-c(7, 6, 8) |> mean()
-c(7, 6, 8) %>% mean()
+x %>%
+  sort() %>%
+  sum() %>%
+  # sqrt() %>%
+  round(2)
 ```
 
 ::: {.box .code}
-Both lines send the three numbers into `mean()`. The only difference is which pipe does the carrying.
+The `#` turns the `sqrt()` line into a comment, so R goes straight from `sum()` to `round()`. Delete the `#` to bring the step back.
 :::
 
-For everything in this training they give the same result. We use `|>` because it needs no package. Older code and many tutorials use `%>%`; read it the same way.
+- **To type a pipe quickly,** press **Ctrl + Shift + M** (Mac: **Cmd + Shift + M**).
 
-The shortcut is **Ctrl + Shift + M** (Mac: **Cmd + Shift + M**). It types `%>%` unless you turn on **Tools → Global Options → Code → Use native pipe operator**.
+### Saving the result
 
-::: {.box .mistake}
-The pipe goes at the **end** of a line, never the start of the next one. If a line looks finished, R runs it and is then confused by a line that begins with `|>`.
-:::
-
-A pipe doesn't save anything by itself. To keep the result, store it:
+A pipe shows its result but doesn't store it. To keep it, put a name and `<-` at the very start:
 
 ```{r}
-answer <- x |> sum() |> sqrt()
+answer <- x %>%
+  sum() %>%
+  sqrt()
+
 answer
 ```
 
 ::: {.box .code}
-- Line 1 adds up `x`, takes the square root, and `<-` stores the final result.
-- Line 2 prints it.
+- `answer <-` stores whatever comes out of the **last** step.
+- Nothing prints until you type `answer` on its own line.
 :::
+
+### The other pipe you'll see: `|>`
+
+R also has a pipe of its own, `|>`. For everything in this training, the two do the same thing:
+
+```{r}
+c(7, 6, 8) %>% mean()
+c(7, 6, 8) |> mean()
+```
+
+::: {.box .code}
+Both lines send three numbers into `mean()`. Only the symbol is different.
+:::
+
+| | `%>%` | `\|>` |
+|---|---|---|
+| Comes from | the tidyverse | R itself, version 4.1 or newer |
+| Needs `library(tidyverse)`? | Yes | No |
+
+We use `%>%` everywhere, and you'll find it in a great many tutorials and papers. If you meet `|>`, read it the same way: "and then."
 
 ## Reading code out loud
 
 Here's a line of the kind you'll be writing by Chapter 6. You know every symbol in it:
 
 ```{r, eval=FALSE}
-tired <- survey |>
-  filter(sleep_hours < 7 & grade %in% c(7, 8)) |>
+tired <- survey %>%
+  filter(sleep_hours < 7 & grade %in% c(7, 8)) %>%
   arrange(desc(stress_fall))
 ```
 

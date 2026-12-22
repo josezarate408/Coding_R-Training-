@@ -23,17 +23,17 @@ challenges:
       library(tidyverse)
       d <- tibble(city = c("Salinas", " salinas", "MARINA", "Marina ", "SALINAS"))
 
-      d <- d |>
-        mutate(city = city |> ___() |> ___())
-      d |> count(city)
+      d <- d %>%
+        mutate(city = city %>% ___() %>% ___())
+      d %>% count(city)
     hint: "One function removes extra spaces, and the other Capitalizes Each Word."
     solution: |
       library(tidyverse)
       d <- tibble(city = c("Salinas", " salinas", "MARINA", "Marina ", "SALINAS"))
 
-      d <- d |>
-        mutate(city = city |> str_squish() |> str_to_title())
-      d |> count(city)
+      d <- d %>%
+        mutate(city = city %>% str_squish() %>% str_to_title())
+      d %>% count(city)
     check: "if (setequal(d$city, c('Salinas', 'Marina'))) TRUE else 'There are still extra spellings. Use str_squish() and str_to_title().'"
     win: "Five spellings became two cities."
   - title: "Recode with case_when()"
@@ -42,7 +42,7 @@ challenges:
       library(tidyverse)
       d <- tibble(sleep = c(5, 7, NA, 6.5, 9))
 
-      d <- d |>
+      d <- d %>%
         mutate(sleep_group = case_when(
           ___ ~ "Short",
           ___ ~ "Enough"
@@ -53,7 +53,7 @@ challenges:
       library(tidyverse)
       d <- tibble(sleep = c(5, 7, NA, 6.5, 9))
 
-      d <- d |>
+      d <- d %>%
         mutate(sleep_group = case_when(
           sleep < 7  ~ "Short",
           sleep >= 7 ~ "Enough"
@@ -67,7 +67,7 @@ challenges:
       library(tidyverse)
       d <- tibble(minutes = c("30 min", "45", "9999", "60 min"))
 
-      d <- d |>
+      d <- d %>%
         mutate(
           minutes = ___(minutes),
           minutes = if_else(minutes > ___, NA, minutes)
@@ -79,7 +79,7 @@ challenges:
       library(tidyverse)
       d <- tibble(minutes = c("30 min", "45", "9999", "60 min"))
 
-      d <- d |>
+      d <- d %>%
         mutate(
           minutes = parse_number(minutes),
           minutes = if_else(minutes > 1440, NA, minutes)

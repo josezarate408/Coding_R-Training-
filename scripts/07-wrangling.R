@@ -14,48 +14,48 @@ head(visits, 4)
 
 # Joining datasets ------------------------------------------------------
 
-survey |>
-  left_join(schools, by = "school") |>
-  select(student_id, school, city, counselors) |>
+survey %>%
+  left_join(schools, by = "school") %>%
+  select(student_id, school, city, counselors) %>%
   head(4)
 
 # Which join? -----------------------------------------------------------
 
 nrow(survey)
-survey |> left_join(schools, by = "school") |> nrow()
-survey |> inner_join(schools, by = "school") |> nrow()
+survey %>% left_join(schools, by = "school") %>% nrow()
+survey %>% inner_join(schools, by = "school") %>% nrow()
 
-survey |>
-  anti_join(schools, by = "school") |>
+survey %>%
+  anti_join(schools, by = "school") %>%
   count(school)
 
 # When one row matches many ---------------------------------------------
 
-survey |>
-  left_join(visits, by = "student_id") |>
+survey %>%
+  left_join(visits, by = "student_id") %>%
   nrow()
 
-visit_counts <- visits |>
+visit_counts <- visits %>%
   summarise(n_visits = n(), total_minutes = sum(minutes),
             .by = student_id)
 
-survey_plus <- survey |>
-  left_join(visit_counts, by = "student_id") |>
+survey_plus <- survey %>%
+  left_join(visit_counts, by = "student_id") %>%
   mutate(n_visits = replace_na(n_visits, 0))
 
 nrow(survey_plus)
-survey_plus |> count(n_visits)
+survey_plus %>% count(n_visits)
 
 # Reshaping data --------------------------------------------------------
 
-wide <- survey |>
-  select(student_id, stress_fall, stress_spring) |>
+wide <- survey %>%
+  select(student_id, stress_fall, stress_spring) %>%
   head(3)
 wide
 
 # pivot_longer(): wide to long ------------------------------------------
 
-long <- wide |>
+long <- wide %>%
   pivot_longer(
     cols         = c(stress_fall, stress_spring),
     names_to     = "season",
@@ -66,16 +66,16 @@ long
 
 # pivot_wider(): long to wide -------------------------------------------
 
-long |>
+long %>%
   pivot_wider(names_from = season, values_from = stress)
 
-survey |>
-  count(school, in_program) |>
+survey %>%
+  count(school, in_program) %>%
   pivot_wider(names_from = in_program, values_from = n)
 
 # Conditional transformations -------------------------------------------
 
-survey <- survey |>
+survey <- survey %>%
   mutate(
     support = case_when(
       is.na(stress_fall) | is.na(sleep_hours) ~ "Unknown",
@@ -84,18 +84,18 @@ survey <- survey |>
       .default = "No flag"
     )
   )
-survey |> count(support)
+survey %>% count(support)
 
 # Compare each person to their group ------------------------------------
 
-survey |>
-  group_by(school) |>
+survey %>%
+  group_by(school) %>%
   mutate(
     school_mean = mean(stress_fall, na.rm = TRUE),
     vs_school   = stress_fall - school_mean
-  ) |>
-  ungroup() |>
-  select(student_id, stress_fall, school_mean, vs_school) |>
+  ) %>%
+  ungroup() %>%
+  select(student_id, stress_fall, school_mean, vs_school) %>%
   head(4)
 
 # Working with dates ----------------------------------------------------
@@ -105,69 +105,69 @@ mdy("03/12/2026")
 mdy("March 12, 2026")
 dmy("12-03-2026")
 
-visits <- visits |>
+visits <- visits %>%
   mutate(visit_date = mdy(visit_date))
 class(visits$visit_date)
 
-visits <- visits |>
+visits <- visits %>%
   mutate(
     month   = month(visit_date, label = TRUE),
     weekday = wday(visit_date, label = TRUE)
   )
-visits |> select(visit_date, month, weekday) |> head(3)
-visits |> count(month)
+visits %>% select(visit_date, month, weekday) %>% head(3)
+visits %>% count(month)
 
 as.numeric(ymd("2026-03-20") - ymd("2026-03-02"))
 ymd("2026-03-02") + days(14)
 
-visits |>
-  filter(visit_date >= ymd("2026-02-01")) |>
+visits %>%
+  filter(visit_date >= ymd("2026-02-01")) %>%
   nrow()
 
 # Working with strings --------------------------------------------------
 
 # Split a column --------------------------------------------------------
 
-survey |>
+survey %>%
   separate_wider_delim(student_name, delim = ", ",
-                       names = c("last_name", "first_name")) |>
-  select(student_id, last_name, first_name) |>
+                       names = c("last_name", "first_name")) %>%
+  select(student_id, last_name, first_name) %>%
   head(3)
 
-visits <- visits |>
+visits <- visits %>%
   separate_wider_delim(topic, delim = " - ",
                        names = c("area", "detail"))
-visits |> count(area, sort = TRUE)
+visits %>% count(area, sort = TRUE)
 
 # Join text together ----------------------------------------------------
 
-survey |>
-  mutate(label = str_c("Grade ", grade, ", ", school)) |>
-  select(student_id, label) |>
+survey %>%
+  mutate(label = str_c("Grade ", grade, ", ", school)) %>%
+  select(student_id, label) %>%
   head(3)
 
 # Find and pull out patterns --------------------------------------------
 
-visits |> count(referral)
+visits %>% count(referral)
 
-visits |>
+visits %>%
   mutate(
     source  = str_extract(referral, "^[a-z]+"),
     teacher = str_extract(referral, "(Ms|Mr)\\. [A-Za-z]+")
-  ) |>
+  ) %>%
   count(source, teacher)
 
 # Putting it together ---------------------------------------------------
 
-survey_plus |>
-  left_join(schools, by = "school") |>
-  filter(!is.na(city)) |>
-  mutate(visited = n_visits > 0) |>
+survey_plus %>%
+  left_join(schools, by = "school") %>%
+  filter(!is.na(city)) %>%
+  mutate(visited = n_visits > 0) %>%
   summarise(
     students    = n(),
     pct_visited = round(mean(visited) * 100),
     .by         = city
-  ) |>
+  ) %>%
   arrange(desc(pct_visited))
 
 # Your turn -------------------------------------------------------------
@@ -179,7 +179,7 @@ survey_plus |>
 # survey  <- read_csv("data/clean_survey.csv")
 # schools <- read_csv("data/schools.csv")
 #
-# joined <- survey |> ___(schools, by = ___)
+# joined <- survey %>% ___(schools, by = ___)
 # no_city <- sum(is.na(joined$___))
 # no_city
 
@@ -189,7 +189,7 @@ survey_plus |>
 #             quiz1 = c(8, 6),
 #             quiz2 = c(9, 7))
 #
-# l <- w |>
+# l <- w %>%
 #   pivot_longer(cols = ___, names_to = ___, values_to = ___)
 # l
 
@@ -198,7 +198,7 @@ survey_plus |>
 # v <- tibble(when = c("10/05/2025", "11/20/2025"),
 #             note = c("Met in room 12", "Room 204, walk-in"))
 #
-# v <- v |>
+# v <- v %>%
 #   mutate(when = ___(when),
 #          room = as.numeric(str_extract(note, ___)))
 # v

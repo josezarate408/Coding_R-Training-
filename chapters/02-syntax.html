@@ -17,7 +17,7 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>2. Understanding R syntax<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="goals"><p>By the end you can</p><ul><li>tell ( ), [ ] and { } apart</li><li>ask R yes-or-no questions</li><li>read a pipe out loud as a sentence</li></ul></div><p>Syntax is R’s grammar: which symbols go where. Most beginner errors aren’t about statistics or logic. They’re a missing comma or the wrong kind of bracket. Learn what each symbol is for and you can read almost any R code, even code you couldn’t write yet.</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>2. Understanding R syntax<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="goals"><p>By the end you can</p><ul><li>tell ( ), [ ] and { } apart</li><li>ask R yes-or-no questions</li><li>write one piece of code across several lines with the pipe</li></ul></div><p>Syntax is R’s grammar: which symbols go where. Most beginner errors aren’t about statistics or logic. They’re a missing comma or the wrong kind of bracket. Learn what each symbol is for and you can read almost any R code, even code you couldn’t write yet.</p>
 <h2 id="parentheses-brackets-and-braces"><span class="secno">2.1</span> Parentheses, brackets, and braces<a class="hlink" href="#parentheses-brackets-and-braces" aria-label="Link to this section">#</a></h2>
 <p>R has three kinds of brackets, and each has its own job.</p>
 <table>
@@ -433,103 +433,161 @@ What does <code>sleep &gt; 5 &amp; sleep &lt; 9</code> give for the four sleep v
 </div>
 <p>You have to start in the middle and read outward. There’s a better way.</p>
 <h2 id="the-pipe-operator"><span class="secno">2.7</span> The pipe operator<a class="hlink" href="#the-pipe-operator" aria-label="Link to this section">#</a></h2>
-<p>The <strong>pipe</strong> takes what’s on its left and hands it to the function on its right, as the first argument. Read it as “<strong>and then</strong>”:</p>
+<p>The <strong>pipe</strong>, <code>%&gt;%</code>, takes what’s on its left and hands it to the function on its right. Read it as “<strong>and then</strong>.” It comes with the tidyverse, so load that first:</p>
 <div class="cell">
-<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>x <span class="sc">|&gt;</span></span>
-<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sort</span>() <span class="sc">|&gt;</span></span>
-<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>() <span class="sc">|&gt;</span></span>
-<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sqrt</span>() <span class="sc">|&gt;</span></span>
-<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="dv">2</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 7.35</code></pre>
+<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>x <span class="sc">%&gt;%</span> <span class="fu">sum</span>()</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 54</code></pre>
 </div>
 <div class="box code">
-<p>Each <code>|&gt;</code> passes the result on to the next line. The empty <code>()</code> means “nothing extra to add.” In <code>round(2)</code>, the value arrives through the pipe, so you only write the number of digits.</p>
+<ul>
+<li><code>library(tidyverse)</code> makes <code>%&gt;%</code> available. Without it, you get <code>could not find function "%&gt;%"</code>.</li>
+<li><code>x %&gt;% sum()</code> means “take <code>x</code>, and then add it up.” It’s the same as <code>sum(x)</code>.</li>
+</ul>
 </div>
-<p>Take <code>x</code>, <em>and then</em> sort it, <em>and then</em> add it up, <em>and then</em> take the square root, <em>and then</em> round to 2 digits. Same answer, read top to bottom.</p>
+<div class="box plain">
+<p><code>x %&gt;% f(y)</code> is the same as <code>f(x, y)</code>. The thing before the pipe slides into the first slot, so you don’t type it again.</p>
+</div>
 <div class="lab" data-lab="pipe">
 
 </div>
-<div class="box plain">
-<p><code>x |&gt; f(y)</code> is exactly the same as <code>f(x, y)</code>. The thing before the pipe slides into the first slot.</p>
-</div>
-<h3 id="or"><span class="secno">2.7.1</span> <code>|&gt;</code> or <code>%&gt;%</code>?<a class="hlink" href="#or" aria-label="Link to this section">#</a></h3>
-<p>You’ll see both.</p>
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th></th>
-<th><code>|&gt;</code></th>
-<th><code>%&gt;%</code></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Name</td>
-<td>native pipe</td>
-<td>magrittr pipe</td>
-</tr>
-<tr class="even">
-<td>Comes from</td>
-<td>R itself, version 4.1 or newer</td>
-<td>loaded with the tidyverse</td>
-</tr>
-<tr class="odd">
-<td>Needs a package?</td>
-<td>No</td>
-<td>Yes</td>
-</tr>
-<tr class="even">
-<td>Parentheses needed?</td>
-<td>Yes: <code>x |&gt; sum()</code></td>
-<td>Optional</td>
-</tr>
-</tbody>
-</table>
+<h3 id="one-piece-of-code-several-lines"><span class="secno">2.7.1</span> One piece of code, several lines<a class="hlink" href="#one-piece-of-code-several-lines" aria-label="Link to this section">#</a></h3>
+<p>Here’s the nested code from the last section again. It works, but you have to read it from the middle:</p>
 <div class="cell">
-<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)     <span class="co"># %&gt;% comes from here</span></span>
-<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">6</span>, <span class="dv">8</span>) <span class="sc">|&gt;</span> <span class="fu">mean</span>()</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 7</code></pre>
-<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">6</span>, <span class="dv">8</span>) <span class="sc">%&gt;%</span> <span class="fu">mean</span>()</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 7</code></pre>
+<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sqrt</span>(<span class="fu">sum</span>(<span class="fu">sort</span>(x))), <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7.35</code></pre>
+</div>
+<p>You could split it into steps, but then you need a new name for every one:</p>
+<div class="cell">
+<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>step1 <span class="ot">&lt;-</span> <span class="fu">sort</span>(x)</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>step2 <span class="ot">&lt;-</span> <span class="fu">sum</span>(step1)</span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>step3 <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(step2)</span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(step3, <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7.35</code></pre>
 </div>
 <div class="box code">
-<p>Both lines send the three numbers into <code>mean()</code>. The only difference is which pipe does the carrying.</p>
+<p>Each line stores a result, and the next line uses it. It’s easy to follow, but <code>step1</code>, <code>step2</code> and <code>step3</code> are clutter you’ll never use again.</p>
 </div>
-<p>For everything in this training they give the same result. We use <code>|&gt;</code> because it needs no package. Older code and many tutorials use <code>%&gt;%</code>; read it the same way.</p>
-<p>The shortcut is <strong>Ctrl + Shift + M</strong> (Mac: <strong>Cmd + Shift + M</strong>). It types <code>%&gt;%</code> unless you turn on <strong>Tools → Global Options → Code → Use native pipe operator</strong>.</p>
-<div class="box mistake">
-<p>The pipe goes at the <strong>end</strong> of a line, never the start of the next one. If a line looks finished, R runs it and is then confused by a line that begins with <code>|&gt;</code>.</p>
-</div>
-<p>A pipe doesn’t save anything by itself. To keep the result, store it:</p>
+<p>With pipes, it’s <strong>one piece of code written over several lines</strong>, with one step on each:</p>
 <div class="cell">
-<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>answer <span class="ot">&lt;-</span> x <span class="sc">|&gt;</span> <span class="fu">sum</span>() <span class="sc">|&gt;</span> <span class="fu">sqrt</span>()</span>
-<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>answer</span></code></pre></div>
+<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>x <span class="sc">%&gt;%</span></span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sort</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sqrt</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb67-5"><a href="#cb67-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7.35</code></pre>
+</div>
+<div class="box code">
+<ul>
+<li><code>x %&gt;%</code>: start with <code>x</code>, and then…</li>
+<li><code>sort() %&gt;%</code>: put it in order, and then…</li>
+<li><code>sum() %&gt;%</code>: add it up, and then…</li>
+<li><code>sqrt() %&gt;%</code>: take the square root, and then…</li>
+<li><code>round(2)</code>: round to 2 decimals. There’s no pipe here, so this is the end.</li>
+</ul>
+<p>Each step works on the result of the line above it. That’s why <code>sort()</code>, <code>sum()</code> and <code>sqrt()</code> have nothing in their parentheses: the value arrives through the pipe.</p>
+</div>
+<p>All three versions give the same answer. Only the last one reads top to bottom, with no leftover names.</p>
+<h3 id="how-to-lay-it-out"><span class="secno">2.7.2</span> How to lay it out<a class="hlink" href="#how-to-lay-it-out" aria-label="Link to this section">#</a></h3>
+<p>Four habits keep piped code easy to read:</p>
+<ol type="1">
+<li><strong>Start with the data</strong> on a line of its own.</li>
+<li><strong>One step per line.</strong></li>
+<li><strong>End every line with <code>%&gt;%</code>, except the last.</strong> The pipe tells R “there’s more coming.”</li>
+<li><strong>Indent</strong> the steps by two spaces. RStudio does this for you when you press Enter.</li>
+</ol>
+<div class="lab" data-lab="order">
+
+</div>
+<div class="box mistake">
+<p>Two mistakes everyone makes:</p>
+<ul>
+<li><strong>A pipe at the start of a line.</strong> R thinks the line above was finished, runs it, and then stops with <code>unexpected SPECIAL</code>. Move the pipe up to the end of the line before.</li>
+<li><strong>A pipe after the last step.</strong> R waits for more and shows <code>+</code> in the console. Press <strong>Esc</strong>, delete the last <code>%&gt;%</code>, and run it again.</li>
+</ul>
+</div>
+<h3 id="running-and-fixing-it"><span class="secno">2.7.3</span> Running and fixing it<a class="hlink" href="#running-and-fixing-it" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>To run it all,</strong> put your cursor on any line of the pipe and press <strong>Ctrl + Enter</strong> (Mac: <strong>Cmd + Return</strong>). RStudio runs the whole thing, because it’s one piece of code.</li>
+<li><strong>To run part of it,</strong> select from the first line down to the step you want, but leave out the <code>%&gt;%</code> at the end of your selection.</li>
+<li><strong>To skip a step,</strong> put <code>#</code> in front of it. The rest still runs:</li>
+</ul>
+<div class="cell">
+<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>x <span class="sc">%&gt;%</span></span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sort</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># sqrt() %&gt;%</span></span>
+<span id="cb69-5"><a href="#cb69-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 54</code></pre>
+</div>
+<div class="box code">
+<p>The <code>#</code> turns the <code>sqrt()</code> line into a comment, so R goes straight from <code>sum()</code> to <code>round()</code>. Delete the <code>#</code> to bring the step back.</p>
+</div>
+<ul>
+<li><strong>To type a pipe quickly,</strong> press <strong>Ctrl + Shift + M</strong> (Mac: <strong>Cmd + Shift + M</strong>).</li>
+</ul>
+<h3 id="saving-the-result"><span class="secno">2.7.4</span> Saving the result<a class="hlink" href="#saving-the-result" aria-label="Link to this section">#</a></h3>
+<p>A pipe shows its result but doesn’t store it. To keep it, put a name and <code>&lt;-</code> at the very start:</p>
+<div class="cell">
+<div class="sourceCode" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a>answer <span class="ot">&lt;-</span> x <span class="sc">%&gt;%</span></span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sqrt</span>()</span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a>answer</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 7.348469</code></pre>
 </div>
 <div class="box code">
 <ul>
-<li>Line 1 adds up <code>x</code>, takes the square root, and <code>&lt;-</code> stores the final result.</li>
-<li>Line 2 prints it.</li>
+<li><code>answer &lt;-</code> stores whatever comes out of the <strong>last</strong> step.</li>
+<li>Nothing prints until you type <code>answer</code> on its own line.</li>
 </ul>
 </div>
+<h3 id="the-other-pipe-youll-see"><span class="secno">2.7.5</span> The other pipe you’ll see: <code>|&gt;</code><a class="hlink" href="#the-other-pipe-youll-see" aria-label="Link to this section">#</a></h3>
+<p>R also has a pipe of its own, <code>|&gt;</code>. For everything in this training, the two do the same thing:</p>
+<div class="cell">
+<div class="sourceCode" id="cb73"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">6</span>, <span class="dv">8</span>) <span class="sc">%&gt;%</span> <span class="fu">mean</span>()</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7</code></pre>
+<div class="sourceCode" id="cb75"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">6</span>, <span class="dv">8</span>) <span class="sc">|&gt;</span> <span class="fu">mean</span>()</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7</code></pre>
+</div>
+<div class="box code">
+<p>Both lines send three numbers into <code>mean()</code>. Only the symbol is different.</p>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><code>%&gt;%</code></th>
+<th><code>|&gt;</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Comes from</td>
+<td>the tidyverse</td>
+<td>R itself, version 4.1 or newer</td>
+</tr>
+<tr class="even">
+<td>Needs <code>library(tidyverse)</code>?</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>We use <code>%&gt;%</code> everywhere, and you’ll find it in a great many tutorials and papers. If you meet <code>|&gt;</code>, read it the same way: “and then.”</p>
 <h2 id="reading-code-out-loud"><span class="secno">2.8</span> Reading code out loud<a class="hlink" href="#reading-code-out-loud" aria-label="Link to this section">#</a></h2>
 <p>Here’s a line of the kind you’ll be writing by Chapter 6. You know every symbol in it:</p>
-<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>tired <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
-<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(sleep_hours <span class="sc">&lt;</span> <span class="dv">7</span> <span class="sc">&amp;</span> grade <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">8</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(stress_fall))</span></code></pre></div>
+<div class="sourceCode" id="cb77"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>tired <span class="ot">&lt;-</span> survey <span class="sc">%&gt;%</span></span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(sleep_hours <span class="sc">&lt;</span> <span class="dv">7</span> <span class="sc">&amp;</span> grade <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">8</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(stress_fall))</span></code></pre></div>
 <p>“Take <code>survey</code>, and then keep the rows where sleep is under 7 hours <strong>and</strong> grade is 7 or 8, and then sort by fall stress from high to low. Store it as <code>tired</code>.”</p>
 <div class="box fun">
 <p>Do this with every piece of code you meet from now on. If you can say it in a sentence, you understand it. The symbol you stumble on is the one to look up.</p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Parentheses ( )</dt><dd>Run a function or group math.</dd></div><div><dt>Brackets [ ]</dt><dd>Pick values out of an object.</dd></div><div><dt>Braces { }</dt><dd>Hold a block of code together.</dd></div><div><dt>Operator</dt><dd>A symbol that does something to the values around it, like + or ==.</dd></div><div><dt>Logical</dt><dd>A TRUE or FALSE value.</dd></div><div><dt>Nesting</dt><dd>Putting one function inside another. R works from the inside out.</dd></div><div><dt>Pipe</dt><dd><code>|&gt;</code> or <code>%&gt;%</code>: 'and then.'</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Which brackets run a function, and which pick out values?</summary><div>( ) runs a function. [ ] picks out values.</div></details><details class="recall"><summary>What is the difference between <code>city</code> and <code>"city"</code>?</summary><div>city looks up an object. "city" is just text.</div></details><details class="recall"><summary>What is the difference between <code>=</code> and <code>==</code>?</summary><div>= stores a value or names an argument. == asks whether two things are equal.</div></details><details class="recall"><summary>Why is <code>grade == 7 | 8</code> wrong?</summary><div>R reads the 8 on its own as TRUE, so everything comes out TRUE. Use grade %in% c(7, 8).</div></details><details class="recall"><summary>Rewrite <code>round(mean(x), 1)</code> with pipes.</summary><div><code>x |&gt; mean() |&gt; round(1)</code></div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What does <code>x[3]<\/code> do?", "o": ["Runs a function called x", "Gets the 3rd value of x", "Multiplies x by 3"], "a": 1, "w": "Square brackets pick values out."}, {"q": "R says <code>unexpected numeric constant<\/code>. What do you check first?", "o": ["A missing comma", "A missing package", "Your internet connection"], "a": 0, "w": "R ran into a number where it expected a comma or a closing bracket."}, {"q": "What is <code>17 %% 5<\/code>?", "o": ["3", "2", "3.4"], "a": 1, "w": "%% gives the remainder: 17 is three 5s with 2 left over."}, {"q": "<code>sum(c(4, 8, 9) &gt; 5)<\/code> gives\u2026", "o": ["17", "2", "TRUE"], "a": 1, "w": "It counts how many values are above 5. Two of them are."}, {"q": "Which one asks for students who are <b>not<\/b> in grade 6?", "o": ["<code>grade =! 6<\/code>", "<code>grade != 6<\/code>", "<code>grade ! 6<\/code>"], "a": 1, "w": "!= means 'not equal to.'"}, {"q": "Which is the same as <code>x |&gt; round(2)<\/code>?", "o": ["<code>round(2, x)<\/code>", "<code>round(x, 2)<\/code>", "<code>x(round(2))<\/code>"], "a": 1, "w": "The pipe puts x into the first slot."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Fix the punctuation", "task": "<p>Three syntax mistakes are hiding here. Fix them so the code runs and <code>second<\/code> holds the second language.<\/p>", "starter": "langs <- c(\"Spanish\" \"Tagalog\", \"Arabic)\nsecond <- langs(2)\nsecond\n", "hint": "A comma, a quotation mark, and the wrong kind of bracket.", "solution": "langs <- c(\"Spanish\", \"Tagalog\", \"Arabic\")\nsecond <- langs[2]\nsecond\n", "check": "if (length(langs) != 3) 'langs should hold three languages.' else if (identical(unname(second), 'Tagalog')) TRUE else 'second should be \"Tagalog\". Use square brackets to pick it out.'", "win": "You can now read R's punctuation."}, {"title": "Ask two questions at once", "task": "<p>Make <code>flag<\/code> TRUE for students who sleep under 7 hours <b>and<\/b> have stress of 8 or more. Then count them.<\/p>", "starter": "sleep  <- c(6, 8, 5, 6.5, 9)\nstress <- c(9, 8, 8, 4, 2)\n\nflag <- sleep ___ 7 ___ stress ___ 8\nhow_many <- sum(flag)\nhow_many\n", "hint": "'8 or more' includes 8, so use >=. 'And' is &.", "solution": "sleep  <- c(6, 8, 5, 6.5, 9)\nstress <- c(9, 8, 8, 4, 2)\n\nflag <- sleep < 7 & stress >= 8\nhow_many <- sum(flag)\nhow_many\n", "check": "if (!is.logical(flag)) 'flag should be TRUE/FALSE values.' else if (identical(flag, c(TRUE, FALSE, TRUE, FALSE, FALSE)) && how_many == 2) TRUE else 'Not yet: students 1 and 3 should be the only TRUEs.'", "win": "Two students. This is exactly how filter() works in Chapter 6."}, {"title": "Unnest it with a pipe", "task": "<p>Rewrite <code>round(sqrt(sum(x)), 1)<\/code> as a pipe, and store it in <code>piped<\/code>.<\/p>", "starter": "x <- c(12, 30, 9)\n\npiped <- x |>\n  ___ |>\n  ___ |>\n  ___\npiped\n", "hint": "Start with the innermost function: sum(). Every step needs its parentheses.", "solution": "x <- c(12, 30, 9)\n\npiped <- x |>\n  sum() |>\n  sqrt() |>\n  round(1)\npiped\n", "check": "if (isTRUE(all.equal(piped, 7.1))) TRUE else 'piped should be 7.1. Order: sum, then sqrt, then round to 1 digit.'", "win": "Same answer, and it reads top to bottom."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/01-getting-started.html"><span class="chev">‹</span><span><small>previous</small>1. Getting started</span></a><a class="right-next" href="../chapters/03-data-types.html"><span><small>next</small>3. Data types and structures</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Parentheses ( )</dt><dd>Run a function or group math.</dd></div><div><dt>Brackets [ ]</dt><dd>Pick values out of an object.</dd></div><div><dt>Braces { }</dt><dd>Hold a block of code together.</dd></div><div><dt>Operator</dt><dd>A symbol that does something to the values around it, like + or ==.</dd></div><div><dt>Logical</dt><dd>A TRUE or FALSE value.</dd></div><div><dt>Nesting</dt><dd>Putting one function inside another. R works from the inside out.</dd></div><div><dt>Pipe</dt><dd><code>%&gt;%</code>, read as 'and then.' R's own version is <code>|&gt;</code>.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Which brackets run a function, and which pick out values?</summary><div>( ) runs a function. [ ] picks out values.</div></details><details class="recall"><summary>What is the difference between <code>city</code> and <code>"city"</code>?</summary><div>city looks up an object. "city" is just text.</div></details><details class="recall"><summary>What is the difference between <code>=</code> and <code>==</code>?</summary><div>= stores a value or names an argument. == asks whether two things are equal.</div></details><details class="recall"><summary>Why is <code>grade == 7 | 8</code> wrong?</summary><div>R reads the 8 on its own as TRUE, so everything comes out TRUE. Use grade %in% c(7, 8).</div></details><details class="recall"><summary>Rewrite <code>round(mean(x), 1)</code> with pipes.</summary><div><code>x %&gt;% mean() %&gt;% round(1)</code></div></details><details class="recall"><summary>Where does the pipe go when code runs over several lines?</summary><div>At the end of every line except the last.</div></details><details class="recall"><summary>How do you skip one step of a pipe without deleting it?</summary><div>Put # in front of that line.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "The console shows <code>+<\/code> after you run a pipe. What probably happened?", "o": ["The answer is positive", "There's a %&gt;% after the last step", "The tidyverse isn't loaded"], "a": 1, "w": "R is waiting for the next step. Press Esc and remove the last pipe."}, {"q": "In <code>answer &lt;- x %&gt;% sum() %&gt;% sqrt()<\/code>, what is stored in <code>answer<\/code>?", "o": ["x", "The sum", "The square root of the sum"], "a": 2, "w": "Only the result of the last step is stored."}, {"q": "What does <code>x[3]<\/code> do?", "o": ["Runs a function called x", "Gets the 3rd value of x", "Multiplies x by 3"], "a": 1, "w": "Square brackets pick values out."}, {"q": "R says <code>unexpected numeric constant<\/code>. What do you check first?", "o": ["A missing comma", "A missing package", "Your internet connection"], "a": 0, "w": "R ran into a number where it expected a comma or a closing bracket."}, {"q": "What is <code>17 %% 5<\/code>?", "o": ["3", "2", "3.4"], "a": 1, "w": "%% gives the remainder: 17 is three 5s with 2 left over."}, {"q": "<code>sum(c(4, 8, 9) &gt; 5)<\/code> gives\u2026", "o": ["17", "2", "TRUE"], "a": 1, "w": "It counts how many values are above 5. Two of them are."}, {"q": "Which one asks for students who are <b>not<\/b> in grade 6?", "o": ["<code>grade =! 6<\/code>", "<code>grade != 6<\/code>", "<code>grade ! 6<\/code>"], "a": 1, "w": "!= means 'not equal to.'"}, {"q": "Which is the same as <code>x %&gt;% round(2)<\/code>?", "o": ["<code>round(2, x)<\/code>", "<code>round(x, 2)<\/code>", "<code>x(round(2))<\/code>"], "a": 1, "w": "The pipe puts x into the first slot."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Fix the punctuation", "task": "<p>Three syntax mistakes are hiding here. Fix them so the code runs and <code>second<\/code> holds the second language.<\/p>", "starter": "langs <- c(\"Spanish\" \"Tagalog\", \"Arabic)\nsecond <- langs(2)\nsecond\n", "hint": "A comma, a quotation mark, and the wrong kind of bracket.", "solution": "langs <- c(\"Spanish\", \"Tagalog\", \"Arabic\")\nsecond <- langs[2]\nsecond\n", "check": "if (length(langs) != 3) 'langs should hold three languages.' else if (identical(unname(second), 'Tagalog')) TRUE else 'second should be \"Tagalog\". Use square brackets to pick it out.'", "win": "You can now read R's punctuation."}, {"title": "Ask two questions at once", "task": "<p>Make <code>flag<\/code> TRUE for students who sleep under 7 hours <b>and<\/b> have stress of 8 or more. Then count them.<\/p>", "starter": "sleep  <- c(6, 8, 5, 6.5, 9)\nstress <- c(9, 8, 8, 4, 2)\n\nflag <- sleep ___ 7 ___ stress ___ 8\nhow_many <- sum(flag)\nhow_many\n", "hint": "'8 or more' includes 8, so use >=. 'And' is &.", "solution": "sleep  <- c(6, 8, 5, 6.5, 9)\nstress <- c(9, 8, 8, 4, 2)\n\nflag <- sleep < 7 & stress >= 8\nhow_many <- sum(flag)\nhow_many\n", "check": "if (!is.logical(flag)) 'flag should be TRUE/FALSE values.' else if (identical(flag, c(TRUE, FALSE, TRUE, FALSE, FALSE)) && how_many == 2) TRUE else 'Not yet: students 1 and 3 should be the only TRUEs.'", "win": "Two students. This is exactly how filter() works in Chapter 6."}, {"title": "Unnest it with a pipe", "task": "<p>Rewrite <code>round(sqrt(sum(x)), 1)<\/code> as a pipe, and store it in <code>piped<\/code>.<\/p>", "starter": "library(tidyverse)\nx <- c(12, 30, 9)\n\npiped <- x %>%\n  ___ %>%\n  ___ %>%\n  ___\npiped\n", "hint": "Start with the innermost function: sum(). Every step needs its parentheses.", "solution": "library(tidyverse)\nx <- c(12, 30, 9)\n\npiped <- x %>%\n  sum() %>%\n  sqrt() %>%\n  round(1)\npiped\n", "check": "if (isTRUE(all.equal(piped, 7.1))) TRUE else 'piped should be 7.1. Order: sum, then sqrt, then round to 1 digit.'", "win": "Same answer, and it reads top to bottom."}, {"title": "Fix the broken pipe", "task": "<p>This should store the average of <code>hours<\/code>, rounded to 1 digit, in <code>avg<\/code>. The pipes are in the wrong places. Fix the layout.<\/p>", "starter": "library(tidyverse)\nhours <- c(7, 6.5, 8.2)\n\navg <- hours\n  %>% mean()\n  %>% round(1)\navg\n", "hint": "Move each %>% up to the end of the line before it. The last step has no pipe after it.", "solution": "library(tidyverse)\nhours <- c(7, 6.5, 8.2)\n\navg <- hours %>%\n  mean() %>%\n  round(1)\navg\n", "check": "if (isTRUE(all.equal(avg, 7.2))) TRUE else 'avg should be 7.2.'", "win": "Pipes at the end of the line, one step on each."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/01-getting-started.html"><span class="chev">‹</span><span><small>previous</small>1. Getting started</span></a><a class="right-next" href="../chapters/03-data-types.html"><span><small>next</small>3. Data types and structures</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#parentheses-brackets-and-braces">2.1 Parentheses, brackets, and braces</a><ul><li><a href="#parentheses-do-this">2.1.1 Parentheses: do this</a></li><li><a href="#brackets-pick-these">2.1.2 Brackets: pick these</a></li><li><a href="#braces-keep-these-together">2.1.3 Braces: keep these together</a></li></ul></li><li><a href="#quotation-marks-and-commas">2.2 Quotation marks and commas</a><ul><li><a href="#quotation-marks-text-or-a-name">2.2.1 Quotation marks: text or a name?</a></li><li><a href="#commas-between-things">2.2.2 Commas: between things</a></li></ul></li><li><a href="#arithmetic-operators">2.3 Arithmetic operators</a></li><li><a href="#comparison-operators">2.4 Comparison operators</a></li><li><a href="#logical-operators">2.5 Logical operators</a></li><li><a href="#function-nesting">2.6 Function nesting</a></li><li><a href="#the-pipe-operator">2.7 The pipe operator</a><ul><li><a href="#or">2.7.1 |&amp;gt; or %&amp;gt;%?</a></li></ul></li><li><a href="#reading-code-out-loud">2.8 Reading code out loud</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#parentheses-brackets-and-braces">2.1 Parentheses, brackets, and braces</a><ul><li><a href="#parentheses-do-this">2.1.1 Parentheses: do this</a></li><li><a href="#brackets-pick-these">2.1.2 Brackets: pick these</a></li><li><a href="#braces-keep-these-together">2.1.3 Braces: keep these together</a></li></ul></li><li><a href="#quotation-marks-and-commas">2.2 Quotation marks and commas</a><ul><li><a href="#quotation-marks-text-or-a-name">2.2.1 Quotation marks: text or a name?</a></li><li><a href="#commas-between-things">2.2.2 Commas: between things</a></li></ul></li><li><a href="#arithmetic-operators">2.3 Arithmetic operators</a></li><li><a href="#comparison-operators">2.4 Comparison operators</a></li><li><a href="#logical-operators">2.5 Logical operators</a></li><li><a href="#function-nesting">2.6 Function nesting</a></li><li><a href="#the-pipe-operator">2.7 The pipe operator</a><ul><li><a href="#one-piece-of-code-several-lines">2.7.1 One piece of code, several lines</a></li><li><a href="#how-to-lay-it-out">2.7.2 How to lay it out</a></li><li><a href="#running-and-fixing-it">2.7.3 Running and fixing it</a></li><li><a href="#saving-the-result">2.7.4 Saving the result</a></li><li><a href="#the-other-pipe-youll-see">2.7.5 The other pipe you’ll see: |&amp;gt;</a></li></ul></li><li><a href="#reading-code-out-loud">2.8 Reading code out loud</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

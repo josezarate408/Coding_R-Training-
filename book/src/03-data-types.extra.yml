@@ -53,8 +53,8 @@ challenges:
         grade  = c(7, 8, 6, 7),
         stress = c(4, 9, 7, 5)
       )
-      high <- students |>
-        ___(stress > 6) |>
+      high <- students %>%
+        ___(stress > 6) %>%
         ___(name, stress)
       high
     hint: "One function keeps rows by a condition, and the other picks columns by name."
@@ -66,8 +66,8 @@ challenges:
         grade  = c(7, 8, 6, 7),
         stress = c(4, 9, 7, 5)
       )
-      high <- students |>
-        filter(stress > 6) |>
+      high <- students %>%
+        filter(stress > 6) %>%
         select(name, stress)
       high
     check: "if (!identical(names(high), c('name', 'stress'))) 'Keep only name and stress.' else if (identical(as.character(high$name), c('Luis', 'Mei'))) TRUE else 'The rows should be Luis and Mei.'"

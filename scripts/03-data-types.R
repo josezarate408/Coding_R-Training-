@@ -49,13 +49,13 @@ answers <- tibble(
   reply = c("Often", "Never", "Sometimes", "Often", "Never")
 )
 
-answers |> count(reply)
+answers %>% count(reply)
 
-answers <- answers |>
+answers <- answers %>%
   mutate(reply = factor(reply,
                         levels = c("Never", "Sometimes", "Often")))
 
-answers |> count(reply)
+answers %>% count(reply)
 levels(answers$reply)
 
 grade_f <- factor(c("6", "8", "7", "8"), levels = c("8", "7", "6"))
@@ -103,10 +103,10 @@ tribble(
 
 # With the tidyverse ----------------------------------------------------
 
-students |> pull(sleep)              # one column, as a vector
-students |> slice(2)                 # rows by position
-students |> filter(sleep < 7)        # rows by a condition
-students |> select(name, sleep)      # columns by name
+students %>% pull(sleep)              # one column, as a vector
+students %>% slice(2)                 # rows by position
+students %>% filter(sleep < 7)        # rows by a condition
+students %>% select(name, sleep)      # columns by name
 
 # With brackets ---------------------------------------------------------
 
@@ -115,8 +115,8 @@ sleep[2]            # by position
 sleep[-1]           # everything except the first
 sleep[sleep < 7]    # by a condition
 
-students |>
-  filter(grade == 7) |>
+students %>%
+  filter(grade == 7) %>%
   select(name, sleep)
 
 students[students$grade == 7, c("name", "sleep")]
@@ -152,8 +152,8 @@ glimpse(students)
 #   grade  = c(7, 8, 6, 7),
 #   stress = c(4, 9, 7, 5)
 # )
-# high <- students |>
-#   ___(stress > 6) |>
+# high <- students %>%
+#   ___(stress > 6) %>%
 #   ___(name, stress)
 # high
 

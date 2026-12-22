@@ -536,11 +536,11 @@
 "x <- 5"
 ],
 "|>": [
-"Read it as \"and then.\" Passes the result to the next function.",
+"R's own pipe. Works like %>% here. Read it as \"and then.\"",
 "x |> mean()"
 ],
 "%>%": [
-"An older pipe. Read it as \"and then.\"",
+"The pipe. Read it as \"and then.\" Passes the result to the next step.",
 "x %>% mean()"
 ],
 "%in%": [

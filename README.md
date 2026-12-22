@@ -7,7 +7,7 @@ A hands-on introduction to R, from the first line of code to a finished graph, b
 | Chapter | Topics |
 |---|---|
 | 1. Getting started | RStudio, objects, functions, packages, reading errors |
-| 2. Understanding R syntax | Brackets, quotes and commas, operators, nesting, `\|>` and `%>%` |
+| 2. Understanding R syntax | Brackets, quotes and commas, operators, nesting, the pipe `%>%` and multi-line code |
 | 3. Data types and structures | Vectors, factors, lists, matrices, data frames, tibbles, subsetting |
 | 4. Importing and inspecting data | CSV and Excel, paths, packages, dimensions, types, structure |
 | 5. Data cleaning | Renaming, missing values, text, recoding, types, duplicates, outliers |

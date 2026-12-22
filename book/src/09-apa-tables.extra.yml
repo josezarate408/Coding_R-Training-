@@ -23,9 +23,9 @@ challenges:
       library(tidyverse)
       survey <- read_csv("data/clean_survey.csv")
 
-      desc <- survey |>
-        ___(gpa) |>
-        summarise(n = ___, M = ___, SD = ___, .by = grade) |>
+      desc <- survey %>%
+        ___(gpa) %>%
+        summarise(n = ___, M = ___, SD = ___, .by = grade) %>%
         arrange(grade)
       desc
     hint: "drop_na() removes the missing ones. Then n(), mean(gpa) and sd(gpa)."
@@ -33,9 +33,9 @@ challenges:
       library(tidyverse)
       survey <- read_csv("data/clean_survey.csv")
 
-      desc <- survey |>
-        drop_na(gpa) |>
-        summarise(n = n(), M = mean(gpa), SD = sd(gpa), .by = grade) |>
+      desc <- survey %>%
+        drop_na(gpa) %>%
+        summarise(n = n(), M = mean(gpa), SD = sd(gpa), .by = grade) %>%
         arrange(grade)
       desc
     check: "if (!identical(names(desc), c('grade', 'n', 'M', 'SD'))) 'The columns should be grade, n, M and SD.' else if (sum(desc$n) != 232) 'n should count only students with a GPA. Drop the missing ones first.' else if (anyNA(desc)) 'There are NAs left.' else TRUE"
@@ -46,7 +46,7 @@ challenges:
       library(tidyverse)
       d <- tibble(Grade = c(6, 7), M = c(3.1, 3.0349), SD = c(0.5, 0.5712))
 
-      d <- d |>
+      d <- d %>%
         mutate(across(c(M, SD), \(x) ___))
       d
     hint: "sprintf(\"%.2f\", x)"
@@ -54,7 +54,7 @@ challenges:
       library(tidyverse)
       d <- tibble(Grade = c(6, 7), M = c(3.1, 3.0349), SD = c(0.5, 0.5712))
 
-      d <- d |>
+      d <- d %>%
         mutate(across(c(M, SD), \(x) sprintf("%.2f", x)))
       d
     check: "if (identical(d$M, c('3.10', '3.03')) && identical(d$SD, c('0.50', '0.57'))) TRUE else 'M should be 3.10 and 3.03, and SD 0.50 and 0.57.'"

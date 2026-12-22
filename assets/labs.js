@@ -21,7 +21,7 @@
     },
     bugs(el) {
       const [b, say] = frame(el, 'Spot the bug', 'Each line has one mistake. Tap the piece where it goes wrong.');
-      const S = [[['mean', '[', 'hours', ']'], [1, 3], 'Functions run with parentheses: <code>mean(hours)</code>.'], [['c(', '6', ',', '7', '8', ')'], [3, 4], 'There is a comma missing between 7 and 8.'], [['school', '<-', 'Lincoln'], [2], 'Text needs quotes: <code>"Lincoln"</code>. Without them, R looks for an object.'], [['sleep', '=', '7', '&', 'stress', '>', '5'], [1], 'To ask a question, use two: <code>sleep == 7</code>.'], [['Round', '(', '7.46', ',', '1', ')'], [0], 'Capitals count. The function is <code>round()</code>.'], [['hours', '|>', 'mean'], [2], 'The <code>|&gt;</code> pipe needs parentheses after the function: <code>mean()</code>.']];
+      const S = [[['mean', '[', 'hours', ']'], [1, 3], 'Functions run with parentheses: <code>mean(hours)</code>.'], [['c(', '6', ',', '7', '8', ')'], [3, 4], 'There is a comma missing between 7 and 8.'], [['school', '<-', 'Lincoln'], [2], 'Text needs quotes: <code>"Lincoln"</code>. Without them, R looks for an object.'], [['sleep', '=', '7', '&', 'stress', '>', '5'], [1], 'To ask a question, use two: <code>sleep == 7</code>.'], [['Round', '(', '7.46', ',', '1', ')'], [0], 'Capitals count. The function is <code>round()</code>.'], [['x', '%>%', 'sum()', '%>%', 'sqrt()', '%>%'], [5], 'Nothing comes after the last pipe, so R would sit and wait. The last step has no <code>%&gt;%</code>.']];
       let n = 0, ok = false;
       const draw = () => { b.innerHTML = `<p class="cap">${n + 1} of ${S.length}</p><div class="chips" style="gap:4px">${S[n][0].map((t, i) => `<button class="tok" data-i="${i}">${esc(t)}</button>`).join('')}</div>${ok ? `<div class="chips"><button class="go" data-n="1">${n < S.length - 1 ? 'Next line' : 'Start over'}</button></div>` : ''}`; };
       onTap(b, t => { if (t.dataset.n) { n = (n + 1) % S.length; ok = false; say(''); return draw(); } if (ok) return; if (S[n][1].includes(+t.dataset.i)) { ok = true; draw(); say('✓ ' + S[n][2]); } else say('That part is fine. Look again.'); }); draw();
@@ -30,8 +30,22 @@
       const [b, say] = frame(el, 'Walk down a pipe', 'Tap to send the values through one step at a time.');
       const S = [['c(16, 4, 5)', '16  4  5', 'Three values go in.'], ['  sort()', '4  5  16', '…and then put them in order.'], ['  sum()', '25', '…and then add them up.'], ['  sqrt()', '5', '…and then take the square root. That\'s the answer.']];
       let n = 0, nest = false;
-      const draw = () => { b.innerHTML = `<pre>${nest ? 'sqrt(sum(sort(c(16, 4, 5))))' : S.map((s, i) => `<span class="${i === n ? 'on' : i > n ? 'off' : ''}">${esc(s[0])}${i < 3 ? ' |>' : ''}</span>`).join('\n')}</pre><p class="cap">What's in the pipe right now</p><pre><b>${S[n][1]}</b></pre><div class="chips"><button class="go">${n < 3 ? 'Next step' : 'Start over'}</button><button data-t="1" aria-pressed="${nest}">Show it nested</button></div>`; say(nest ? 'Same steps, but you have to read from the inside out.' : S[n][2]); };
+      const draw = () => { b.innerHTML = `<pre>${nest ? 'sqrt(sum(sort(c(16, 4, 5))))' : S.map((s, i) => `<span class="${i === n ? 'on' : i > n ? 'off' : ''}">${esc(s[0])}${i < 3 ? ' %>%' : ''}</span>`).join('\n')}</pre><p class="cap">What's in the pipe right now</p><pre><b>${S[n][1]}</b></pre><div class="chips"><button class="go">${n < 3 ? 'Next step' : 'Start over'}</button><button data-t="1" aria-pressed="${nest}">Show it nested</button></div>`; say(nest ? 'Same steps, but you have to read from the inside out.' : S[n][2]); };
       onTap(b, t => { if (t.dataset.t) nest = !nest; else n = (n + 1) % 4; keep(b, draw); }); draw();
+    },
+    order(el) {
+      const [b, say] = frame(el, 'Put the pipe together', 'Goal: the names of 7th graders, from least sleep to most. Tap the lines in the order they should run.');
+      const S = ['students %>%', '  filter(grade == 7) %>%', '  arrange(sleep) %>%', '  select(name)'], M = [2, 0, 3, 1];
+      let done = [];
+      const draw = () => { b.innerHTML = `<pre>${done.length ? done.map(i => esc(S[i])).join('\n') : '<span class="off">your pipe appears here</span>'}</pre><div class="chips">${M.filter(i => !done.includes(i)).map(i => `<button class="mono" data-i="${i}">${esc(S[i].trim())}</button>`).join('')}${done.length ? '<button data-r="1">Start over</button>' : ''}</div>`; };
+      onTap(b, t => {
+        if (t.dataset.r) { done = []; say(''); return keep(b, draw); }
+        const i = +t.dataset.i;
+        if (!done.length && i !== 0) return say('Start with the data. Every step needs something to work on.');
+        if (i === 3 && done.length < 3) return say(done.includes(2) ? 'Too early. <code>select(name)</code> drops the grade column, and <code>filter()</code> still needs it.' : 'Too early. <code>select(name)</code> drops the other columns, and a later step still needs them. It also has no pipe after it, so it has to be last.');
+        done.push(i); keep(b, draw);
+        say(done.length === 4 ? '<b>✓ One piece of code, four lines.</b> ' + (done[1] === 2 ? 'Sorting before filtering works too. Filtering first just leaves less to sort.' : 'Take the students, and then keep 7th grade, and then sort by sleep, and then show the names.') : i === 0 ? 'Good. Now, which step comes next?' : 'That works. What comes next?');
+      }); draw();
     },
     subset(el) {
       const [b, say] = frame(el, 'Which cells do you get?', 'Pick a line of code. Guess which cells it keeps, then see them light up.');
@@ -60,7 +74,7 @@
       ['Drop duplicates', 'distinct()', () => { const n = R.length, s = new Set(); R = R.filter(r => { const k = JSON.stringify(r); return s.has(k) ? false : s.add(k); }); return n === R.length ? 'No two rows match exactly right now, so nothing was dropped.' : `${n - R.length} dropped.`; }]];
       const map = (j, fn) => { R.forEach((r, i) => { const v = fn(r[j]); if (v !== r[j]) { r[j] = v; ch.add(i + ',' + j); } }); };
       const finished = () => num && R.length === 4 && R.every(r => /^S/.test(r[0]) && /^[A-Z][a-z]+ Middle$/.test(r[1]) && (r[3] === null || (r[3] > 0 && r[3] <= 24)));
-      const draw = () => { b.innerHTML = `<div class="chips">${T.map((t, i) => `<button data-i="${i}">${t[0]}</button>`).join('')}<button data-r="1">Start over</button></div><p class="cap">${R.length} rows</p>${table(['id', 'school', 'grade', 'sleep'], R, (i, j) => ch.has(i + ',' + j) ? 'ok' : '', ['chr', 'chr', num ? 'dbl' : 'chr', num ? 'dbl' : 'chr'])}<pre>survey |>${hist.length ? '\n  ' + hist.map(esc).join(' |>\n  ') : '\n  <span class="off">your steps appear here</span>'}</pre>`; say(msg); };
+      const draw = () => { b.innerHTML = `<div class="chips">${T.map((t, i) => `<button data-i="${i}">${t[0]}</button>`).join('')}<button data-r="1">Start over</button></div><p class="cap">${R.length} rows</p>${table(['id', 'school', 'grade', 'sleep'], R, (i, j) => ch.has(i + ',' + j) ? 'ok' : '', ['chr', 'chr', num ? 'dbl' : 'chr', num ? 'dbl' : 'chr'])}<pre>survey %>%${hist.length ? '\n  ' + hist.map(esc).join(' %>%\n  ') : '\n  <span class="off">your steps appear here</span>'}</pre>`; say(msg); };
       onTap(b, t => { ch = new Set(); if (t.dataset.r) { R = start(); num = false; hist = []; msg = ''; return keep(b, draw); }
         const x = T[+t.dataset.i]; const code = x[1] || (num ? 'mutate(sleep = na_if(sleep, -99))' : 'mutate(sleep = na_if(sleep, "-99"))'), m = x[2]() || '';
         if (m.startsWith('STOP')) { msg = m.slice(4); return keep(b, draw); }
@@ -77,7 +91,7 @@
         if (has('summarise')) { const g = [...new Set(R.map(r => r[1]))]; R = g.map(k => { const s = R.filter(r => r[1] === k).map(r => r[3]); return [k, s.length, s.reduce((a, x) => a + x, 0) / s.length]; }); C = ['grade', 'students', 'stress']; code.push('summarise(students = n(), stress = mean(stress), .by = grade)'); note = 'One row per grade. The students themselves are gone.' + (has('mutate') ? ' So is <code>gap</code>, because we didn\'t summarise it.' : ''); }
         if (has('arrange')) { const j = C.indexOf('stress'); R = [...R].sort((a, x) => x[j] - a[j]); code.push('arrange(desc(stress))'); note += ' Sorted, highest stress first.'; }
         if (has('select')) { const k = has('summarise') ? ['grade', 'stress'] : ['name', 'stress'], ix = k.map(c => C.indexOf(c)); R = R.map(r => ix.map(i => r[i])); C = k; code.push(`select(${k.join(', ')})`); note += ' Only two columns kept.'; }
-        b.innerHTML = chips(V.map(v => v + '()'), on, true) + `<pre>students${code.map(c => ' |>\n  ' + esc(c)).join('')}</pre>` + table(C, R); say(note); };
+        b.innerHTML = chips(V.map(v => v + '()'), on, true) + `<pre>students${code.map(c => ' %>%\n  ' + esc(c)).join('')}</pre>` + table(C, R); say(note); };
       onTap(b, t => { const i = +t.dataset.i; on = on.includes(i) ? on.filter(x => x !== i) : [...on, i]; keep(b, draw); }); draw();
     },
     joins(el) {
@@ -85,7 +99,7 @@
       const A = [['Ana', 'Lincoln'], ['Luis', 'Sunset'], ['Mei', 'Cedar']], B = [['Lincoln', 'Salinas'], ['Sunset', 'Seaside'], ['Harbor', 'Marina']];
       const J = [['left_join', [['Ana', 'Lincoln', 'Salinas'], ['Luis', 'Sunset', 'Seaside'], ['Mei', 'Cedar', null]], 'Every student stays. Mei has no match, so her city is NA.'], ['inner_join', [['Ana', 'Lincoln', 'Salinas'], ['Luis', 'Sunset', 'Seaside']], 'Only matches. Mei disappeared, and R didn\'t say a word.'], ['full_join', [['Ana', 'Lincoln', 'Salinas'], ['Luis', 'Sunset', 'Seaside'], ['Mei', 'Cedar', null], [null, 'Harbor', 'Marina']], 'Everything from both sides, with NA in the gaps.'], ['anti_join', [['Mei', 'Cedar']], 'Only students with <b>no</b> match. This is your checking tool.']];
       let k = -1; const m = s => s === 'Lincoln' ? 'k1' : s === 'Sunset' ? 'k2' : '';
-      const draw = () => { b.innerHTML = `<div class="cols"><div><p class="cap">students</p>${table(['name', 'school'], A, (i, j) => j === 1 ? m(A[i][1]) : '')}</div><div><p class="cap">schools</p>${table(['school', 'city'], B, (i, j) => j === 0 ? m(B[i][0]) : '')}</div></div>` + chips(J.map(x => x[0] + '()'), k, true) + (k >= 0 ? `<pre>students |>\n  ${J[k][0]}(schools, by = "school")</pre>` + table(k === 3 ? ['name', 'school'] : ['name', 'school', 'city'], J[k][1], (i, j) => j === 1 ? m(J[k][1][i][1]) : '') : ''); say(k >= 0 ? J[k][2] : ''); };
+      const draw = () => { b.innerHTML = `<div class="cols"><div><p class="cap">students</p>${table(['name', 'school'], A, (i, j) => j === 1 ? m(A[i][1]) : '')}</div><div><p class="cap">schools</p>${table(['school', 'city'], B, (i, j) => j === 0 ? m(B[i][0]) : '')}</div></div>` + chips(J.map(x => x[0] + '()'), k, true) + (k >= 0 ? `<pre>students %>%\n  ${J[k][0]}(schools, by = "school")</pre>` + table(k === 3 ? ['name', 'school'] : ['name', 'school', 'city'], J[k][1], (i, j) => j === 1 ? m(J[k][1][i][1]) : '') : ''); say(k >= 0 ? J[k][2] : ''); };
       onTap(b, t => { k = +t.dataset.i; keep(b, draw); }); draw();
     },
     pivot(el) {

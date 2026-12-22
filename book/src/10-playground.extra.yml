@@ -5,14 +5,14 @@ challenges:
       library(tidyverse)
       raw <- read_csv("data/messy_survey.csv")
 
-      raw |> count(GRADE)
-    hint: "Try raw |> count(`Home Language`), or summary(raw$`Stress Fall`)."
+      raw %>% count(GRADE)
+    hint: "Try raw %>% count(`Home Language`), or summary(raw$`Stress Fall`)."
     solution: |
       library(tidyverse)
       raw <- read_csv("data/messy_survey.csv")
 
-      raw |>
-        mutate(school = str_to_title(str_squish(School))) |>
+      raw %>%
+        mutate(school = str_to_title(str_squish(School))) %>%
         count(school, sort = TRUE)
     check: "TRUE"
     win: "It ran. Change something and run it again."

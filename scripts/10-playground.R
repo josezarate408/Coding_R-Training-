@@ -16,22 +16,22 @@ library(tidyverse)
 #
 # nrow(mine)    # should be 240
 #
-# mine |> anti_join(key, by = names(key))
+# mine %>% anti_join(key, by = names(key))
 
 library(tidyverse)
 library(janitor)
 
 mine <- read_csv("data/messy_survey.csv",
-                 na = c("", "NA", "N/A", "-99", "unknown")) |>
-  clean_names() |>
-  rename(sleep_hours = sleep_hrs, screen_hours = screen_time) |>
-  drop_na(student_id) |>
-  filter(!str_detect(student_id, "TEST")) |>
+                 na = c("", "NA", "N/A", "-99", "unknown")) %>%
+  clean_names() %>%
+  rename(sleep_hours = sleep_hrs, screen_hours = screen_time) %>%
+  drop_na(student_id) %>%
+  filter(!str_detect(student_id, "TEST")) %>%
   mutate(
     student_id   = str_to_upper(student_id),
     student_name = str_to_title(str_squish(student_name)),
-    school = str_to_title(str_squish(school)) |>
-      str_replace(" Ms$", " Middle") |>
+    school = str_to_title(str_squish(school)) %>%
+      str_replace(" Ms$", " Middle") %>%
       str_replace("Oceanview", "Ocean View"),
     grade  = parse_number(str_replace(grade, "seven", "7")),
     gender = case_when(
@@ -39,8 +39,8 @@ mine <- read_csv("data/messy_survey.csv",
       str_to_lower(gender) %in% c("boy", "m", "male") ~ "Boy",
       !is.na(gender) ~ "Nonbinary"
     ),
-    home_language = str_to_title(home_language) |>
-      str_replace("^Spansh$", "Spanish") |>
+    home_language = str_to_title(home_language) %>%
+      str_replace("^Spansh$", "Spanish") %>%
       str_replace("^Eng$", "English"),
     survey_date = as_date(
       parse_date_time(survey_date, c("ymd", "mdy"))),
@@ -51,52 +51,52 @@ mine <- read_csv("data/messy_survey.csv",
            \(x) if_else(x > 24, NA, x)),
     stress_fall = if_else(stress_fall > 10, NA, stress_fall),
     gpa         = if_else(gpa > 4, NA, gpa)
-  ) |>
-  arrange(student_id, desc(survey_date)) |>
+  ) %>%
+  arrange(student_id, desc(survey_date)) %>%
   distinct(student_id, .keep_all = TRUE)
 
 key <- read_csv("data/clean_survey.csv")
-mine |> anti_join(key, by = names(key))
+mine %>% anti_join(key, by = names(key))
 
 # Mission 3: Answer questions -------------------------------------------
 
 # 1
-mine |>
+mine %>%
   summarise(stress = mean(stress_fall, na.rm = TRUE),
-            .by = school) |>
-  arrange(desc(stress)) |>
+            .by = school) %>%
+  arrange(desc(stress)) %>%
   head(2)
 
 # 2
-mine |>
-  drop_na(home_language) |>
-  count(grade, home_language) |>
+mine %>%
+  drop_na(home_language) %>%
+  count(grade, home_language) %>%
   slice_max(n, by = grade)
 
 # 3
-mine |> filter(sleep_hours < 7, gpa >= 3.5) |> nrow()
+mine %>% filter(sleep_hours < 7, gpa >= 3.5) %>% nrow()
 
 # 4
 visits <- read_csv("data/counselor_visits.csv")
-mine |>
-  mutate(visited = student_id %in% visits$student_id) |>
+mine %>%
+  mutate(visited = student_id %in% visits$student_id) %>%
   summarise(students = n(),
             stress   = mean(stress_fall, na.rm = TRUE),
             .by = visited)
 
 # 5
-visits |>
-  mutate(month = month(mdy(visit_date), label = TRUE)) |>
-  count(month, sort = TRUE) |>
+visits %>%
+  mutate(month = month(mdy(visit_date), label = TRUE)) %>%
+  count(month, sort = TRUE) %>%
   head(2)
 
 # Mission 4: Tell the story in one graph --------------------------------
 
-mine |>
+mine %>%
   pivot_longer(starts_with("stress"), names_to = "season",
-               names_prefix = "stress_", values_to = "stress") |>
+               names_prefix = "stress_", values_to = "stress") %>%
   summarise(stress = mean(stress, na.rm = TRUE),
-            .by = c(in_program, season)) |>
+            .by = c(in_program, season)) %>%
   ggplot(aes(x = season, y = stress,
              color = in_program, group = in_program)) +
   geom_line(linewidth = 1.2) +

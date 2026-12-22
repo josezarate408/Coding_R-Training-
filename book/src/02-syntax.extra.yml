@@ -5,20 +5,24 @@ terms:
   - ["Operator", "A symbol that does something to the values around it, like + or ==."]
   - ["Logical", "A TRUE or FALSE value."]
   - ["Nesting", "Putting one function inside another. R works from the inside out."]
-  - ["Pipe", "<code>|&gt;</code> or <code>%&gt;%</code>: 'and then.'"]
+  - ["Pipe", "<code>%&gt;%</code>, read as 'and then.' R's own version is <code>|&gt;</code>."]
 recall:
   - ["Which brackets run a function, and which pick out values?", "( ) runs a function. [ ] picks out values."]
   - ["What is the difference between <code>city</code> and <code>\"city\"</code>?", "city looks up an object. \"city\" is just text."]
   - ["What is the difference between <code>=</code> and <code>==</code>?", "= stores a value or names an argument. == asks whether two things are equal."]
   - ["Why is <code>grade == 7 | 8</code> wrong?", "R reads the 8 on its own as TRUE, so everything comes out TRUE. Use grade %in% c(7, 8)."]
-  - ["Rewrite <code>round(mean(x), 1)</code> with pipes.", "<code>x |&gt; mean() |&gt; round(1)</code>"]
+  - ["Rewrite <code>round(mean(x), 1)</code> with pipes.", "<code>x %&gt;% mean() %&gt;% round(1)</code>"]
+  - ["Where does the pipe go when code runs over several lines?", "At the end of every line except the last."]
+  - ["How do you skip one step of a pipe without deleting it?", "Put # in front of that line."]
 quiz:
+  - {q: "The console shows <code>+</code> after you run a pipe. What probably happened?", o: ["The answer is positive", "There's a %&gt;% after the last step", "The tidyverse isn't loaded"], a: 1, w: "R is waiting for the next step. Press Esc and remove the last pipe."}
+  - {q: "In <code>answer &lt;- x %&gt;% sum() %&gt;% sqrt()</code>, what is stored in <code>answer</code>?", o: ["x", "The sum", "The square root of the sum"], a: 2, w: "Only the result of the last step is stored."}
   - {q: "What does <code>x[3]</code> do?", o: ["Runs a function called x", "Gets the 3rd value of x", "Multiplies x by 3"], a: 1, w: "Square brackets pick values out."}
   - {q: "R says <code>unexpected numeric constant</code>. What do you check first?", o: ["A missing comma", "A missing package", "Your internet connection"], a: 0, w: "R ran into a number where it expected a comma or a closing bracket."}
   - {q: "What is <code>17 %% 5</code>?", o: ["3", "2", "3.4"], a: 1, w: "%% gives the remainder: 17 is three 5s with 2 left over."}
   - {q: "<code>sum(c(4, 8, 9) &gt; 5)</code> gives…", o: ["17", "2", "TRUE"], a: 1, w: "It counts how many values are above 5. Two of them are."}
   - {q: "Which one asks for students who are <b>not</b> in grade 6?", o: ["<code>grade =! 6</code>", "<code>grade != 6</code>", "<code>grade ! 6</code>"], a: 1, w: "!= means 'not equal to.'"}
-  - {q: "Which is the same as <code>x |&gt; round(2)</code>?", o: ["<code>round(2, x)</code>", "<code>round(x, 2)</code>", "<code>x(round(2))</code>"], a: 1, w: "The pipe puts x into the first slot."}
+  - {q: "Which is the same as <code>x %&gt;% round(2)</code>?", o: ["<code>round(2, x)</code>", "<code>round(x, 2)</code>", "<code>x(round(2))</code>"], a: 1, w: "The pipe puts x into the first slot."}
 challenges:
   - title: "Fix the punctuation"
     task: "<p>Three syntax mistakes are hiding here. Fix them so the code runs and <code>second</code> holds the second language.</p>"
@@ -55,21 +59,44 @@ challenges:
   - title: "Unnest it with a pipe"
     task: "<p>Rewrite <code>round(sqrt(sum(x)), 1)</code> as a pipe, and store it in <code>piped</code>.</p>"
     starter: |
+      library(tidyverse)
       x <- c(12, 30, 9)
 
-      piped <- x |>
-        ___ |>
-        ___ |>
+      piped <- x %>%
+        ___ %>%
+        ___ %>%
         ___
       piped
     hint: "Start with the innermost function: sum(). Every step needs its parentheses."
     solution: |
+      library(tidyverse)
       x <- c(12, 30, 9)
 
-      piped <- x |>
-        sum() |>
-        sqrt() |>
+      piped <- x %>%
+        sum() %>%
+        sqrt() %>%
         round(1)
       piped
     check: "if (isTRUE(all.equal(piped, 7.1))) TRUE else 'piped should be 7.1. Order: sum, then sqrt, then round to 1 digit.'"
     win: "Same answer, and it reads top to bottom."
+  - title: "Fix the broken pipe"
+    task: "<p>This should store the average of <code>hours</code>, rounded to 1 digit, in <code>avg</code>. The pipes are in the wrong places. Fix the layout.</p>"
+    starter: |
+      library(tidyverse)
+      hours <- c(7, 6.5, 8.2)
+
+      avg <- hours
+        %>% mean()
+        %>% round(1)
+      avg
+    hint: "Move each %>% up to the end of the line before it. The last step has no pipe after it."
+    solution: |
+      library(tidyverse)
+      hours <- c(7, 6.5, 8.2)
+
+      avg <- hours %>%
+        mean() %>%
+        round(1)
+      avg
+    check: "if (isTRUE(all.equal(avg, 7.2))) TRUE else 'avg should be 7.2.'"
+    win: "Pipes at the end of the line, one step on each."

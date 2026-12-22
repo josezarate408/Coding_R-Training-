@@ -197,7 +197,7 @@ Show the list of planted problems
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(mine)    <span class="co"># should be 240</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span> <span class="fu">anti_join</span>(key, <span class="at">by =</span> <span class="fu">names</span>(key))</span></code></pre></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">%&gt;%</span> <span class="fu">anti_join</span>(key, <span class="at">by =</span> <span class="fu">names</span>(key))</span></code></pre></div>
 <p><strong>0 rows means a perfect match.</strong> Any rows you see are students who differ from the key somewhere.</p>
 <div class="box plain">
 <p>Not matching isn’t always wrong. If you changed 75 hours of sleep to 7.5 and can explain why, that’s a decision, not a mistake. The key used <code>NA</code>.</p>
@@ -215,16 +215,16 @@ Attaching package: &#39;janitor&#39;</code></pre>
 
     chisq.test, fisher.test</code></pre>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>mine <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/messy_survey.csv&quot;</span>,</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">na =</span> <span class="fu">c</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;NA&quot;</span>, <span class="st">&quot;N/A&quot;</span>, <span class="st">&quot;-99&quot;</span>, <span class="st">&quot;unknown&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">sleep_hours =</span> sleep_hrs, <span class="at">screen_hours =</span> screen_time) <span class="sc">|&gt;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(student_id) <span class="sc">|&gt;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">str_detect</span>(student_id, <span class="st">&quot;TEST&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">na =</span> <span class="fu">c</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;NA&quot;</span>, <span class="st">&quot;N/A&quot;</span>, <span class="st">&quot;-99&quot;</span>, <span class="st">&quot;unknown&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">sleep_hours =</span> sleep_hrs, <span class="at">screen_hours =</span> screen_time) <span class="sc">%&gt;%</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(student_id) <span class="sc">%&gt;%</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">str_detect</span>(student_id, <span class="st">&quot;TEST&quot;</span>)) <span class="sc">%&gt;%</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">student_id   =</span> <span class="fu">str_to_upper</span>(student_id),</span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">student_name =</span> <span class="fu">str_to_title</span>(<span class="fu">str_squish</span>(student_name)),</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">school =</span> <span class="fu">str_to_title</span>(<span class="fu">str_squish</span>(school)) <span class="sc">|&gt;</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot; Ms$&quot;</span>, <span class="st">&quot; Middle&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">school =</span> <span class="fu">str_to_title</span>(<span class="fu">str_squish</span>(school)) <span class="sc">%&gt;%</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot; Ms$&quot;</span>, <span class="st">&quot; Middle&quot;</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot;Oceanview&quot;</span>, <span class="st">&quot;Ocean View&quot;</span>),</span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">grade  =</span> <span class="fu">parse_number</span>(<span class="fu">str_replace</span>(grade, <span class="st">&quot;seven&quot;</span>, <span class="st">&quot;7&quot;</span>)),</span>
 <span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">gender =</span> <span class="fu">case_when</span>(</span>
@@ -232,8 +232,8 @@ Attaching package: &#39;janitor&#39;</code></pre>
 <span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_to_lower</span>(gender) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;boy&quot;</span>, <span class="st">&quot;m&quot;</span>, <span class="st">&quot;male&quot;</span>) <span class="sc">~</span> <span class="st">&quot;Boy&quot;</span>,</span>
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(gender) <span class="sc">~</span> <span class="st">&quot;Nonbinary&quot;</span></span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">home_language =</span> <span class="fu">str_to_title</span>(home_language) <span class="sc">|&gt;</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot;^Spansh$&quot;</span>, <span class="st">&quot;Spanish&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">home_language =</span> <span class="fu">str_to_title</span>(home_language) <span class="sc">%&gt;%</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot;^Spansh$&quot;</span>, <span class="st">&quot;Spanish&quot;</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot;^Eng$&quot;</span>, <span class="st">&quot;English&quot;</span>),</span>
 <span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">survey_date =</span> <span class="fu">as_date</span>(</span>
 <span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>      <span class="fu">parse_date_time</span>(survey_date, <span class="fu">c</span>(<span class="st">&quot;ymd&quot;</span>, <span class="st">&quot;mdy&quot;</span>))),</span>
@@ -244,12 +244,12 @@ Attaching package: &#39;janitor&#39;</code></pre>
 <span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>           \(x) <span class="fu">if_else</span>(x <span class="sc">&gt;</span> <span class="dv">24</span>, <span class="cn">NA</span>, x)),</span>
 <span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">stress_fall =</span> <span class="fu">if_else</span>(stress_fall <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="cn">NA</span>, stress_fall),</span>
 <span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">gpa         =</span> <span class="fu">if_else</span>(gpa <span class="sc">&gt;</span> <span class="dv">4</span>, <span class="cn">NA</span>, gpa)</span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(student_id, <span class="fu">desc</span>(survey_date)) <span class="sc">|&gt;</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(student_id, <span class="fu">desc</span>(survey_date)) <span class="sc">%&gt;%</span></span>
 <span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(student_id, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>key <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/clean_survey.csv&quot;</span>)</span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span> <span class="fu">anti_join</span>(key, <span class="at">by =</span> <span class="fu">names</span>(key))</span></code></pre></div>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">%&gt;%</span> <span class="fu">anti_join</span>(key, <span class="at">by =</span> <span class="fu">names</span>(key))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 0 × 14
 # ℹ 14 variables: student_id &lt;chr&gt;, student_name &lt;chr&gt;,
 #   school &lt;chr&gt;, grade &lt;dbl&gt;, gender &lt;chr&gt;,
@@ -285,10 +285,10 @@ Show the answers
 </summary>
 <div class="cell">
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">%&gt;%</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">stress =</span> <span class="fu">mean</span>(stress_fall, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> school) <span class="sc">|&gt;</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(stress)) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> school) <span class="sc">%&gt;%</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(stress)) <span class="sc">%&gt;%</span></span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 2 × 2
   school        stress
@@ -296,9 +296,9 @@ Show the answers
 1 Sunset Middle   6.59
 2 Cedar Academy   6.43</code></pre>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 2</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(home_language) <span class="sc">|&gt;</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(grade, home_language) <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">%&gt;%</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(home_language) <span class="sc">%&gt;%</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(grade, home_language) <span class="sc">%&gt;%</span></span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(n, <span class="at">by =</span> grade)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 3 × 3
   grade home_language     n
@@ -307,12 +307,12 @@ Show the answers
 2     7 Spanish          41
 3     8 Spanish          34</code></pre>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 3</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span> <span class="fu">filter</span>(sleep_hours <span class="sc">&lt;</span> <span class="dv">7</span>, gpa <span class="sc">&gt;=</span> <span class="fl">3.5</span>) <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code></pre></div>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">%&gt;%</span> <span class="fu">filter</span>(sleep_hours <span class="sc">&lt;</span> <span class="dv">7</span>, gpa <span class="sc">&gt;=</span> <span class="fl">3.5</span>) <span class="sc">%&gt;%</span> <span class="fu">nrow</span>()</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 5</code></pre>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 4</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>visits <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/counselor_visits.csv&quot;</span>)</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">visited =</span> student_id <span class="sc">%in%</span> visits<span class="sc">$</span>student_id) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">%&gt;%</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">visited =</span> student_id <span class="sc">%in%</span> visits<span class="sc">$</span>student_id) <span class="sc">%&gt;%</span></span>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">students =</span> <span class="fu">n</span>(),</span>
 <span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">stress   =</span> <span class="fu">mean</span>(stress_fall, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
 <span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> visited)</span></code></pre></div>
@@ -322,9 +322,9 @@ Show the answers
 1 TRUE         105   6.67
 2 FALSE        135   5.85</code></pre>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 5</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">|&gt;</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(<span class="fu">mdy</span>(visit_date), <span class="at">label =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(month, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">%&gt;%</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(<span class="fu">mdy</span>(visit_date), <span class="at">label =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(month, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 2 × 2
   month     n
@@ -349,11 +349,11 @@ Show the answers
 Show one example
 </summary>
 <div class="cell">
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">%&gt;%</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">starts_with</span>(<span class="st">&quot;stress&quot;</span>), <span class="at">names_to =</span> <span class="st">&quot;season&quot;</span>,</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">names_prefix =</span> <span class="st">&quot;stress_&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;stress&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">names_prefix =</span> <span class="st">&quot;stress_&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;stress&quot;</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">stress =</span> <span class="fu">mean</span>(stress, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> <span class="fu">c</span>(in_program, season)) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> <span class="fu">c</span>(in_program, season)) <span class="sc">%&gt;%</span></span>
 <span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> season, <span class="at">y =</span> stress,</span>
 <span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">color =</span> in_program, <span class="at">group =</span> in_program)) <span class="sc">+</span></span>
 <span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
@@ -387,7 +387,7 @@ Show one example
 <li>Read <em>R for Data Science</em> by Hadley Wickham, Mine Çetinkaya-Rundel and Garrett Grolemund, free online at r4ds.hadley.nz.</li>
 <li>In RStudio, open <strong>Help → Cheat Sheets</strong> for one-page guides to dplyr and ggplot2.</li>
 </ul>
-<h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Open sandbox", "task": "<p>The messy survey is loaded as <code>raw<\/code>. Try anything you like. Nothing here is graded, and <b>Reset<\/b> brings the starting code back.<\/p>", "starter": "library(tidyverse)\nraw <- read_csv(\"data/messy_survey.csv\")\n\nraw |> count(GRADE)\n", "hint": "Try raw |> count(`Home Language`), or summary(raw$`Stress Fall`).", "solution": "library(tidyverse)\nraw <- read_csv(\"data/messy_survey.csv\")\n\nraw |>\n  mutate(school = str_to_title(str_squish(School))) |>\n  count(school, sort = TRUE)\n", "check": "TRUE", "win": "It ran. Change something and run it again."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/09-apa-tables.html"><span class="chev">‹</span><span><small>previous</small>9. Making APA tables</span></a><span></span></nav>
+<h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Open sandbox", "task": "<p>The messy survey is loaded as <code>raw<\/code>. Try anything you like. Nothing here is graded, and <b>Reset<\/b> brings the starting code back.<\/p>", "starter": "library(tidyverse)\nraw <- read_csv(\"data/messy_survey.csv\")\n\nraw %>% count(GRADE)\n", "hint": "Try raw %>% count(`Home Language`), or summary(raw$`Stress Fall`).", "solution": "library(tidyverse)\nraw <- read_csv(\"data/messy_survey.csv\")\n\nraw %>%\n  mutate(school = str_to_title(str_squish(School))) %>%\n  count(school, sort = TRUE)\n", "check": "TRUE", "win": "It ran. Change something and run it again."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/09-apa-tables.html"><span class="chev">‹</span><span><small>previous</small>9. Making APA tables</span></a><span></span></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
 <aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#get-the-files">10.1 Get the files</a></li><li><a href="#what-the-columns-mean">10.2 What the columns mean</a></li><li><a href="#mission-1-be-a-detective">10.3 Mission 1: Be a detective</a></li><li><a href="#mission-2-clean-it">10.4 Mission 2: Clean it</a></li><li><a href="#mission-3-answer-questions">10.5 Mission 3: Answer questions</a></li><li><a href="#mission-4-tell-the-story-in-one-graph">10.6 Mission 4: Tell the story in one graph</a></li><li><a href="#mission-5-make-an-apa-table">10.7 Mission 5: Make an APA table</a></li><li><a href="#where-to-go-next">10.8 Where to go next</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>

@@ -8,7 +8,7 @@ recall:
   - ["What three parts does every ggplot need?", "Data, a mapping in aes(), and a geom."]
   - ["When does color go inside <code>aes()</code>?", "When it depends on a column. A single fixed color goes outside."]
   - ["What is the difference between <code>geom_bar()</code> and <code>geom_col()</code>?", "geom_bar() counts rows. geom_col() uses a number you already have."]
-  - ["Which joins ggplot layers: <code>+</code> or <code>|&gt;</code>?", "+"]
+  - ["Which joins ggplot layers: <code>+</code> or <code>%&gt;%</code>?", "+"]
 quiz:
   - {q: "You want all points to be blue. Which is right?", o: ["<code>geom_point(aes(color = \"blue\"))</code>", "<code>geom_point(color = \"blue\")</code>", "<code>aes(geom_point = \"blue\")</code>"], a: 1, w: "One fixed color goes outside aes()."}
   - {q: "Which graph shows the shape of one numeric variable?", o: ["Histogram", "Bar chart", "Scatterplot"], a: 0, w: "A bar chart is for categories."}

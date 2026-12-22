@@ -25,7 +25,7 @@ challenges:
       survey  <- read_csv("data/clean_survey.csv")
       schools <- read_csv("data/schools.csv")
 
-      joined <- survey |> ___(schools, by = ___)
+      joined <- survey %>% ___(schools, by = ___)
       no_city <- sum(is.na(joined$___))
       no_city
     hint: "Keep all students: left_join(). The shared column is \"school\", in quotes."
@@ -34,7 +34,7 @@ challenges:
       survey  <- read_csv("data/clean_survey.csv")
       schools <- read_csv("data/schools.csv")
 
-      joined <- survey |> left_join(schools, by = "school")
+      joined <- survey %>% left_join(schools, by = "school")
       no_city <- sum(is.na(joined$city))
       no_city
     check: "if (nrow(joined) != 240) 'You should still have 240 rows. Which join keeps every student?' else if (isTRUE(no_city == 7)) TRUE else 'Count the missing values in city.'"
@@ -47,7 +47,7 @@ challenges:
                   quiz1 = c(8, 6),
                   quiz2 = c(9, 7))
 
-      l <- w |>
+      l <- w %>%
         pivot_longer(cols = ___, names_to = ___, values_to = ___)
       l
     hint: "cols = c(quiz1, quiz2). The two new column names go in quotes."
@@ -57,7 +57,7 @@ challenges:
                   quiz1 = c(8, 6),
                   quiz2 = c(9, 7))
 
-      l <- w |>
+      l <- w %>%
         pivot_longer(cols = c(quiz1, quiz2), names_to = "quiz", values_to = "score")
       l
     check: "if (!setequal(names(l), c('name', 'quiz', 'score'))) 'The columns should be name, quiz and score.' else if (nrow(l) == 4 && sum(l$score) == 30) TRUE else 'There should be 4 rows.'"
@@ -69,7 +69,7 @@ challenges:
       v <- tibble(when = c("10/05/2025", "11/20/2025"),
                   note = c("Met in room 12", "Room 204, walk-in"))
 
-      v <- v |>
+      v <- v %>%
         mutate(when = ___(when),
                room = as.numeric(str_extract(note, ___)))
       v
@@ -79,7 +79,7 @@ challenges:
       v <- tibble(when = c("10/05/2025", "11/20/2025"),
                   note = c("Met in room 12", "Room 204, walk-in"))
 
-      v <- v |>
+      v <- v %>%
         mutate(when = mdy(when),
                room = as.numeric(str_extract(note, "\\d+")))
       v

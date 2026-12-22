@@ -12,8 +12,8 @@ survey <- read_csv("data/clean_survey.csv")
 ggplot(survey, aes(x = screen_hours, y = sleep_hours)) +
   geom_point()
 
-# survey |>
-#   filter(grade == 8) |>
+# survey %>%
+#   filter(grade == 8) %>%
 #   ggplot(aes(x = screen_hours, y = sleep_hours)) +
 #   geom_point()
 
@@ -65,9 +65,9 @@ ggplot(survey, aes(y = fct_rev(fct_infreq(school)))) +
 
 # geom_bar() or geom_col()? ---------------------------------------------
 
-survey |>
+survey %>%
   summarise(avg = mean(help_seeking, na.rm = TRUE),
-            .by = in_program) |>
+            .by = in_program) %>%
   ggplot(aes(x = in_program, y = avg)) +
   geom_col(fill = "steelblue", width = 0.6)
 
@@ -84,10 +84,10 @@ ggplot(survey, aes(x = screen_hours, y = sleep_hours)) +
   geom_smooth(method = "lm", color = "darkorange") +
   facet_wrap(~ grade, labeller = label_both)
 
-survey |>
+survey %>%
   pivot_longer(c(stress_fall, stress_spring),
                names_to = "season", names_prefix = "stress_",
-               values_to = "stress") |>
+               values_to = "stress") %>%
   ggplot(aes(x = season, y = stress)) +
   geom_boxplot(fill = "steelblue", alpha = 0.5) +
   facet_wrap(~ in_program, labeller = label_both)

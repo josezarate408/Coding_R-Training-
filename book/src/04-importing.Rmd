@@ -119,13 +119,13 @@ Lists the names of the sheets (the tabs at the bottom in Excel).
 Now read the first one:
 
 ```{r}
-read_excel("data/messy_survey.xlsx", sheet = "Survey") |>
+read_excel("data/messy_survey.xlsx", sheet = "Survey") %>%
   head(5)
 ```
 
 ::: {.box .code}
 - `sheet = "Survey"` picks the tab to read.
-- `|> head(5)` shows only the first five rows.
+- `%>% head(5)` shows only the first five rows.
 :::
 
 That's wrong. Someone typed a title and a note above the table, so R took the title as the column name. The real header is on row 4, so skip 3 rows:
@@ -211,8 +211,8 @@ Go down the list asking one question: **is this the type it should be?**
 One non-number is enough to turn a column to text. Here is what's hiding in `Sleep (hrs)`:
 
 ```{r}
-raw |>
-  count(`Sleep (hrs)`) |>
+raw %>%
+  count(`Sleep (hrs)`) %>%
   filter(str_detect(`Sleep (hrs)`, "[A-Za-z]"))
 ```
 
@@ -233,7 +233,7 @@ Three more looks, and each one shows a different kind of trouble.
 **The smallest and largest numbers.** `summarise()` boils a column down to the numbers you ask for:
 
 ```{r}
-raw |>
+raw %>%
   summarise(
     lowest  = min(`Stress Fall`, na.rm = TRUE),
     average = mean(`Stress Fall`, na.rm = TRUE),
@@ -252,7 +252,7 @@ Stress was rated from 1 to 10. The highest is 77. Something's wrong.
 **`count()` for categories.** Look for the same thing spelled several ways:
 
 ```{r}
-raw |> count(School)
+raw %>% count(School)
 ```
 
 ::: {.box .code}
@@ -264,8 +264,8 @@ Six schools, and many more spellings. To R, `Lincoln Middle` and `lincoln middle
 **Missing values in every column.** `across(everything(), ...)` does the same thing to each column, here counting the `NA`s:
 
 ```{r}
-raw |>
-  summarise(across(everything(), \(x) sum(is.na(x)))) |>
+raw %>%
+  summarise(across(everything(), \(x) sum(is.na(x)))) %>%
   glimpse()
 ```
 
@@ -297,7 +297,7 @@ skim(raw)
 The most important question about any table is **what one row stands for**. Here it should be one student. Check:
 
 ```{r}
-raw |>
+raw %>%
   summarise(rows     = n(),
             students = n_distinct(`Student ID`))
 ```

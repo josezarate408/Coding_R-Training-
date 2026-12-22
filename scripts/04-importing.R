@@ -31,7 +31,7 @@ raw
 
 excel_sheets("data/messy_survey.xlsx")
 
-read_excel("data/messy_survey.xlsx", sheet = "Survey") |>
+read_excel("data/messy_survey.xlsx", sheet = "Survey") %>%
   head(5)
 
 from_excel <- read_excel("data/messy_survey.xlsx",
@@ -54,23 +54,23 @@ tail(raw, 3)
 
 glimpse(raw)
 
-raw |>
-  count(`Sleep (hrs)`) |>
+raw %>%
+  count(`Sleep (hrs)`) %>%
   filter(str_detect(`Sleep (hrs)`, "[A-Za-z]"))
 
 # Understanding dataset structure ---------------------------------------
 
-raw |>
+raw %>%
   summarise(
     lowest  = min(`Stress Fall`, na.rm = TRUE),
     average = mean(`Stress Fall`, na.rm = TRUE),
     highest = max(`Stress Fall`, na.rm = TRUE)
   )
 
-raw |> count(School)
+raw %>% count(School)
 
-raw |>
-  summarise(across(everything(), \(x) sum(is.na(x)))) |>
+raw %>%
+  summarise(across(everything(), \(x) sum(is.na(x)))) %>%
   glimpse()
 
 # Everything at once with skimr -----------------------------------------
@@ -80,7 +80,7 @@ raw |>
 
 # What is one row? ------------------------------------------------------
 
-raw |>
+raw %>%
   summarise(rows     = n(),
             students = n_distinct(`Student ID`))
 
@@ -98,5 +98,5 @@ raw |>
 # library(tidyverse)
 # raw <- read_csv("data/messy_survey.csv")
 #
-# g <- raw |> ___(gender)
+# g <- raw %>% ___(gender)
 # g

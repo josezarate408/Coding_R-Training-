@@ -36,14 +36,14 @@ challenges:
       library(tidyverse)
       raw <- read_csv("data/messy_survey.csv")
 
-      g <- raw |> ___(gender)
+      g <- raw %>% ___(gender)
       g
     hint: "It's the function that lists each value with how often it appears."
     solution: |
       library(tidyverse)
       raw <- read_csv("data/messy_survey.csv")
 
-      g <- raw |> count(gender)
+      g <- raw %>% count(gender)
       g
     check: "if (!is.data.frame(g) || !'n' %in% names(g)) 'Use count().' else if (nrow(g) == length(unique(raw$gender))) TRUE else 'g should have one row for each spelling.'"
     win: "All of those are meant to be three categories. You'll fix them next."

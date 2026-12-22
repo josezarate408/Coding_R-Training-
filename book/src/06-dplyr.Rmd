@@ -31,8 +31,8 @@ Every verb takes a table first and gives a table back. That's why they fit toget
 ## `select()`: pick columns
 
 ```{r}
-survey |>
-  select(student_id, grade, sleep_hours) |>
+survey %>%
+  select(student_id, grade, sleep_hours) %>%
   head(4)
 ```
 
@@ -43,9 +43,9 @@ Take `survey`, and then keep three columns, and then show the first 4 rows. Noth
 You can also leave columns out, or pick them by a pattern:
 
 ```{r}
-survey |> select(-student_name, -survey_date) |> names()
-survey |> select(student_id, starts_with("stress")) |> names()
-survey |> select(where(is.numeric)) |> names()
+survey %>% select(-student_name, -survey_date) %>% names()
+survey %>% select(student_id, starts_with("stress")) %>% names()
+survey %>% select(where(is.numeric)) %>% names()
 ```
 
 ::: {.box .code}
@@ -62,8 +62,8 @@ Useful helpers:
 `filter()` keeps the rows where your question is `TRUE`. Everything from Chapter 2 about `==`, `&` and `|` works here:
 
 ```{r}
-survey |>
-  filter(grade == 8, sleep_hours < 6) |>
+survey %>%
+  filter(grade == 8, sleep_hours < 6) %>%
   select(student_id, grade, sleep_hours, stress_fall)
 ```
 
@@ -75,12 +75,12 @@ survey |>
 A comma between conditions means **and**. For "or," use `|` or `%in%`:
 
 ```{r}
-survey |>
-  filter(home_language %in% c("Tagalog", "Vietnamese")) |>
+survey %>%
+  filter(home_language %in% c("Tagalog", "Vietnamese")) %>%
   nrow()
 
-survey |>
-  filter(between(gpa, 3.5, 4)) |>
+survey %>%
+  filter(between(gpa, 3.5, 4)) %>%
   nrow()
 ```
 
@@ -101,9 +101,9 @@ survey |>
 ## `arrange()`: sort rows
 
 ```{r}
-survey |>
-  arrange(desc(stress_fall), sleep_hours) |>
-  select(student_id, stress_fall, sleep_hours) |>
+survey %>%
+  arrange(desc(stress_fall), sleep_hours) %>%
+  select(student_id, stress_fall, sleep_hours) %>%
   head(5)
 ```
 
@@ -118,13 +118,13 @@ Sorting goes from low to high unless you use `desc()`. With two columns, the sec
 ## `mutate()`: make columns
 
 ```{r}
-survey |>
+survey %>%
   mutate(
     stress_change = stress_spring - stress_fall,
     short_sleep   = sleep_hours < 7
-  ) |>
+  ) %>%
   select(student_id, stress_fall, stress_spring,
-         stress_change, short_sleep) |>
+         stress_change, short_sleep) %>%
   head(4)
 ```
 
@@ -139,7 +139,7 @@ The new columns go on the end. You can use a new column right away, even in the 
 We'll need `stress_change` again, so let's store it this time:
 
 ```{r}
-survey <- survey |>
+survey <- survey %>%
   mutate(stress_change = stress_spring - stress_fall)
 ```
 
@@ -154,7 +154,7 @@ A negative change means stress went **down** from fall to spring.
 `summarise()` boils a whole table down to one row:
 
 ```{r}
-survey |>
+survey %>%
   summarise(
     students   = n(),
     mean_sleep = mean(sleep_hours, na.rm = TRUE),
@@ -171,8 +171,8 @@ survey |>
 Put `group_by()` before it and you get one row **per group**:
 
 ```{r}
-survey |>
-  group_by(grade) |>
+survey %>%
+  group_by(grade) %>%
   summarise(
     students    = n(),
     mean_sleep  = mean(sleep_hours, na.rm = TRUE),
@@ -191,8 +191,8 @@ The only new line is `group_by(grade)`. Everything in `summarise()` is now worke
 Group by two things to get every combination:
 
 ```{r}
-survey |>
-  group_by(grade, in_program) |>
+survey %>%
+  group_by(grade, in_program) %>%
   summarise(mean_change = mean(stress_change, na.rm = TRUE),
             .groups = "drop")
 ```
@@ -206,7 +206,7 @@ survey |>
 Two shortcuts: `count(school)` is `group_by()` plus `summarise(n = n())`, and `.by` does the grouping inside one verb:
 
 ```{r}
-survey |>
+survey %>%
   summarise(mean_gpa = mean(gpa, na.rm = TRUE), .by = grade)
 ```
 
@@ -223,8 +223,8 @@ Forgot `na.rm = TRUE`? You'll get `NA` for every group with a missing value. Bef
 The average of five columns would take five nearly identical lines. `across()` does it in one:
 
 ```{r}
-survey |>
-  group_by(in_program) |>
+survey %>%
+  group_by(in_program) %>%
   summarise(across(
     c(sleep_hours, stress_fall, stress_spring),
     \(x) mean(x, na.rm = TRUE)
@@ -241,9 +241,9 @@ survey |>
 It works in `mutate()` too. To round every stress and GPA column:
 
 ```{r}
-survey |>
-  mutate(across(c(starts_with("stress"), gpa), round)) |>
-  select(student_id, starts_with("stress"), gpa) |>
+survey %>%
+  mutate(across(c(starts_with("stress"), gpa), round)) %>%
+  select(student_id, starts_with("stress"), gpa) %>%
   head(3)
 ```
 
@@ -255,7 +255,7 @@ survey |>
 For more than one summary, hand it a named list:
 
 ```{r}
-survey |>
+survey %>%
   summarise(across(
     c(sleep_hours, gpa),
     list(mean = \(x) mean(x, na.rm = TRUE),
@@ -281,14 +281,14 @@ Now put the verbs together to answer a question.
 Say it in English first: take the survey, and then keep high-stress students, and then group by grade and program, and then find the size and average change of each group, and then sort.
 
 ```{r}
-survey |>
-  filter(stress_fall >= 7) |>
-  group_by(grade, in_program) |>
+survey %>%
+  filter(stress_fall >= 7) %>%
+  group_by(grade, in_program) %>%
   summarise(
     students    = n(),
     mean_change = round(mean(stress_change, na.rm = TRUE), 2),
     .groups     = "drop"
-  ) |>
+  ) %>%
   arrange(grade, in_program)
 ```
 
@@ -304,11 +304,55 @@ survey |>
 
 That's a pattern in the data, not proof the program works. Students chose whether to join, so the two groups may have been different to begin with. (This dataset is also invented!)
 
+### Build it one line at a time
+
+Nobody writes a long pipe in one go. Write a line, run it, look at the result, and add the next. Say we want the average sleep of 8th graders in each program group. **Start** with the rows:
+
+```{r}
+survey %>%
+  filter(grade == 8) %>%
+  nrow()
+```
+
+::: {.box .code}
+`nrow()` at the end is a temporary check: are there about as many 8th graders as you expected? You'll take it off in the next step.
+:::
+
+**Add** the summary in its place:
+
+```{r}
+survey %>%
+  filter(grade == 8) %>%
+  summarise(mean_sleep = mean(sleep_hours, na.rm = TRUE),
+            .by = in_program)
+```
+
+::: {.box .code}
+The first two lines haven't changed. `summarise()` takes the 8th graders that `filter()` passed along and gives one row per group.
+:::
+
+**Finish** by sorting, and store it once you like what you see:
+
+```{r}
+sleep_8th <- survey %>%
+  filter(grade == 8) %>%
+  summarise(mean_sleep = mean(sleep_hours, na.rm = TRUE),
+            .by = in_program) %>%
+  arrange(desc(mean_sleep))
+
+sleep_8th
+```
+
+::: {.box .code}
+- `sleep_8th <-` goes on last, when the pipe does what you want.
+- A long step such as `summarise()` can take two lines of its own. The comma inside the parentheses tells R it isn't finished, so the pipe goes after the closing `)`.
+:::
+
 ::: {.box .fun}
 Build a pipe one line at a time. Run it after each line and look at the result. When something breaks, you'll know which line did it.
 :::
 
-<details class="check"><summary>What's wrong with this? `survey |> summarise(m = mean(gpa, na.rm = TRUE)) |> filter(grade == 8)`</summary>
+<details class="check"><summary>What's wrong with this? `survey %>% summarise(m = mean(gpa, na.rm = TRUE)) %>% filter(grade == 8)`</summary>
 
 After `summarise()`, the table has only one column, `m`. There's no `grade` left to filter on. Filter first, then summarise.
 

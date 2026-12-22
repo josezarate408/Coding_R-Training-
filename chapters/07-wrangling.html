@@ -49,9 +49,9 @@
 <h2 id="joining-datasets"><span class="secno">7.1</span> Joining datasets<a class="hlink" href="#joining-datasets" aria-label="Link to this section">#</a></h2>
 <p>A <strong>join</strong> combines two tables by matching a column they share, called the <strong>key</strong>. The survey and the schools table share <code>school</code>:</p>
 <div class="cell">
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(schools, <span class="at">by =</span> <span class="st">&quot;school&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, school, city, counselors) <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">%&gt;%</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(schools, <span class="at">by =</span> <span class="st">&quot;school&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, school, city, counselors) <span class="sc">%&gt;%</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">4</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 4 × 4
   student_id school               city     counselors
@@ -110,9 +110,9 @@
 <div class="cell">
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 240</code></pre>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">left_join</span>(schools, <span class="at">by =</span> <span class="st">&quot;school&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">%&gt;%</span> <span class="fu">left_join</span>(schools, <span class="at">by =</span> <span class="st">&quot;school&quot;</span>) <span class="sc">%&gt;%</span> <span class="fu">nrow</span>()</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 240</code></pre>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">inner_join</span>(schools, <span class="at">by =</span> <span class="st">&quot;school&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">%&gt;%</span> <span class="fu">inner_join</span>(schools, <span class="at">by =</span> <span class="st">&quot;school&quot;</span>) <span class="sc">%&gt;%</span> <span class="fu">nrow</span>()</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 233</code></pre>
 </div>
 <div class="box code">
@@ -120,8 +120,8 @@
 </div>
 <p>The inner join lost 7 students without a word. <code>anti_join()</code> tells you who:</p>
 <div class="cell">
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">anti_join</span>(schools, <span class="at">by =</span> <span class="st">&quot;school&quot;</span>) <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">%&gt;%</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">anti_join</span>(schools, <span class="at">by =</span> <span class="st">&quot;school&quot;</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(school)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 1 × 2
   school            n
@@ -138,8 +138,8 @@
 <h3 id="when-one-row-matches-many"><span class="secno">7.1.2</span> When one row matches many<a class="hlink" href="#when-one-row-matches-many" aria-label="Link to this section">#</a></h3>
 <p>One student can have several visits. Join them directly and the student is repeated once per visit:</p>
 <div class="cell">
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(visits, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>) <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">%&gt;%</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(visits, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nrow</span>()</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 281</code></pre>
 </div>
@@ -148,17 +148,17 @@
 </div>
 <p>More rows than students! An average taken from this table would count frequent visitors several times. <strong>Summarise first, then join:</strong></p>
 <div class="cell">
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>visit_counts <span class="ot">&lt;-</span> visits <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>visit_counts <span class="ot">&lt;-</span> visits <span class="sc">%&gt;%</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n_visits =</span> <span class="fu">n</span>(), <span class="at">total_minutes =</span> <span class="fu">sum</span>(minutes),</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> student_id)</span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>survey_plus <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(visit_counts, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>survey_plus <span class="ot">&lt;-</span> survey <span class="sc">%&gt;%</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(visit_counts, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">n_visits =</span> <span class="fu">replace_na</span>(n_visits, <span class="dv">0</span>))</span>
 <span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(survey_plus)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 240</code></pre>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>survey_plus <span class="sc">|&gt;</span> <span class="fu">count</span>(n_visits)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>survey_plus <span class="sc">%&gt;%</span> <span class="fu">count</span>(n_visits)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 5 × 2
   n_visits     n
      &lt;int&gt; &lt;int&gt;
@@ -182,8 +182,8 @@
 <p>The same facts can be laid out two ways.</p>
 <p><strong>Wide</strong>: one row per student, one column per time.</p>
 <div class="cell">
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>wide <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, stress_fall, stress_spring) <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>wide <span class="ot">&lt;-</span> survey <span class="sc">%&gt;%</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, stress_fall, stress_spring) <span class="sc">%&gt;%</span></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>)</span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>wide</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 3 × 3
@@ -202,7 +202,7 @@
 </div>
 <h3 id="pivot_longer-wide-to-long"><span class="secno">7.2.1</span> <code>pivot_longer()</code>: wide to long<a class="hlink" href="#pivot_longer-wide-to-long" aria-label="Link to this section">#</a></h3>
 <div class="cell">
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> wide <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> wide <span class="sc">%&gt;%</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols         =</span> <span class="fu">c</span>(stress_fall, stress_spring),</span>
 <span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to     =</span> <span class="st">&quot;season&quot;</span>,</span>
@@ -233,7 +233,7 @@
 <h3 id="pivot_wider-long-to-wide"><span class="secno">7.2.2</span> <code>pivot_wider()</code>: long to wide<a class="hlink" href="#pivot_wider-long-to-wide" aria-label="Link to this section">#</a></h3>
 <p>The way back:</p>
 <div class="cell">
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>long <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>long <span class="sc">%&gt;%</span></span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> season, <span class="at">values_from =</span> stress)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 3 × 3
   student_id  fall spring
@@ -250,8 +250,8 @@
 </div>
 <p>Its best use is turning a summary into a table people can read:</p>
 <div class="cell">
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(school, in_program) <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">%&gt;%</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(school, in_program) <span class="sc">%&gt;%</span></span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> in_program, <span class="at">values_from =</span> n)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 6 × 3
   school                  No   Yes
@@ -283,7 +283,7 @@
 <h2 id="conditional-transformations"><span class="secno">7.3</span> Conditional transformations<a class="hlink" href="#conditional-transformations" aria-label="Link to this section">#</a></h2>
 <p>You’ve met <code>if_else()</code> (two outcomes) and <code>case_when()</code> (several). They can also look at more than one column:</p>
 <div class="cell">
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">%&gt;%</span></span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">support =</span> <span class="fu">case_when</span>(</span>
 <span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(stress_fall) <span class="sc">|</span> <span class="fu">is.na</span>(sleep_hours) <span class="sc">~</span> <span class="st">&quot;Unknown&quot;</span>,</span>
@@ -292,7 +292,7 @@
 <span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">.default =</span> <span class="st">&quot;No flag&quot;</span></span>
 <span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(support)</span></code></pre></div>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">%&gt;%</span> <span class="fu">count</span>(support)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 4 × 2
   support             n
   &lt;chr&gt;           &lt;int&gt;
@@ -314,14 +314,14 @@
 <h3 id="compare-each-person-to-their-group"><span class="secno">7.3.1</span> Compare each person to their group<a class="hlink" href="#compare-each-person-to-their-group" aria-label="Link to this section">#</a></h3>
 <p><code>mutate()</code> after <code>group_by()</code> keeps every row and lets you use the group’s average:</p>
 <div class="cell">
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(school) <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">%&gt;%</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(school) <span class="sc">%&gt;%</span></span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">school_mean =</span> <span class="fu">mean</span>(stress_fall, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
 <span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">vs_school   =</span> stress_fall <span class="sc">-</span> school_mean</span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, stress_fall, school_mean, vs_school) <span class="sc">|&gt;</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, stress_fall, school_mean, vs_school) <span class="sc">%&gt;%</span></span>
 <span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">4</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 4 × 4
   student_id stress_fall school_mean vs_school
@@ -356,7 +356,7 @@
 </div>
 <p>All four are the same day. Pick the function that matches how the text is <strong>written</strong>, and R always stores it as year-month-day.</p>
 <div class="cell">
-<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>visits <span class="ot">&lt;-</span> visits <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>visits <span class="ot">&lt;-</span> visits <span class="sc">%&gt;%</span></span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">visit_date =</span> <span class="fu">mdy</span>(visit_date))</span>
 <span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(visits<span class="sc">$</span>visit_date)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] &quot;Date&quot;</code></pre>
@@ -369,19 +369,19 @@
 </div>
 <p>Now you can take dates apart:</p>
 <div class="cell">
-<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>visits <span class="ot">&lt;-</span> visits <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>visits <span class="ot">&lt;-</span> visits <span class="sc">%&gt;%</span></span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">month   =</span> <span class="fu">month</span>(visit_date, <span class="at">label =</span> <span class="cn">TRUE</span>),</span>
 <span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">weekday =</span> <span class="fu">wday</span>(visit_date, <span class="at">label =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">|&gt;</span> <span class="fu">select</span>(visit_date, month, weekday) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">%&gt;%</span> <span class="fu">select</span>(visit_date, month, weekday) <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 3 × 3
   visit_date month weekday
   &lt;date&gt;     &lt;ord&gt; &lt;ord&gt;  
 1 2025-09-09 Sep   Tue    
 2 2025-09-15 Sep   Mon    
 3 2025-09-15 Sep   Mon    </code></pre>
-<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">|&gt;</span> <span class="fu">count</span>(month)</span></code></pre></div>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">%&gt;%</span> <span class="fu">count</span>(month)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 6 × 2
   month     n
   &lt;ord&gt; &lt;int&gt;
@@ -404,8 +404,8 @@
 <pre class="output" aria-label="R output"><code>[1] 18</code></pre>
 <div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ymd</span>(<span class="st">&quot;2026-03-02&quot;</span>) <span class="sc">+</span> <span class="fu">days</span>(<span class="dv">14</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] &quot;2026-03-16&quot;</code></pre>
-<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">|&gt;</span></span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(visit_date <span class="sc">&gt;=</span> <span class="fu">ymd</span>(<span class="st">&quot;2026-02-01&quot;</span>)) <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">%&gt;%</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(visit_date <span class="sc">&gt;=</span> <span class="fu">ymd</span>(<span class="st">&quot;2026-02-01&quot;</span>)) <span class="sc">%&gt;%</span></span>
 <span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nrow</span>()</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 25</code></pre>
 </div>
@@ -424,10 +424,10 @@
 <h3 id="split-a-column"><span class="secno">7.5.1</span> Split a column<a class="hlink" href="#split-a-column" aria-label="Link to this section">#</a></h3>
 <p><code>student_name</code> holds two things, “Last, First.” Split it at the comma:</p>
 <div class="cell">
-<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">%&gt;%</span></span>
 <span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">separate_wider_delim</span>(student_name, <span class="at">delim =</span> <span class="st">&quot;, &quot;</span>,</span>
-<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>                       <span class="at">names =</span> <span class="fu">c</span>(<span class="st">&quot;last_name&quot;</span>, <span class="st">&quot;first_name&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, last_name, first_name) <span class="sc">|&gt;</span></span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>                       <span class="at">names =</span> <span class="fu">c</span>(<span class="st">&quot;last_name&quot;</span>, <span class="st">&quot;first_name&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, last_name, first_name) <span class="sc">%&gt;%</span></span>
 <span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 3 × 3
   student_id last_name first_name
@@ -444,10 +444,10 @@
 </div>
 <p><code>topic</code> works the same way:</p>
 <div class="cell">
-<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>visits <span class="ot">&lt;-</span> visits <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>visits <span class="ot">&lt;-</span> visits <span class="sc">%&gt;%</span></span>
 <span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">separate_wider_delim</span>(topic, <span class="at">delim =</span> <span class="st">&quot; - &quot;</span>,</span>
 <span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>                       <span class="at">names =</span> <span class="fu">c</span>(<span class="st">&quot;area&quot;</span>, <span class="st">&quot;detail&quot;</span>))</span>
-<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">|&gt;</span> <span class="fu">count</span>(area, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">%&gt;%</span> <span class="fu">count</span>(area, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 3 × 2
   area        n
   &lt;chr&gt;   &lt;int&gt;
@@ -460,9 +460,9 @@
 </div>
 <h3 id="join-text-together"><span class="secno">7.5.2</span> Join text together<a class="hlink" href="#join-text-together" aria-label="Link to this section">#</a></h3>
 <div class="cell">
-<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
-<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">label =</span> <span class="fu">str_c</span>(<span class="st">&quot;Grade &quot;</span>, grade, <span class="st">&quot;, &quot;</span>, school)) <span class="sc">|&gt;</span></span>
-<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, label) <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">%&gt;%</span></span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">label =</span> <span class="fu">str_c</span>(<span class="st">&quot;Grade &quot;</span>, grade, <span class="st">&quot;, &quot;</span>, school)) <span class="sc">%&gt;%</span></span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, label) <span class="sc">%&gt;%</span></span>
 <span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 3 × 2
   student_id label                        
@@ -477,7 +477,7 @@
 <h3 id="find-and-pull-out-patterns"><span class="secno">7.5.3</span> Find and pull out patterns<a class="hlink" href="#find-and-pull-out-patterns" aria-label="Link to this section">#</a></h3>
 <p>The <code>referral</code> column mixes a source with a detail, such as <code>teacher: Ms. Ortiz</code>.</p>
 <div class="cell">
-<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">|&gt;</span> <span class="fu">count</span>(referral)</span></code></pre></div>
+<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">%&gt;%</span> <span class="fu">count</span>(referral)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 5 × 2
   referral                        n
   &lt;chr&gt;                       &lt;int&gt;
@@ -486,11 +486,11 @@
 3 self                           48
 4 teacher: Mr. Chen              24
 5 teacher: Ms. Ortiz             42</code></pre>
-<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">%&gt;%</span></span>
 <span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">source  =</span> <span class="fu">str_extract</span>(referral, <span class="st">&quot;^[a-z]+&quot;</span>),</span>
 <span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">teacher =</span> <span class="fu">str_extract</span>(referral, <span class="st">&quot;(Ms|Mr)</span><span class="sc">\\</span><span class="st">. [A-Za-z]+&quot;</span>)</span>
-<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
 <span id="cb61-6"><a href="#cb61-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(source, teacher)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 5 × 3
   source  teacher       n
@@ -551,15 +551,15 @@
 <p><strong>Problem.</strong> For each city, how many students are there, and what share visited the counselor at least once?</p>
 <p>The city is in <code>schools</code>, visits are in <code>visits</code>, and students are in <code>survey</code>. We already have <code>survey_plus</code>, with visit counts.</p>
 <div class="cell">
-<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>survey_plus <span class="sc">|&gt;</span></span>
-<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(schools, <span class="at">by =</span> <span class="st">&quot;school&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(city)) <span class="sc">|&gt;</span></span>
-<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">visited =</span> n_visits <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>survey_plus <span class="sc">%&gt;%</span></span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(schools, <span class="at">by =</span> <span class="st">&quot;school&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(city)) <span class="sc">%&gt;%</span></span>
+<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">visited =</span> n_visits <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
 <span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">students    =</span> <span class="fu">n</span>(),</span>
 <span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">pct_visited =</span> <span class="fu">round</span>(<span class="fu">mean</span>(visited) <span class="sc">*</span> <span class="dv">100</span>),</span>
 <span id="cb63-8"><a href="#cb63-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.by         =</span> city</span>
-<span id="cb63-9"><a href="#cb63-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb63-9"><a href="#cb63-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
 <span id="cb63-10"><a href="#cb63-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(pct_visited))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 4 × 3
   city        students pct_visited
@@ -579,7 +579,7 @@
 </ul>
 <p><strong>Answer:</strong> three tables, one small result. The mean of a <code>TRUE</code>/<code>FALSE</code> column is the share that are <code>TRUE</code>, so times 100 it’s a percentage.</p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Join</dt><dd>Combine two tables by matching a shared column.</dd></div><div><dt>Key</dt><dd>The column used for matching, such as student_id.</dd></div><div><dt>Wide data</dt><dd>One row per person, with repeated measures in separate columns.</dd></div><div><dt>Long data</dt><dd>One row per measurement.</dd></div><div><dt>String</dt><dd>A piece of text.</dd></div><div><dt>Regular expression</dt><dd>A way to describe a pattern in text.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Why is <code>left_join()</code> the safe default?</summary><div>It keeps every row of your main table, even those without a match.</div></details><details class="recall"><summary>What does <code>anti_join()</code> show?</summary><div>Rows in the first table with no match in the second.</div></details><details class="recall"><summary>Your table has more rows after a join. Why?</summary><div>A key matched more than one row in the other table.</div></details><details class="recall"><summary>What do <code>names_to</code> and <code>values_to</code> name?</summary><div>The new columns that hold the old column names, and their values.</div></details><details class="recall"><summary>Which function reads <code>"03/12/2026"</code> as March 12?</summary><div>mdy()</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "You want every student, plus school details where available. Which join?", "o": ["<code>inner_join(survey, schools)<\/code>", "<code>left_join(survey, schools)<\/code>", "<code>anti_join(survey, schools)<\/code>"], "a": 1, "w": "left_join keeps all of the first table."}, {"q": "Columns <code>score_2025<\/code> and <code>score_2026<\/code> should become one <code>year<\/code> column and one <code>score<\/code> column. Use\u2026", "o": ["<code>pivot_longer()<\/code>", "<code>pivot_wider()<\/code>", "<code>left_join()<\/code>"], "a": 0, "w": "The year is stuck in the column names, so go longer."}, {"q": "In <code>case_when()<\/code>, a student matches both the first and third rule. Which value do they get?", "o": ["The first", "The third", "Both"], "a": 0, "w": "The first match wins."}, {"q": "What does <code>str_extract(\"Room 214\", \"\\\\d+\")<\/code> give?", "o": ["<code>\"Room\"<\/code>", "<code>\"214\"<\/code>", "<code>\"2\"<\/code>"], "a": 1, "w": "\\\\d+ means one or more digits. The result is still text."}, {"q": "What does a grouped <code>mutate()<\/code> do that <code>summarise()<\/code> doesn't?", "o": ["Keeps every row", "Sorts the groups", "Removes NAs"], "a": 0, "w": "summarise() gives one row per group."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Join two tables", "task": "<p>Add the school details to every student without losing anyone. Then store the number of students who have no <code>city<\/code> in <code>no_city<\/code>.<\/p>", "starter": "library(tidyverse)\nsurvey  <- read_csv(\"data/clean_survey.csv\")\nschools <- read_csv(\"data/schools.csv\")\n\njoined <- survey |> ___(schools, by = ___)\nno_city <- sum(is.na(joined$___))\nno_city\n", "hint": "Keep all students: left_join(). The shared column is \"school\", in quotes.", "solution": "library(tidyverse)\nsurvey  <- read_csv(\"data/clean_survey.csv\")\nschools <- read_csv(\"data/schools.csv\")\n\njoined <- survey |> left_join(schools, by = \"school\")\nno_city <- sum(is.na(joined$city))\nno_city\n", "check": "if (nrow(joined) != 240) 'You should still have 240 rows. Which join keeps every student?' else if (isTRUE(no_city == 7)) TRUE else 'Count the missing values in city.'", "win": "The 7 students are from Cedar Academy, which isn't in the schools file."}, {"title": "Make it long", "task": "<p>Reshape <code>w<\/code> so there is one row per student per quiz, with columns <code>name<\/code>, <code>quiz<\/code> and <code>score<\/code>.<\/p>", "starter": "library(tidyverse)\nw <- tibble(name  = c(\"Ana\", \"Luis\"),\n            quiz1 = c(8, 6),\n            quiz2 = c(9, 7))\n\nl <- w |>\n  pivot_longer(cols = ___, names_to = ___, values_to = ___)\nl\n", "hint": "cols = c(quiz1, quiz2). The two new column names go in quotes.", "solution": "library(tidyverse)\nw <- tibble(name  = c(\"Ana\", \"Luis\"),\n            quiz1 = c(8, 6),\n            quiz2 = c(9, 7))\n\nl <- w |>\n  pivot_longer(cols = c(quiz1, quiz2), names_to = \"quiz\", values_to = \"score\")\nl\n", "check": "if (!setequal(names(l), c('name', 'quiz', 'score'))) 'The columns should be name, quiz and score.' else if (nrow(l) == 4 && sum(l$score) == 30) TRUE else 'There should be 4 rows.'", "win": "Two rows became four, and nothing was lost."}, {"title": "Dates and strings", "task": "<p>Turn <code>when<\/code> into a real date, then pull the room number out of <code>note<\/code> as a number.<\/p>", "starter": "library(tidyverse)\nv <- tibble(when = c(\"10/05/2025\", \"11/20/2025\"),\n            note = c(\"Met in room 12\", \"Room 204, walk-in\"))\n\nv <- v |>\n  mutate(when = ___(when),\n         room = as.numeric(str_extract(note, ___)))\nv\n", "hint": "The dates are month/day/year. The pattern for one or more digits is \"\\\\d+\".", "solution": "library(tidyverse)\nv <- tibble(when = c(\"10/05/2025\", \"11/20/2025\"),\n            note = c(\"Met in room 12\", \"Room 204, walk-in\"))\n\nv <- v |>\n  mutate(when = mdy(when),\n         room = as.numeric(str_extract(note, \"\\\\d+\")))\nv\n", "check": "if (!inherits(v$when, 'Date')) 'when should be a date. Use mdy().' else if (!identical(format(v$when), c('2025-10-05', '2025-11-20'))) 'Check the order of month and day.' else if (isTRUE(all.equal(v$room, c(12, 204)))) TRUE else 'room should be 12 and 204.'", "win": "Free text became something you can sort and count."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/06-dplyr.html"><span class="chev">‹</span><span><small>previous</small>6. Data manipulation with dplyr</span></a><a class="right-next" href="../chapters/08-ggplot2.html"><span><small>next</small>8. Data visualization with ggplot2</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Join</dt><dd>Combine two tables by matching a shared column.</dd></div><div><dt>Key</dt><dd>The column used for matching, such as student_id.</dd></div><div><dt>Wide data</dt><dd>One row per person, with repeated measures in separate columns.</dd></div><div><dt>Long data</dt><dd>One row per measurement.</dd></div><div><dt>String</dt><dd>A piece of text.</dd></div><div><dt>Regular expression</dt><dd>A way to describe a pattern in text.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Why is <code>left_join()</code> the safe default?</summary><div>It keeps every row of your main table, even those without a match.</div></details><details class="recall"><summary>What does <code>anti_join()</code> show?</summary><div>Rows in the first table with no match in the second.</div></details><details class="recall"><summary>Your table has more rows after a join. Why?</summary><div>A key matched more than one row in the other table.</div></details><details class="recall"><summary>What do <code>names_to</code> and <code>values_to</code> name?</summary><div>The new columns that hold the old column names, and their values.</div></details><details class="recall"><summary>Which function reads <code>"03/12/2026"</code> as March 12?</summary><div>mdy()</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "You want every student, plus school details where available. Which join?", "o": ["<code>inner_join(survey, schools)<\/code>", "<code>left_join(survey, schools)<\/code>", "<code>anti_join(survey, schools)<\/code>"], "a": 1, "w": "left_join keeps all of the first table."}, {"q": "Columns <code>score_2025<\/code> and <code>score_2026<\/code> should become one <code>year<\/code> column and one <code>score<\/code> column. Use\u2026", "o": ["<code>pivot_longer()<\/code>", "<code>pivot_wider()<\/code>", "<code>left_join()<\/code>"], "a": 0, "w": "The year is stuck in the column names, so go longer."}, {"q": "In <code>case_when()<\/code>, a student matches both the first and third rule. Which value do they get?", "o": ["The first", "The third", "Both"], "a": 0, "w": "The first match wins."}, {"q": "What does <code>str_extract(\"Room 214\", \"\\\\d+\")<\/code> give?", "o": ["<code>\"Room\"<\/code>", "<code>\"214\"<\/code>", "<code>\"2\"<\/code>"], "a": 1, "w": "\\\\d+ means one or more digits. The result is still text."}, {"q": "What does a grouped <code>mutate()<\/code> do that <code>summarise()<\/code> doesn't?", "o": ["Keeps every row", "Sorts the groups", "Removes NAs"], "a": 0, "w": "summarise() gives one row per group."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Join two tables", "task": "<p>Add the school details to every student without losing anyone. Then store the number of students who have no <code>city<\/code> in <code>no_city<\/code>.<\/p>", "starter": "library(tidyverse)\nsurvey  <- read_csv(\"data/clean_survey.csv\")\nschools <- read_csv(\"data/schools.csv\")\n\njoined <- survey %>% ___(schools, by = ___)\nno_city <- sum(is.na(joined$___))\nno_city\n", "hint": "Keep all students: left_join(). The shared column is \"school\", in quotes.", "solution": "library(tidyverse)\nsurvey  <- read_csv(\"data/clean_survey.csv\")\nschools <- read_csv(\"data/schools.csv\")\n\njoined <- survey %>% left_join(schools, by = \"school\")\nno_city <- sum(is.na(joined$city))\nno_city\n", "check": "if (nrow(joined) != 240) 'You should still have 240 rows. Which join keeps every student?' else if (isTRUE(no_city == 7)) TRUE else 'Count the missing values in city.'", "win": "The 7 students are from Cedar Academy, which isn't in the schools file."}, {"title": "Make it long", "task": "<p>Reshape <code>w<\/code> so there is one row per student per quiz, with columns <code>name<\/code>, <code>quiz<\/code> and <code>score<\/code>.<\/p>", "starter": "library(tidyverse)\nw <- tibble(name  = c(\"Ana\", \"Luis\"),\n            quiz1 = c(8, 6),\n            quiz2 = c(9, 7))\n\nl <- w %>%\n  pivot_longer(cols = ___, names_to = ___, values_to = ___)\nl\n", "hint": "cols = c(quiz1, quiz2). The two new column names go in quotes.", "solution": "library(tidyverse)\nw <- tibble(name  = c(\"Ana\", \"Luis\"),\n            quiz1 = c(8, 6),\n            quiz2 = c(9, 7))\n\nl <- w %>%\n  pivot_longer(cols = c(quiz1, quiz2), names_to = \"quiz\", values_to = \"score\")\nl\n", "check": "if (!setequal(names(l), c('name', 'quiz', 'score'))) 'The columns should be name, quiz and score.' else if (nrow(l) == 4 && sum(l$score) == 30) TRUE else 'There should be 4 rows.'", "win": "Two rows became four, and nothing was lost."}, {"title": "Dates and strings", "task": "<p>Turn <code>when<\/code> into a real date, then pull the room number out of <code>note<\/code> as a number.<\/p>", "starter": "library(tidyverse)\nv <- tibble(when = c(\"10/05/2025\", \"11/20/2025\"),\n            note = c(\"Met in room 12\", \"Room 204, walk-in\"))\n\nv <- v %>%\n  mutate(when = ___(when),\n         room = as.numeric(str_extract(note, ___)))\nv\n", "hint": "The dates are month/day/year. The pattern for one or more digits is \"\\\\d+\".", "solution": "library(tidyverse)\nv <- tibble(when = c(\"10/05/2025\", \"11/20/2025\"),\n            note = c(\"Met in room 12\", \"Room 204, walk-in\"))\n\nv <- v %>%\n  mutate(when = mdy(when),\n         room = as.numeric(str_extract(note, \"\\\\d+\")))\nv\n", "check": "if (!inherits(v$when, 'Date')) 'when should be a date. Use mdy().' else if (!identical(format(v$when), c('2025-10-05', '2025-11-20'))) 'Check the order of month and day.' else if (isTRUE(all.equal(v$room, c(12, 204)))) TRUE else 'room should be 12 and 204.'", "win": "Free text became something you can sort and count."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/06-dplyr.html"><span class="chev">‹</span><span><small>previous</small>6. Data manipulation with dplyr</span></a><a class="right-next" href="../chapters/08-ggplot2.html"><span><small>next</small>8. Data visualization with ggplot2</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
 <aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#joining-datasets">7.1 Joining datasets</a><ul><li><a href="#which-join">7.1.1 Which join?</a></li><li><a href="#when-one-row-matches-many">7.1.2 When one row matches many</a></li></ul></li><li><a href="#reshaping-data">7.2 Reshaping data</a><ul><li><a href="#pivot_longer-wide-to-long">7.2.1 pivot_longer(): wide to long</a></li><li><a href="#pivot_wider-long-to-wide">7.2.2 pivot_wider(): long to wide</a></li></ul></li><li><a href="#conditional-transformations">7.3 Conditional transformations</a><ul><li><a href="#compare-each-person-to-their-group">7.3.1 Compare each person to their group</a></li></ul></li><li><a href="#working-with-dates">7.4 Working with dates</a></li><li><a href="#working-with-strings">7.5 Working with strings</a><ul><li><a href="#split-a-column">7.5.1 Split a column</a></li><li><a href="#join-text-together">7.5.2 Join text together</a></li><li><a href="#find-and-pull-out-patterns">7.5.3 Find and pull out patterns</a></li></ul></li><li><a href="#putting-it-together">7.6 Putting it together</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
