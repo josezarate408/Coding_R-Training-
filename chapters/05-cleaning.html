@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Data cleaning — R Training for Beginners</title>
+<link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('rt-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="5">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 100" width="112" aria-hidden="true"><path d="M60 4 103 27v46L60 96 17 73V27z" fill="#459db9"/><path d="M40 40l16 12-16 12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 66h20" stroke="#ee9040" stroke-width="7" stroke-linecap="round"/></svg><span>R Training for Beginners</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part I. The language</p><ul><li><a href="../chapters/01-getting-started.html"><span class="cn">1.</span> Getting started</a></li><li><a href="../chapters/02-syntax.html"><span class="cn">2.</span> Understanding R syntax</a></li><li><a href="../chapters/03-data-types.html"><span class="cn">3.</span> Data types and structures</a></li></ul><p class="sb-part">Part II. Getting data ready</p><ul><li><a href="../chapters/04-importing.html"><span class="cn">4.</span> Importing and inspecting data</a></li><li class="on"><a href="../chapters/05-cleaning.html"><span class="cn">5.</span> Data cleaning</a></li></ul><p class="sb-part">Part III. Working with data</p><ul><li><a href="../chapters/06-dplyr.html"><span class="cn">6.</span> Data manipulation with dplyr</a></li><li><a href="../chapters/07-wrangling.html"><span class="cn">7.</span> Advanced data wrangling</a></li></ul><p class="sb-part">Part IV. Showing what you found</p><ul><li><a href="../chapters/08-ggplot2.html"><span class="cn">8.</span> Data visualization with ggplot2</a></li><li><a href="../chapters/09-playground.html"><span class="cn">9.</span> Playground: the messy dataset</a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Coding_R-Training-/blob/main/book/src/05-cleaning.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Coding_R-Training-/main/book/src/05-cleaning.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>5. Data cleaning<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Cleaning is most of the work in most projects. It isn’t glamorous, but every result you report later rests on it. We’ll take the messy survey from Chapter 4 and fix it one problem at a time, checking after each step.</p>
+<p>Three rules before we start:</p>
+<ol type="1">
+<li><strong>Never change the original file.</strong> Read it in, clean it in code, save the result under a new name.</li>
+<li><strong>Look, fix, look again.</strong> After every step, check that it did what you meant.</li>
+<li><strong>Write down your decisions.</strong> Your script is the record.</li>
+</ol>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/messy_survey.csv&quot;</span>)</span></code></pre></div>
+<h2 id="renaming-variables"><span class="secno">5.1</span> Renaming variables<a class="hlink" href="#renaming-variables" aria-label="Link to this section">#</a></h2>
+<p>We start here because every later step gets easier to type. Good names are lowercase, with underscores and no spaces. <code>rename()</code> takes <strong>new name = old name</strong>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> raw <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">student_id    =</span> <span class="st">`</span><span class="at">Student ID</span><span class="st">`</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">student_name  =</span> <span class="st">`</span><span class="at">Student Name</span><span class="st">`</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">school        =</span> School,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">grade         =</span> GRADE,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">home_language =</span> <span class="st">`</span><span class="at">Home Language</span><span class="st">`</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">survey_date   =</span> <span class="st">`</span><span class="at">Survey Date</span><span class="st">`</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">sleep_hours   =</span> <span class="st">`</span><span class="at">Sleep (hrs)</span><span class="st">`</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">screen_hours  =</span> <span class="st">`</span><span class="at">screen time</span><span class="st">`</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">stress_fall   =</span> <span class="st">`</span><span class="at">Stress Fall</span><span class="st">`</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">stress_spring =</span> <span class="st">`</span><span class="at">Stress Spring</span><span class="st">`</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">help_seeking  =</span> helpSeeking,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">gpa           =</span> GPA,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">in_program    =</span> <span class="st">`</span><span class="at">In Program?</span><span class="st">`</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> [1] &quot;student_id&quot;    &quot;student_name&quot;  &quot;school&quot;       
+ [4] &quot;grade&quot;         &quot;gender&quot;        &quot;home_language&quot;
+ [7] &quot;survey_date&quot;   &quot;sleep_hours&quot;   &quot;screen_hours&quot; 
+[10] &quot;stress_fall&quot;   &quot;stress_spring&quot; &quot;help_seeking&quot; 
+[13] &quot;gpa&quot;           &quot;in_program&quot;   </code></pre>
+<p><code>gender</code> was already fine, so we left it alone. Names with spaces or symbols need backticks, the key at the top left of most keyboards.</p>
+<div class="box plain">
+<p>In a hurry? The <strong>janitor</strong> package has <code>clean_names()</code>, which does this to a whole table in one line. Doing it by hand lets you pick better names.</p>
+</div>
+<h2 id="missing-values"><span class="secno">5.2</span> Missing values<a class="hlink" href="#missing-values" aria-label="Link to this section">#</a></h2>
+<h3 id="find-the-disguises"><span class="secno">5.2.1</span> Find the disguises<a class="hlink" href="#find-the-disguises" aria-label="Link to this section">#</a></h3>
+<p>People write “no answer” in many ways. In this file it’s an empty cell, <code>N/A</code>, <code>-99</code> or <code>unknown</code>. R recognizes only the empty ones, so <code>-99</code> would be treated as a real number:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="sc">-</span><span class="dv">99</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] -30.66667</code></pre>
+<p>An average stress of about -31 is easy to catch. One <code>-99</code> among 250 good values shifts the average by less than half a point, and you’d never notice.</p>
+<h3 id="tell-r-what-counts-as-missing"><span class="secno">5.2.2</span> Tell R what counts as missing<a class="hlink" href="#tell-r-what-counts-as-missing" aria-label="Link to this section">#</a></h3>
+<p>The easiest fix is at the door. <code>read_csv()</code> has an <code>na</code> argument that lists everything to treat as missing:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/messy_survey.csv&quot;</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">na =</span> <span class="fu">c</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;NA&quot;</span>, <span class="st">&quot;N/A&quot;</span>, <span class="st">&quot;-99&quot;</span>, <span class="st">&quot;unknown&quot;</span>))</span></code></pre></div>
+<p>If the data is already loaded, <code>na_if()</code> does it one code at a time:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">na_if</span>(<span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="sc">-</span><span class="dv">99</span>), <span class="sc">-</span><span class="dv">99</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1]  3  4 NA</code></pre>
+<p>We read the file again, so we apply the same names. This is the last time, and it shows why saved code beats clicking:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>new_names <span class="ot">&lt;-</span> <span class="fu">names</span>(survey)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> raw <span class="sc">|&gt;</span> <span class="fu">set_names</span>(new_names)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(survey))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   student_id  student_name        school         grade 
+            1             1             1             1 
+       gender home_language   survey_date   sleep_hours 
+            5             7             1            10 
+ screen_hours   stress_fall stress_spring  help_seeking 
+            9             1            17             8 
+          gpa    in_program 
+            7             1 </code></pre>
+<h3 id="decide-what-to-do"><span class="secno">5.2.3</span> Decide what to do<a class="hlink" href="#decide-what-to-do" aria-label="Link to this section">#</a></h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Code</th>
+<th>Good when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Keep the NA, skip it in each calculation</td>
+<td><code>mean(x, na.rm = TRUE)</code></td>
+<td>Usually the best start</td>
+</tr>
+<tr class="even">
+<td>Drop rows missing a key variable</td>
+<td><code>drop_na(student_id)</code></td>
+<td>The row is useless without it</td>
+</tr>
+<tr class="odd">
+<td>Drop every row with any NA</td>
+<td><code>drop_na()</code></td>
+<td>Rarely: it can throw out a lot</td>
+</tr>
+<tr class="even">
+<td>Fill in a value</td>
+<td><code>replace_na(x, 0)</code></td>
+<td>Only when you <strong>know</strong> the value, such as “no visits recorded” = 0</td>
+</tr>
+</tbody>
+</table>
+<div class="box mistake">
+<p>Don’t fill missing answers with 0 or with the average just to make the NAs go away. A student who skipped the stress question doesn’t have zero stress.</p>
+</div>
+<p>One row has no student ID at all, and two are test entries someone made while setting up the form:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(student_id) <span class="sc">|</span> <span class="fu">str_detect</span>(student_id, <span class="st">&quot;TEST&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, student_name, sleep_hours)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 3 × 3
+  student_id student_name sleep_hours
+  &lt;chr&gt;      &lt;chr&gt;        &lt;chr&gt;      
+1 &lt;NA&gt;       &lt;NA&gt;         &lt;NA&gt;       
+2 TEST2      asdf         99         
+3 TEST1      Test, Test   0          </code></pre>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(student_id) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">str_detect</span>(student_id, <span class="st">&quot;TEST&quot;</span>))</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 249</code></pre>
+<div class="box code">
+<p>What’s new here:</p>
+<ul>
+<li><code>str_detect(student_id, "TEST")</code> asks “does this text contain TEST?”</li>
+<li><code>!</code> turns it around, so <code>filter()</code> keeps the rows that do <strong>not</strong> contain it.</li>
+</ul>
+</div>
+<h2 id="inconsistent-text-values"><span class="secno">5.3</span> Inconsistent text values<a class="hlink" href="#inconsistent-text-values" aria-label="Link to this section">#</a></h2>
+<p>To R, <code>"Spanish"</code>, <code>"spanish"</code> and <code>"SPANISH"</code> are three languages. The <strong>stringr</strong> functions (they all start with <code>str_</code>) fix this:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Does</th>
+<th>Turns</th>
+<th>Into</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>str_squish()</code></td>
+<td>removes extra spaces</td>
+<td><code>" Lincoln  Middle "</code></td>
+<td><code>"Lincoln Middle"</code></td>
+</tr>
+<tr class="even">
+<td><code>str_to_title()</code></td>
+<td>Capitalizes Each Word</td>
+<td><code>"lincoln middle"</code></td>
+<td><code>"Lincoln Middle"</code></td>
+</tr>
+<tr class="odd">
+<td><code>str_to_lower()</code></td>
+<td>all lowercase</td>
+<td><code>"SPANISH"</code></td>
+<td><code>"spanish"</code></td>
+</tr>
+<tr class="even">
+<td><code>str_to_upper()</code></td>
+<td>all uppercase</td>
+<td><code>"s040"</code></td>
+<td><code>"S040"</code></td>
+</tr>
+<tr class="odd">
+<td><code>str_replace()</code></td>
+<td>swaps one bit of text</td>
+<td><code>"Lincoln MS"</code></td>
+<td><code>"Lincoln Middle"</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>mutate()</code> creates or changes a column (there’s more on it in Chapter 6):</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">student_id   =</span> <span class="fu">str_to_upper</span>(student_id),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">student_name =</span> student_name <span class="sc">|&gt;</span> <span class="fu">str_squish</span>() <span class="sc">|&gt;</span> <span class="fu">str_to_title</span>(),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">school       =</span> school <span class="sc">|&gt;</span> <span class="fu">str_squish</span>() <span class="sc">|&gt;</span> <span class="fu">str_to_title</span>()</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(school)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 10 × 2
+   school                   n
+   &lt;chr&gt;                &lt;int&gt;
+ 1 Cedar Academy            7
+ 2 Lincoln Middle          47
+ 3 Lincoln Ms               2
+ 4 Mission Hills Middle    43
+ 5 Mission Hills Ms        10
+ 6 Ocean View Middle       42
+ 7 Oceanview Middle         4
+ 8 Riverside Middle        58
+ 9 Riverside Ms             6
+10 Sunset Middle           30</code></pre>
+<p>Better. Two problems are left: “Ms” for “Middle,” and “Oceanview” as one word.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">school =</span> school <span class="sc">|&gt;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot; Ms$&quot;</span>, <span class="st">&quot; Middle&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot;Oceanview&quot;</span>, <span class="st">&quot;Ocean View&quot;</span>)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(school)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 6 × 2
+  school                   n
+  &lt;chr&gt;                &lt;int&gt;
+1 Cedar Academy            7
+2 Lincoln Middle          49
+3 Mission Hills Middle    53
+4 Ocean View Middle       46
+5 Riverside Middle        64
+6 Sunset Middle           30</code></pre>
+<p>Six schools, as there should be. The <code>$</code> in <code>" Ms$"</code> means “at the end of the text,” so a school called “Ms Rivera Academy” would be left alone.</p>
+<h2 id="recoding-values"><span class="secno">5.4</span> Recoding values<a class="hlink" href="#recoding-values" aria-label="Link to this section">#</a></h2>
+<p><strong>Recoding</strong> means changing values into other values by a rule. <code>case_when()</code> reads like a list of if-then sentences:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(gender)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 12 × 2
+   gender         n
+   &lt;chr&gt;      &lt;int&gt;
+ 1 Boy           98
+ 2 F             14
+ 3 Female         5
+ 4 Girl          78
+ 5 M             11
+ 6 NB             1
+ 7 Nonbinary      5
+ 8 boy           11
+ 9 girl          10
+10 male          11
+11 non-binary     1
+12 &lt;NA&gt;           4</code></pre>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">gender =</span> <span class="fu">case_when</span>(</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_to_lower</span>(gender) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;girl&quot;</span>, <span class="st">&quot;f&quot;</span>, <span class="st">&quot;female&quot;</span>) <span class="sc">~</span> <span class="st">&quot;Girl&quot;</span>,</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_to_lower</span>(gender) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;boy&quot;</span>, <span class="st">&quot;m&quot;</span>, <span class="st">&quot;male&quot;</span>)    <span class="sc">~</span> <span class="st">&quot;Boy&quot;</span>,</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_to_lower</span>(gender) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;nonbinary&quot;</span>, <span class="st">&quot;non-binary&quot;</span>, <span class="st">&quot;nb&quot;</span>) <span class="sc">~</span> <span class="st">&quot;Nonbinary&quot;</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(gender)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 4 × 2
+  gender        n
+  &lt;chr&gt;     &lt;int&gt;
+1 Boy         131
+2 Girl        107
+3 Nonbinary     7
+4 &lt;NA&gt;          4</code></pre>
+<div class="box code">
+<p>How to read it:</p>
+<ul>
+<li>Left of <code>~</code> is a question. Right of <code>~</code> is the value to use when the answer is <code>TRUE</code>.</li>
+<li>R goes from top to bottom and stops at the first match.</li>
+<li>Anything that matches no line becomes <code>NA</code>. Use <code>.default = gender</code> to keep the original value instead.</li>
+<li><code>str_to_lower()</code> means we don’t have to list <code>Girl</code>, <code>girl</code> and <code>GIRL</code> separately.</li>
+</ul>
+</div>
+<p>Language and program membership get the same treatment:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">home_language =</span> <span class="fu">str_to_title</span>(home_language),</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">home_language =</span> <span class="fu">case_when</span>(</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>      home_language <span class="sc">==</span> <span class="st">&quot;Spansh&quot;</span> <span class="sc">~</span> <span class="st">&quot;Spanish&quot;</span>,</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>      home_language <span class="sc">==</span> <span class="st">&quot;Eng&quot;</span>    <span class="sc">~</span> <span class="st">&quot;English&quot;</span>,</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">.default =</span> home_language</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">in_program =</span> <span class="fu">case_when</span>(</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_to_lower</span>(in_program) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;y&quot;</span>) <span class="sc">~</span> <span class="st">&quot;Yes&quot;</span>,</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_to_lower</span>(in_program) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;no&quot;</span>, <span class="st">&quot;n&quot;</span>)  <span class="sc">~</span> <span class="st">&quot;No&quot;</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(home_language)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 6 × 2
+  home_language     n
+  &lt;chr&gt;         &lt;int&gt;
+1 Arabic           14
+2 English          85
+3 Spanish         113
+4 Tagalog          14
+5 Vietnamese       18
+6 &lt;NA&gt;              5</code></pre>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(in_program)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 2
+  in_program     n
+  &lt;chr&gt;      &lt;int&gt;
+1 No           135
+2 Yes          114</code></pre>
+<div class="box mistake">
+<p>After every recode, count again and compare the number of <code>NA</code>s with before. If it went up, a spelling slipped past your list.</p>
+</div>
+<h2 id="incorrect-data-types"><span class="secno">5.5</span> Incorrect data types<a class="hlink" href="#incorrect-data-types" aria-label="Link to this section">#</a></h2>
+<p><code>parse_number()</code> pulls the number out of text, which is just what “7 hrs” needs:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">parse_number</span>(<span class="fu">c</span>(<span class="st">&quot;7 hrs&quot;</span>, <span class="st">&quot;6.5 hours&quot;</span>, <span class="st">&quot;Grade 8&quot;</span>, <span class="st">&quot;7th&quot;</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7.0 6.5 8.0 7.0</code></pre>
+<p>It can’t read words. “seven” becomes <code>NA</code>, with a warning. So we handle that one first:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(grade)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 9 × 2
+  grade       n
+  &lt;chr&gt;   &lt;int&gt;
+1 6          56
+2 6th        12
+3 7          64
+4 7th         9
+5 8          63
+6 8th         5
+7 Grade 6    13
+8 Grade 8    12
+9 seven      15</code></pre>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">grade       =</span> <span class="fu">str_replace</span>(grade, <span class="st">&quot;seven&quot;</span>, <span class="st">&quot;7&quot;</span>),</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">grade       =</span> <span class="fu">parse_number</span>(grade),</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sleep_hours =</span> <span class="fu">parse_number</span>(sleep_hours)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(grade)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 3 × 2
+  grade     n
+  &lt;dbl&gt; &lt;int&gt;
+1     6    81
+2     7    88
+3     8    80</code></pre>
+<p>Dates came in three styles. <code>parse_date_time()</code> from <strong>lubridate</strong> (part of the tidyverse) tries the orders you list: <code>"ymd"</code> is year-month-day, <code>"mdy"</code> is month-day-year.</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>raw<span class="sc">$</span><span class="st">`</span><span class="at">Survey Date</span><span class="st">`</span>[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">7</span>)]</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] &quot;03/12/2026&quot;     &quot;2026-03-04&quot;     &quot;March 05, 2026&quot;</code></pre>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">survey_date =</span> <span class="fu">parse_date_time</span>(survey_date, <span class="at">orders =</span> <span class="fu">c</span>(<span class="st">&quot;ymd&quot;</span>, <span class="st">&quot;mdy&quot;</span>)),</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">survey_date =</span> <span class="fu">as_date</span>(survey_date)</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(survey<span class="sc">$</span>survey_date)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] &quot;2026-03-02&quot; &quot;2026-03-20&quot;</code></pre>
+<p>All in March 2026, as they should be. Chapter 7 says more about dates.</p>
+<p>Check the types now:</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Rows: 249
+Columns: 14
+$ student_id    &lt;chr&gt; &quot;S070&quot;, &quot;S191&quot;, &quot;S094&quot;, &quot;S077&quot;, &quot;S…
+$ student_name  &lt;chr&gt; &quot;Brown, Linh&quot;, &quot;Kim, Angel&quot;, &quot;Davi…
+$ school        &lt;chr&gt; &quot;Riverside Middle&quot;, &quot;Sunset Middle…
+$ grade         &lt;dbl&gt; 6, 8, 8, 6, 7, 7, 8, 6, 8, 7, 6, 8…
+$ gender        &lt;chr&gt; &quot;Boy&quot;, &quot;Boy&quot;, &quot;Boy&quot;, &quot;Boy&quot;, &quot;Boy&quot;,…
+$ home_language &lt;chr&gt; &quot;English&quot;, &quot;Spanish&quot;, &quot;Spanish&quot;, &quot;…
+$ survey_date   &lt;date&gt; 2026-03-12, 2026-03-04, 2026-03-1…
+$ sleep_hours   &lt;dbl&gt; 5.5, 6.0, 8.0, 8.5, 7.0, 8.0, 6.0,…
+$ screen_hours  &lt;dbl&gt; 5.5, 6.5, 4.0, 4.0, 6.0, 4.5, 7.5,…
+$ stress_fall   &lt;dbl&gt; 6, 9, 8, 5, 6, 7, 8, 6, 5, 7, 5, 7…
+$ stress_spring &lt;dbl&gt; 6, 10, 7, 4, 5, 6, 8, 4, 5, 7, 4, …
+$ help_seeking  &lt;dbl&gt; 2, 5, NA, 1, 2, 4, 4, 4, 5, 3, 1, …
+$ gpa           &lt;dbl&gt; 2.28, 2.44, 3.02, NA, 2.62, 3.54, …
+$ in_program    &lt;chr&gt; &quot;No&quot;, &quot;Yes&quot;, &quot;Yes&quot;, &quot;No&quot;, &quot;No&quot;, &quot;Y…</code></pre>
+<p><code>screen_hours</code>, <code>gpa</code> and the others turned into numbers on their own once <code>-99</code> and <code>N/A</code> were read as missing. Many type problems are missing-value problems in disguise.</p>
+<h2 id="duplicate-observations"><span class="secno">5.6</span> Duplicate observations<a class="hlink" href="#duplicate-observations" aria-label="Link to this section">#</a></h2>
+<p>We have more rows than students. There are two kinds of duplicate, and they need different fixes.</p>
+<p><strong>Exact copies</strong>, where every column matches. <code>distinct()</code> keeps one of each:</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 249</code></pre>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">distinct</span>()</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 243</code></pre>
+<p><strong>The same student with different answers.</strong> Find them by counting IDs:</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>twice <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">count</span>(student_id) <span class="sc">|&gt;</span> <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>twice</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 3 × 2
+  student_id     n
+  &lt;chr&gt;      &lt;int&gt;
+1 S157           2
+2 S180           2
+3 S235           2</code></pre>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(student_id <span class="sc">%in%</span> twice<span class="sc">$</span>student_id) <span class="sc">|&gt;</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(student_id, survey_date) <span class="sc">|&gt;</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, survey_date, stress_spring, help_seeking)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 6 × 4
+  student_id survey_date stress_spring help_seeking
+  &lt;chr&gt;      &lt;date&gt;              &lt;dbl&gt;        &lt;dbl&gt;
+1 S157       2026-03-10              9            3
+2 S157       2026-03-17              7            1
+3 S180       2026-03-05             10            3
+4 S180       2026-03-12              8            4
+5 S235       2026-03-06             10            3
+6 S235       2026-03-13              8            3</code></pre>
+<p>These students took the survey twice, a week apart. R can’t tell you which one to keep. You need a rule, decided before you look at the results. Ours: <strong>keep the most recent</strong>.</p>
+<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(student_id, <span class="fu">desc</span>(survey_date)) <span class="sc">|&gt;</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(student_id, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 240</code></pre>
+<div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(survey<span class="sc">$</span>student_id)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 240</code></pre>
+<div class="box code">
+<p>What each part does:</p>
+<ul>
+<li><code>arrange()</code> sorts by student, newest date first (<code>desc()</code> means descending).</li>
+<li><code>distinct(student_id, ...)</code> keeps the <strong>first</strong> row for each student, which is now the newest.</li>
+<li><code>.keep_all = TRUE</code> keeps the other columns too. Without it, you’d be left with only <code>student_id</code>.</li>
+</ul>
+</div>
+<p>240 rows, 240 students. That’s one row per student at last.</p>
+<div class="box remember">
+<p>Order matters. We fixed the IDs’ capital letters and the dates <strong>before</strong> looking for duplicates. Otherwise <code>s040</code> and <code>S040</code> would have looked like two students.</p>
+</div>
+<h2 id="identifying-and-handling-outliers"><span class="secno">5.7</span> Identifying and handling outliers<a class="hlink" href="#identifying-and-handling-outliers" aria-label="Link to this section">#</a></h2>
+<p>An <strong>outlier</strong> is a value far from the rest. There are two kinds, and mixing them up is a serious mistake:</p>
+<ul>
+<li><strong>Impossible</strong>: 75 hours of sleep in a night. That’s an error.</li>
+<li><strong>Unusual but possible</strong>: 11 hours of sleep. That’s a person.</li>
+</ul>
+<h3 id="find-them"><span class="secno">5.7.1</span> Find them<a class="hlink" href="#find-them" aria-label="Link to this section">#</a></h3>
+<p>A summary shows the ends; a boxplot shows the points:</p>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(sleep_hours, screen_hours, stress_fall, gpa) <span class="sc">|&gt;</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>()</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  sleep_hours      screen_hours    stress_fall    
+ Min.   : 5.000   Min.   : 1.50   Min.   : 2.000  
+ 1st Qu.: 7.000   1st Qu.: 3.50   1st Qu.: 5.000  
+ Median : 7.500   Median : 4.50   Median : 6.000  
+ Mean   : 8.465   Mean   : 4.94   Mean   : 6.708  
+ 3rd Qu.: 8.000   3rd Qu.: 5.50   3rd Qu.: 7.000  
+ Max.   :80.000   Max.   :40.00   Max.   :77.000  
+ NA&#39;s   :9        NA&#39;s   :8                       
+      gpa        
+ Min.   : 1.590  
+ 1st Qu.: 2.690  
+ Median : 3.070  
+ Mean   : 3.286  
+ 3rd Qu.: 3.467  
+ Max.   :32.000  
+ NA&#39;s   :6       </code></pre>
+<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> sleep_hours)) <span class="sc">+</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="st">&quot;#459db9&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Hours of sleep per night&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.y =</span> <span class="fu">element_blank</span>())</span></code></pre></div>
+<pre class="output warn"><code>Warning: Removed 9 rows containing non-finite values
+(`stat_boxplot()`).</code></pre>
+<figure>
+<img loading="lazy" src="../figures/ch05-box-raw-1.png" alt="Sleep hours before the fix. Three points sit far from everyone else." />
+<figcaption><span class="caption-number">Fig. 5.1 </span>Sleep hours before the fix. Three points sit far from everyone else.</figcaption>
+</figure>
+<p>(The warning about removed rows is ggplot2 telling you it left out the missing values. That’s expected.)</p>
+<h3 id="fix-the-impossible-ones"><span class="secno">5.7.2</span> Fix the impossible ones<a class="hlink" href="#fix-the-impossible-ones" aria-label="Link to this section">#</a></h3>
+<p>Use what you know about each variable. Sleep can’t pass 24 hours. Stress was rated 1 to 10. GPA goes from 0 to 4.</p>
+<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(sleep_hours <span class="sc">&gt;</span> <span class="dv">24</span> <span class="sc">|</span> screen_hours <span class="sc">&gt;</span> <span class="dv">24</span> <span class="sc">|</span></span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>           stress_fall <span class="sc">&gt;</span> <span class="dv">10</span> <span class="sc">|</span> gpa <span class="sc">&gt;</span> <span class="dv">4</span>) <span class="sc">|&gt;</span></span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, sleep_hours, screen_hours, stress_fall, gpa)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 9 × 5
+  student_id sleep_hours screen_hours stress_fall   gpa
+  &lt;chr&gt;            &lt;dbl&gt;        &lt;dbl&gt;       &lt;dbl&gt; &lt;dbl&gt;
+1 S031                 7          4.5          77  3.88
+2 S042                65          5.5           6  2.69
+3 S084                 8          4             6 28   
+4 S153                 8          3.5           5 32   
+5 S154                 8         40             4  3.81
+6 S175                80          6             7  2.5 
+7 S181                75          5             4  2.95
+8 S198                 8          5            55  3.15
+9 S214                 6         35             7  2.59</code></pre>
+<p>Was 75 meant to be 7.5? Probably. But that’s a guess, and unless you can check the paper form, the honest choice is <code>NA</code>:</p>
+<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">sleep_hours  =</span> <span class="fu">if_else</span>(sleep_hours <span class="sc">&gt;</span> <span class="dv">24</span>, <span class="cn">NA</span>, sleep_hours),</span>
+<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">screen_hours =</span> <span class="fu">if_else</span>(screen_hours <span class="sc">&gt;</span> <span class="dv">24</span>, <span class="cn">NA</span>, screen_hours),</span>
+<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">stress_fall  =</span> <span class="fu">if_else</span>(stress_fall <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="cn">NA</span>, stress_fall),</span>
+<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">gpa          =</span> <span class="fu">if_else</span>(gpa <span class="sc">&gt;</span> <span class="dv">4</span>, <span class="cn">NA</span>, gpa)</span>
+<span id="cb57-7"><a href="#cb57-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb57-8"><a href="#cb57-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(survey<span class="sc">$</span>sleep_hours)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA&#39;s 
+  5.000   7.000   7.500   7.612   8.000  11.000      12 </code></pre>
+<p><code>if_else(question, value if yes, value if no)</code>: when sleep is over 24, use <code>NA</code>; otherwise keep it.</p>
+<h3 id="flag-the-unusual-ones"><span class="secno">5.7.3</span> Flag the unusual ones<a class="hlink" href="#flag-the-unusual-ones" aria-label="Link to this section">#</a></h3>
+<p>A common rule: a value is unusual if it’s more than 1.5 × IQR beyond the middle half of the data. The <strong>IQR</strong> is the distance between the 25th and 75th percentiles. It’s the same rule a boxplot uses to draw its dots.</p>
+<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>q1  <span class="ot">&lt;-</span> <span class="fu">quantile</span>(survey<span class="sc">$</span>sleep_hours, <span class="fl">0.25</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>q3  <span class="ot">&lt;-</span> <span class="fu">quantile</span>(survey<span class="sc">$</span>sleep_hours, <span class="fl">0.75</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>iqr <span class="ot">&lt;-</span> q3 <span class="sc">-</span> q1</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(sleep_hours <span class="sc">&lt;</span> q1 <span class="sc">-</span> <span class="fl">1.5</span> <span class="sc">*</span> iqr <span class="sc">|</span></span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>           sleep_hours <span class="sc">&gt;</span> q3 <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> iqr) <span class="sc">|&gt;</span></span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, sleep_hours, stress_fall)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 6 × 3
+  student_id sleep_hours stress_fall
+  &lt;chr&gt;            &lt;dbl&gt;       &lt;dbl&gt;
+1 S100              10.5           4
+2 S128              11             3
+3 S184               5             6
+4 S195              10             4
+5 S202              10             5
+6 S219               5             7</code></pre>
+<div class="box mistake">
+<p>The rule says “look here,” not “delete this.” These are possible amounts of sleep, so the students stay in. Removing real people because they’re unusual changes your results and can hide the very students you care about most.</p>
+</div>
+<h2 id="save-and-check"><span class="secno">5.8</span> Save and check<a class="hlink" href="#save-and-check" aria-label="Link to this section">#</a></h2>
+<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(survey, <span class="st">&quot;data/my_clean_survey.csv&quot;</span>)</span></code></pre></div>
+<p>Is it right? The answer key is in <code>clean_survey.csv</code>. Compare:</p>
+<div class="sourceCode" id="cb62"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>key <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/clean_survey.csv&quot;</span>)</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">as.data.frame</span>(survey), <span class="fu">as.data.frame</span>(key))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] TRUE</code></pre>
+<p><code>TRUE</code>: every value matches. With real data there’s no key, so finish with checks like these. Each stays silent if it’s true and stops with an error if it isn’t:</p>
+<div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">n_distinct</span>(survey<span class="sc">$</span>student_id) <span class="sc">==</span> <span class="fu">nrow</span>(survey),</span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">all</span>(survey<span class="sc">$</span>grade <span class="sc">%in%</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span>),</span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">all</span>(survey<span class="sc">$</span>sleep_hours <span class="sc">&lt;=</span> <span class="dv">24</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">n_distinct</span>(survey<span class="sc">$</span>school) <span class="sc">==</span> <span class="dv">6</span></span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bad names</td>
+<td><code>rename()</code></td>
+</tr>
+<tr class="even">
+<td>Missing codes</td>
+<td><code>na =</code> in <code>read_csv()</code>, <code>na_if()</code></td>
+</tr>
+<tr class="odd">
+<td>Messy text</td>
+<td><code>str_squish()</code>, <code>str_to_title()</code>, <code>str_replace()</code></td>
+</tr>
+<tr class="even">
+<td>Recoding</td>
+<td><code>case_when()</code>, <code>if_else()</code></td>
+</tr>
+<tr class="odd">
+<td>Wrong type</td>
+<td><code>parse_number()</code>, <code>parse_date_time()</code></td>
+</tr>
+<tr class="even">
+<td>Duplicates</td>
+<td><code>distinct()</code></td>
+</tr>
+<tr class="odd">
+<td>Impossible values</td>
+<td><code>filter()</code> to find, <code>if_else()</code> to fix</td>
+</tr>
+</tbody>
+</table>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Missing code</dt><dd>A value like -99 or N/A that stands for 'no answer.'</dd></div><div><dt>Recode</dt><dd>Change values into other values by a rule.</dd></div><div><dt>Duplicate</dt><dd>A row that repeats another row, or a person who appears more than once.</dd></div><div><dt>Outlier</dt><dd>A value far from the rest. It may be an error or a real, unusual case.</dd></div><div><dt>IQR</dt><dd>The distance between the 25th and 75th percentiles: the spread of the middle half.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>In <code>rename()</code>, which comes first, the new or the old name?</summary><div>New = old.</div></details><details class="recall"><summary>Why is an unnoticed -99 dangerous?</summary><div>R treats it as a real number, so averages come out wrong with no error.</div></details><details class="recall"><summary>What happens to values that match nothing in <code>case_when()</code>?</summary><div>They become NA, unless you set .default.</div></details><details class="recall"><summary>What is the difference between <code>distinct()</code> and <code>distinct(id, .keep_all = TRUE)</code>?</summary><div>The first drops rows where every column matches. The second keeps the first row for each id.</div></details><details class="recall"><summary>Should you delete every outlier?</summary><div>No. Fix or blank the impossible ones. Keep the unusual but possible ones.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Which tells <code>read_csv()<\/code> that -99 means missing?", "o": ["<code>skip = -99<\/code>", "<code>na = c(\"\", \"-99\")<\/code>", "<code>remove = -99<\/code>"], "a": 1, "w": "The na argument lists everything to read as missing."}, {"q": "What does <code>str_squish(\"  Sunset   Middle \")<\/code> give?", "o": ["<code>\"SunsetMiddle\"<\/code>", "<code>\"Sunset Middle\"<\/code>", "<code>\"sunset middle\"<\/code>"], "a": 1, "w": "It trims the ends and leaves single spaces inside. It doesn't change capitals."}, {"q": "What does <code>parse_number(\"7 hrs\")<\/code> return?", "o": ["7", "NA", "\"7\""], "a": 0, "w": "It pulls out the number and drops the rest."}, {"q": "A student reports 11 hours of sleep. The boxplot marks it as an outlier. What do you do?", "o": ["Delete the student", "Change it to the average", "Keep it, since it's possible"], "a": 2, "w": "Unusual isn't the same as wrong."}, {"q": "Why fix ID capitals before removing duplicates?", "o": ["R would see s040 and S040 as different students", "distinct() needs capitals", "It runs faster"], "a": 0, "w": "Text has to match exactly to count as a duplicate."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Fix messy text", "task": "<p>Clean <code>city<\/code> so that it holds only two different values, Salinas and Marina.<\/p>", "starter": "library(dplyr)\nlibrary(stringr)\nd <- tibble(city = c(\"Salinas\", \" salinas\", \"MARINA\", \"Marina \", \"SALINAS\"))\n\nd <- d |>\n  mutate(city = city |> ___() |> ___())\nd |> count(city)\n", "hint": "One function removes extra spaces, and the other Capitalizes Each Word.", "solution": "library(dplyr)\nlibrary(stringr)\nd <- tibble(city = c(\"Salinas\", \" salinas\", \"MARINA\", \"Marina \", \"SALINAS\"))\n\nd <- d |>\n  mutate(city = city |> str_squish() |> str_to_title())\nd |> count(city)\n", "check": "if (setequal(d$city, c('Salinas', 'Marina'))) TRUE else 'There are still extra spellings. Use str_squish() and str_to_title().'", "win": "Five spellings became two cities.", "pkgs": ["dplyr", "stringr"]}, {"title": "Recode with case_when()", "task": "<p>Make a column <code>sleep_group<\/code>: \"Short\" for under 7 hours, \"Enough\" for 7 or more. Missing sleep should stay NA.<\/p>", "starter": "library(dplyr)\nd <- tibble(sleep = c(5, 7, NA, 6.5, 9))\n\nd <- d |>\n  mutate(sleep_group = case_when(\n    ___ ~ \"Short\",\n    ___ ~ \"Enough\"\n  ))\nd\n", "hint": "Each line is a question about sleep: sleep < 7, then sleep >= 7. NA matches neither, so it stays NA.", "solution": "library(dplyr)\nd <- tibble(sleep = c(5, 7, NA, 6.5, 9))\n\nd <- d |>\n  mutate(sleep_group = case_when(\n    sleep < 7  ~ \"Short\",\n    sleep >= 7 ~ \"Enough\"\n  ))\nd\n", "check": "if (identical(d$sleep_group, c('Short', 'Enough', NA, 'Short', 'Enough'))) TRUE else 'Check the values. 7 hours counts as Enough, and the missing one should stay NA.'", "win": "And the missing value stayed missing.", "pkgs": ["dplyr"]}, {"title": "Numbers trapped in text", "task": "<p>Turn <code>minutes<\/code> into numbers, change the impossible value (over 1440, the minutes in a day) to NA, and find the average.<\/p>", "starter": "library(dplyr)\nlibrary(readr)\nd <- tibble(minutes = c(\"30 min\", \"45\", \"9999\", \"60 min\"))\n\nd <- d |>\n  mutate(\n    minutes = ___(minutes),\n    minutes = if_else(minutes > ___, NA, minutes)\n  )\navg <- mean(d$minutes, ___)\navg\n", "hint": "parse_number() first. Then remember na.rm = TRUE in mean().", "solution": "library(dplyr)\nlibrary(readr)\nd <- tibble(minutes = c(\"30 min\", \"45\", \"9999\", \"60 min\"))\n\nd <- d |>\n  mutate(\n    minutes = parse_number(minutes),\n    minutes = if_else(minutes > 1440, NA, minutes)\n  )\navg <- mean(d$minutes, na.rm = TRUE)\navg\n", "check": "if (!is.numeric(d$minutes)) 'minutes is still text.' else if (isTRUE(all.equal(avg, 45))) TRUE else 'The average should be 45.'", "win": "Convert, check the range, then calculate.", "pkgs": ["dplyr", "readr"]}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/04-importing.html"><span class="chev">‹</span><span><small>previous</small>4. Importing and inspecting data</span></a><a class="right-next" href="../chapters/06-dplyr.html"><span><small>next</small>6. Data manipulation with dplyr</span><span class="chev">›</span></a></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#renaming-variables">5.1 Renaming variables</a></li><li><a href="#missing-values">5.2 Missing values</a><ul><li><a href="#find-the-disguises">5.2.1 Find the disguises</a></li><li><a href="#tell-r-what-counts-as-missing">5.2.2 Tell R what counts as missing</a></li><li><a href="#decide-what-to-do">5.2.3 Decide what to do</a></li></ul></li><li><a href="#inconsistent-text-values">5.3 Inconsistent text values</a></li><li><a href="#recoding-values">5.4 Recoding values</a></li><li><a href="#incorrect-data-types">5.5 Incorrect data types</a></li><li><a href="#duplicate-observations">5.6 Duplicate observations</a></li><li><a href="#identifying-and-handling-outliers">5.7 Identifying and handling outliers</a><ul><li><a href="#find-them">5.7.1 Find them</a></li><li><a href="#fix-the-impossible-ones">5.7.2 Fix the impossible ones</a></li><li><a href="#flag-the-unusual-ones">5.7.3 Flag the unusual ones</a></li></ul></li><li><a href="#save-and-check">5.8 Save and check</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>

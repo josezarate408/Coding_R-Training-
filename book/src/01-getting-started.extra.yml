@@ -1,0 +1,46 @@
+terms:
+  - ["Script", "A saved file of R code, ending in .R."]
+  - ["Console", "Where R runs code and prints answers."]
+  - ["Object", "A value stored under a name with <code>&lt;-</code>."]
+  - ["Function", "A ready-made action, like <code>round()</code>."]
+  - ["Argument", "Something you hand to a function, inside its parentheses."]
+  - ["Package", "An add-on with extra functions. Install once, load with <code>library()</code> each session."]
+recall:
+  - ["What is the difference between a script and the console?", "A script is a file you can save and rerun. The console runs code right away and doesn't save it for you."]
+  - ["Why does <code>x &lt;- 5</code> print nothing?", "It stores a value. Type <code>x</code> to see it."]
+  - ["How often do you run <code>install.packages()</code> and <code>library()</code>?", "Install once per computer. Load with library() every time you open R."]
+  - ["Name three causes of 'object not found.'", "A typo, wrong capitals, or not having run the line that creates it."]
+quiz:
+  - {q: "What does R do with everything after a <code>#</code>?", o: ["Prints it", "Skips it", "Stores it"], a: 1, w: "It's a comment, for people to read."}
+  - {q: "You run <code>score &lt;- 80</code>, then <code>score + 10</code>, then <code>score</code>. What prints last?", o: ["80", "90", "10"], a: 0, w: "score + 10 shows 90 but doesn't store it, so score is still 80."}
+  - {q: "R finishes your code but shows a <b>warning</b>. What should you do?", o: ["Nothing, R fixed it", "Read it and check the result", "Reinstall R"], a: 1, w: "You got a result, but it may not be the one you wanted."}
+  - {q: "Which name will work for an object?", o: ["<code>sleep hours</code>", "<code>2sleep</code>", "<code>sleep_2</code>"], a: 2, w: "No spaces, and a name can't start with a number."}
+challenges:
+  - title: "Store and use"
+    task: "<p>Store 6.5 in an object called <code>screen_time</code>. Then store the same time in minutes in <code>screen_minutes</code>.</p>"
+    starter: |
+      screen_time <- ___
+      screen_minutes <- screen_time * ___
+      screen_minutes
+    hint: "There are 60 minutes in an hour."
+    solution: |
+      screen_time <- 6.5
+      screen_minutes <- screen_time * 60
+      screen_minutes
+    check: "if (!isTRUE(all.equal(screen_time, 6.5))) 'screen_time should be 6.5.' else if (!isTRUE(all.equal(screen_minutes, 390))) 'Multiply by the number of minutes in an hour.' else TRUE"
+    win: "390 minutes, and you used one object to build another."
+  - title: "Fix three bugs"
+    task: "<p>This code has three mistakes. Find and fix them so that <code>avg</code> holds the average, rounded to 1 digit.</p>"
+    starter: |
+      Total <- 15.5
+      nights <- "2"
+      avg <- rond(total / nights, digits = 1)
+      avg
+    hint: "Check the capital letter, the quotation marks, and the spelling of the function."
+    solution: |
+      total <- 15.5
+      nights <- 2
+      avg <- round(total / nights, digits = 1)
+      avg
+    check: "if (!exists('avg')) 'avg was not created yet.' else if (isTRUE(all.equal(avg, 7.8))) TRUE else 'avg should come out as 7.8.'"
+    win: "A capital letter, a pair of quotes and a typo: the three classics."

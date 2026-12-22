@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. Playground: the messy dataset — R Training for Beginners</title>
+<link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('rt-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="9">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 100" width="112" aria-hidden="true"><path d="M60 4 103 27v46L60 96 17 73V27z" fill="#459db9"/><path d="M40 40l16 12-16 12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 66h20" stroke="#ee9040" stroke-width="7" stroke-linecap="round"/></svg><span>R Training for Beginners</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part I. The language</p><ul><li><a href="../chapters/01-getting-started.html"><span class="cn">1.</span> Getting started</a></li><li><a href="../chapters/02-syntax.html"><span class="cn">2.</span> Understanding R syntax</a></li><li><a href="../chapters/03-data-types.html"><span class="cn">3.</span> Data types and structures</a></li></ul><p class="sb-part">Part II. Getting data ready</p><ul><li><a href="../chapters/04-importing.html"><span class="cn">4.</span> Importing and inspecting data</a></li><li><a href="../chapters/05-cleaning.html"><span class="cn">5.</span> Data cleaning</a></li></ul><p class="sb-part">Part III. Working with data</p><ul><li><a href="../chapters/06-dplyr.html"><span class="cn">6.</span> Data manipulation with dplyr</a></li><li><a href="../chapters/07-wrangling.html"><span class="cn">7.</span> Advanced data wrangling</a></li></ul><p class="sb-part">Part IV. Showing what you found</p><ul><li><a href="../chapters/08-ggplot2.html"><span class="cn">8.</span> Data visualization with ggplot2</a></li><li class="on"><a href="../chapters/09-playground.html"><span class="cn">9.</span> Playground: the messy dataset</a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Coding_R-Training-/blob/main/book/src/09-playground.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Coding_R-Training-/main/book/src/09-playground.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>9. Playground: the messy dataset<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>This is the place to practice without step-by-step help. The dataset is invented, so nothing you do can break anything or expose anyone. Break it, fix it, start again.</p>
+<h2 id="get-the-files"><span class="secno">9.1</span> Get the files<a class="hlink" href="#get-the-files" aria-label="Link to this section">#</a></h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>What it is</th>
+<th>Rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="../data/messy_survey.csv">messy_survey.csv</a></td>
+<td>The messy survey</td>
+<td>252</td>
+</tr>
+<tr class="even">
+<td><a href="../data/messy_survey.xlsx">messy_survey.xlsx</a></td>
+<td>The same survey in Excel, with junk rows on top and three sheets</td>
+<td>252</td>
+</tr>
+<tr class="odd">
+<td><a href="../data/schools.csv">schools.csv</a></td>
+<td>One row per school</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td><a href="../data/counselor_visits.csv">counselor_visits.csv</a></td>
+<td>One row per visit</td>
+<td>150</td>
+</tr>
+<tr class="odd">
+<td><a href="../data/clean_survey.csv">clean_survey.csv</a></td>
+<td>The answer key, no peeking</td>
+<td>240</td>
+</tr>
+</tbody>
+</table>
+<p>Or <a href="https://github.com/josezarate408/Coding_R-Training-/archive/refs/heads/main.zip">download the whole training as a zip</a> and open <code>R-Training.Rproj</code> in RStudio.</p>
+<h2 id="what-the-columns-mean"><span class="secno">9.2</span> What the columns mean<a class="hlink" href="#what-the-columns-mean" aria-label="Link to this section">#</a></h2>
+<p>A <strong>codebook</strong> says what each column holds and what values are allowed. You need one before you can call any value wrong.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column in the messy file</th>
+<th>Clean name</th>
+<th>Meaning</th>
+<th>Allowed values</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Student ID</td>
+<td><code>student_id</code></td>
+<td>One code per student</td>
+<td>S001 to S240</td>
+</tr>
+<tr class="even">
+<td>Student Name</td>
+<td><code>student_name</code></td>
+<td>Invented name</td>
+<td>Last, First</td>
+</tr>
+<tr class="odd">
+<td>School</td>
+<td><code>school</code></td>
+<td>School name</td>
+<td>6 schools</td>
+</tr>
+<tr class="even">
+<td>GRADE</td>
+<td><code>grade</code></td>
+<td>Grade level</td>
+<td>6, 7, 8</td>
+</tr>
+<tr class="odd">
+<td>gender</td>
+<td><code>gender</code></td>
+<td>Self-described</td>
+<td>Girl, Boy, Nonbinary</td>
+</tr>
+<tr class="even">
+<td>Home Language</td>
+<td><code>home_language</code></td>
+<td>Main language at home</td>
+<td>5 languages</td>
+</tr>
+<tr class="odd">
+<td>Survey Date</td>
+<td><code>survey_date</code></td>
+<td>Day they answered</td>
+<td>March 2 to 20, 2026</td>
+</tr>
+<tr class="even">
+<td>Sleep (hrs)</td>
+<td><code>sleep_hours</code></td>
+<td>Sleep per night</td>
+<td>0 to 24</td>
+</tr>
+<tr class="odd">
+<td>screen time</td>
+<td><code>screen_hours</code></td>
+<td>Screen time per day</td>
+<td>0 to 24</td>
+</tr>
+<tr class="even">
+<td>Stress Fall</td>
+<td><code>stress_fall</code></td>
+<td>Stress in the fall</td>
+<td>1 (low) to 10 (high)</td>
+</tr>
+<tr class="odd">
+<td>Stress Spring</td>
+<td><code>stress_spring</code></td>
+<td>Stress in the spring</td>
+<td>1 (low) to 10 (high)</td>
+</tr>
+<tr class="even">
+<td>helpSeeking</td>
+<td><code>help_seeking</code></td>
+<td>“I would ask an adult for help”</td>
+<td>1 (never) to 5 (always)</td>
+</tr>
+<tr class="odd">
+<td>GPA</td>
+<td><code>gpa</code></td>
+<td>Grade point average</td>
+<td>0 to 4</td>
+</tr>
+<tr class="even">
+<td>In Program?</td>
+<td><code>in_program</code></td>
+<td>Joined the wellness program</td>
+<td>Yes, No</td>
+</tr>
+</tbody>
+</table>
+<p>Missing answers were typed as an empty cell, <code>N/A</code>, <code>-99</code> or <code>unknown</code>. If a student answered twice, the most recent answers count.</p>
+<h2 id="mission-1-be-a-detective"><span class="secno">9.3</span> Mission 1: Be a detective<a class="hlink" href="#mission-1-be-a-detective" aria-label="Link to this section">#</a></h2>
+<p>Don’t fix anything yet. Load the messy file and write down every problem you can find. There are <strong>at least 12 kinds</strong>. Useful tools: <code>glimpse()</code>, <code>count()</code>, <code>summary()</code>, <code>n_distinct()</code>.</p>
+<details class="recall">
+<summary>
+Show the list of planted problems
+</summary>
+<ol type="1">
+<li>Column names with spaces, symbols and mixed capitals</li>
+<li>One completely blank row</li>
+<li>Two test entries (TEST1 and TEST2)</li>
+<li>Six exact duplicate rows</li>
+<li>Three students who answered twice, a week apart</li>
+<li>Student IDs in lowercase (<code>s040</code>)</li>
+<li>Names in ALL CAPS or all lowercase</li>
+<li>School names with extra spaces, odd capitals, “MS” for “Middle,” and “Oceanview”</li>
+<li>Grades written as <code>7th</code>, <code>Grade 8</code> and <code>seven</code></li>
+<li>Gender written about a dozen ways</li>
+<li>Languages with typos and abbreviations (<code>Spansh</code>, <code>Eng</code>)</li>
+<li>Yes and no written eight ways</li>
+<li>Three date styles</li>
+<li>Units typed into a number column (<code>7 hrs</code>)</li>
+<li>Four ways of saying “missing”</li>
+<li>Impossible values in sleep, screen time, stress and GPA</li>
+</ol>
+</details>
+<h2 id="mission-2-clean-it"><span class="secno">9.4</span> Mission 2: Clean it<a class="hlink" href="#mission-2-clean-it" aria-label="Link to this section">#</a></h2>
+<p>Turn <code>messy_survey.csv</code> into a table with 240 rows, one per student, using the clean names above. Try it without looking back at Chapter 5. Then compare with the key:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>key <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/clean_survey.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>mine <span class="ot">&lt;-</span> mine <span class="sc">|&gt;</span> <span class="fu">arrange</span>(student_id)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">as.data.frame</span>(mine), <span class="fu">as.data.frame</span>(key))</span></code></pre></div>
+<p><code>TRUE</code> means a perfect match. If not, R tells you which columns differ, so you know where to look. To see the exact rows, use <code>anti_join(mine, key)</code>.</p>
+<div class="box plain">
+<p>Not matching isn’t always wrong. If you changed 75 hours of sleep to 7.5 and can explain why, that’s a decision, not a mistake. The key used <code>NA</code>.</p>
+</div>
+<details class="recall">
+<summary>
+Show one full solution
+</summary>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>mine <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/messy_survey.csv&quot;</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">na =</span> <span class="fu">c</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;NA&quot;</span>, <span class="st">&quot;N/A&quot;</span>, <span class="st">&quot;-99&quot;</span>, <span class="st">&quot;unknown&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_names</span>(<span class="fu">c</span>(</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;student_name&quot;</span>, <span class="st">&quot;school&quot;</span>, <span class="st">&quot;grade&quot;</span>, <span class="st">&quot;gender&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;home_language&quot;</span>, <span class="st">&quot;survey_date&quot;</span>, <span class="st">&quot;sleep_hours&quot;</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;screen_hours&quot;</span>, <span class="st">&quot;stress_fall&quot;</span>, <span class="st">&quot;stress_spring&quot;</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;help_seeking&quot;</span>, <span class="st">&quot;gpa&quot;</span>, <span class="st">&quot;in_program&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">|&gt;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(student_id) <span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">str_detect</span>(student_id, <span class="st">&quot;TEST&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">student_id   =</span> <span class="fu">str_to_upper</span>(student_id),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">student_name =</span> <span class="fu">str_to_title</span>(<span class="fu">str_squish</span>(student_name)),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">school =</span> <span class="fu">str_to_title</span>(<span class="fu">str_squish</span>(school)) <span class="sc">|&gt;</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot; Ms$&quot;</span>, <span class="st">&quot; Middle&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot;Oceanview&quot;</span>, <span class="st">&quot;Ocean View&quot;</span>),</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">grade  =</span> <span class="fu">parse_number</span>(<span class="fu">str_replace</span>(grade, <span class="st">&quot;seven&quot;</span>, <span class="st">&quot;7&quot;</span>)),</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">gender =</span> <span class="fu">case_when</span>(</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_to_lower</span>(gender) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;girl&quot;</span>, <span class="st">&quot;f&quot;</span>, <span class="st">&quot;female&quot;</span>) <span class="sc">~</span> <span class="st">&quot;Girl&quot;</span>,</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_to_lower</span>(gender) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;boy&quot;</span>, <span class="st">&quot;m&quot;</span>, <span class="st">&quot;male&quot;</span>) <span class="sc">~</span> <span class="st">&quot;Boy&quot;</span>,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(gender) <span class="sc">~</span> <span class="st">&quot;Nonbinary&quot;</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">home_language =</span> <span class="fu">str_to_title</span>(home_language) <span class="sc">|&gt;</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot;^Spansh$&quot;</span>, <span class="st">&quot;Spanish&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace</span>(<span class="st">&quot;^Eng$&quot;</span>, <span class="st">&quot;English&quot;</span>),</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">survey_date =</span> <span class="fu">as_date</span>(</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>      <span class="fu">parse_date_time</span>(survey_date, <span class="fu">c</span>(<span class="st">&quot;ymd&quot;</span>, <span class="st">&quot;mdy&quot;</span>))),</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">sleep_hours =</span> <span class="fu">parse_number</span>(sleep_hours),</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">in_program  =</span> <span class="fu">if_else</span>(</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_detect</span>(<span class="fu">str_to_lower</span>(in_program), <span class="st">&quot;^y&quot;</span>), <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;No&quot;</span>),</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(<span class="fu">c</span>(sleep_hours, screen_hours),</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>           \(x) <span class="fu">if_else</span>(x <span class="sc">&gt;</span> <span class="dv">24</span>, <span class="cn">NA</span>, x)),</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">stress_fall =</span> <span class="fu">if_else</span>(stress_fall <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="cn">NA</span>, stress_fall),</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">gpa         =</span> <span class="fu">if_else</span>(gpa <span class="sc">&gt;</span> <span class="dv">4</span>, <span class="cn">NA</span>, gpa)</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(student_id, <span class="fu">desc</span>(survey_date)) <span class="sc">|&gt;</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(student_id, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>key <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/clean_survey.csv&quot;</span>)</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">as.data.frame</span>(mine), <span class="fu">as.data.frame</span>(key))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] TRUE</code></pre>
+</details>
+<h2 id="mission-3-answer-questions"><span class="secno">9.5</span> Mission 3: Answer questions<a class="hlink" href="#mission-3-answer-questions" aria-label="Link to this section">#</a></h2>
+<p>Use your clean table. Write the question in plain English, then as verbs.</p>
+<ol type="1">
+<li>Which school has the highest average fall stress?</li>
+<li>Which home language group is the largest in each grade?</li>
+<li>How many students sleep under 7 hours <strong>and</strong> have a GPA of 3.5 or more?</li>
+<li>Do students who visited the counselor have higher fall stress than those who didn’t?</li>
+<li>In which month were there the most visits?</li>
+</ol>
+<details class="recall">
+<summary>
+Show the answers
+</summary>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">stress =</span> <span class="fu">mean</span>(stress_fall, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> school) <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(stress)) <span class="sc">|&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 2
+  school        stress
+  &lt;chr&gt;          &lt;dbl&gt;
+1 Sunset Middle   6.59
+2 Cedar Academy   6.43</code></pre>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 2</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(home_language) <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(grade, home_language) <span class="sc">|&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(n, <span class="at">by =</span> grade)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 3 × 3
+  grade home_language     n
+  &lt;dbl&gt; &lt;chr&gt;         &lt;int&gt;
+1     6 Spanish          34
+2     7 Spanish          41
+3     8 Spanish          34</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 3</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span> <span class="fu">filter</span>(sleep_hours <span class="sc">&lt;</span> <span class="dv">7</span>, gpa <span class="sc">&gt;=</span> <span class="fl">3.5</span>) <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 5</code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 4</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>visits <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/counselor_visits.csv&quot;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">visited =</span> student_id <span class="sc">%in%</span> visits<span class="sc">$</span>student_id) <span class="sc">|&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">students =</span> <span class="fu">n</span>(),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">stress   =</span> <span class="fu">mean</span>(stress_fall, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> visited)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 3
+  visited students stress
+  &lt;lgl&gt;      &lt;int&gt;  &lt;dbl&gt;
+1 TRUE         105   6.67
+2 FALSE        135   5.85</code></pre>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 5</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>visits <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(<span class="fu">mdy</span>(visit_date), <span class="at">label =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(month, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 2
+  month     n
+  &lt;ord&gt; &lt;int&gt;
+1 Oct      36
+2 Dec      30</code></pre>
+</details>
+<h2 id="mission-4-tell-the-story-in-one-graph"><span class="secno">9.6</span> Mission 4: Tell the story in one graph<a class="hlink" href="#mission-4-tell-the-story-in-one-graph" aria-label="Link to this section">#</a></h2>
+<p>Pick one question that interests you and make one finished graph: labeled axes with units, a title that says the finding, and readable text. Save it with <code>ggsave()</code>.</p>
+<details class="recall">
+<summary>
+Show one example
+</summary>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>mine <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">starts_with</span>(<span class="st">&quot;stress&quot;</span>), <span class="at">names_to =</span> <span class="st">&quot;season&quot;</span>,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">names_prefix =</span> <span class="st">&quot;stress_&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;stress&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">stress =</span> <span class="fu">mean</span>(stress, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> <span class="fu">c</span>(in_program, season)) <span class="sc">|&gt;</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> season, <span class="at">y =</span> stress,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">color =</span> in_program, <span class="at">group =</span> in_program)) <span class="sc">+</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">No =</span> <span class="st">&quot;grey45&quot;</span>,</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>                                <span class="at">Yes =</span> <span class="st">&quot;darkorange&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">10</span>)) <span class="sc">+</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Stress fell for students in the program&quot;</span>,</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Average stress (1 to 10)&quot;</span>,</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">color =</span> <span class="st">&quot;In program?&quot;</span>) <span class="sc">+</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>)</span></code></pre></div>
+<figure>
+<img loading="lazy" src="../figures/ch09-example-1.png" alt="Average stress by season. Program members’ stress fell; the others’ stayed level." />
+<figcaption><span class="caption-number">Fig. 9.1 </span>Average stress by season. Program members’ stress fell; the others’ stayed level.</figcaption>
+</figure>
+</details>
+<h2 id="where-to-go-next"><span class="secno">9.7</span> Where to go next<a class="hlink" href="#where-to-go-next" aria-label="Link to this section">#</a></h2>
+<p>You can now read R code, get data in, clean it, reshape it, summarise it and graph it. To keep going:</p>
+<ul>
+<li>Clean one real file of your own, however small. Your own data teaches fastest.</li>
+<li>Read <em>R for Data Science</em> by Hadley Wickham, Mine Çetinkaya-Rundel and Garrett Grolemund, free online at r4ds.hadley.nz.</li>
+<li>In RStudio, open <strong>Help → Cheat Sheets</strong> for one-page guides to dplyr and ggplot2.</li>
+</ul>
+<h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Open sandbox", "task": "<p>The messy survey is loaded as <code>raw<\/code>. Try anything you like. Nothing here is graded, and <b>Reset<\/b> brings the starting code back.<\/p>", "starter": "library(readr)\nlibrary(dplyr)\nlibrary(stringr)\nlibrary(ggplot2)\nraw <- read_csv(\"data/messy_survey.csv\", show_col_types = FALSE)\n\nraw |> count(GRADE)\n", "hint": "Try raw |> count(`Home Language`), or summary(raw$`Stress Fall`).", "solution": "library(readr)\nlibrary(dplyr)\nlibrary(stringr)\nlibrary(ggplot2)\nraw <- read_csv(\"data/messy_survey.csv\", show_col_types = FALSE)\n\nraw |>\n  mutate(school = str_to_title(str_squish(School))) |>\n  count(school, sort = TRUE)\n", "check": "TRUE", "win": "It ran. Change something and run it again.", "pkgs": ["readr", "dplyr", "stringr", "ggplot2"], "data": "messy_survey.csv"}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/08-ggplot2.html"><span class="chev">‹</span><span><small>previous</small>8. Data visualization with ggplot2</span></a><span></span></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#get-the-files">9.1 Get the files</a></li><li><a href="#what-the-columns-mean">9.2 What the columns mean</a></li><li><a href="#mission-1-be-a-detective">9.3 Mission 1: Be a detective</a></li><li><a href="#mission-2-clean-it">9.4 Mission 2: Clean it</a></li><li><a href="#mission-3-answer-questions">9.5 Mission 3: Answer questions</a></li><li><a href="#mission-4-tell-the-story-in-one-graph">9.6 Mission 4: Tell the story in one graph</a></li><li><a href="#where-to-go-next">9.7 Where to go next</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>

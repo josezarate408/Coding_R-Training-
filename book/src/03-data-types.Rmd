@@ -1,0 +1,273 @@
+```{r setup, include=FALSE}
+suppressPackageStartupMessages(library(tidyverse))
+```
+
+Everything in R has a **type** (what kind of value is it?) and a **structure** (how are the values arranged?). Many confusing results come down to one question: "What type does R think this is?"
+
+## Numeric, character, and logical data
+
+| Type | Holds | Example |
+|---|---|---|
+| numeric | numbers | `7.5` |
+| character | text, always in quotes | `"Spanish"` |
+| logical | yes or no | `TRUE`, `FALSE` |
+
+Ask R with `class()`:
+
+```{r}
+class(7.5)
+class("Spanish")
+class(TRUE)
+class("7.5")
+```
+
+The last one is the trap. The quotes make `"7.5"` text, so math on it fails. This happens in real data whenever one person types "7 hrs" in a column of numbers.
+
+### Converting between types
+
+```{r}
+as.numeric("7.5")
+as.character(7.5)
+as.numeric(TRUE)
+```
+
+When R can't convert, it gives `NA` and a warning:
+
+```{r, warning=TRUE}
+as.numeric("7 hrs")
+```
+
+`NA` means "not available," R's symbol for a missing value. That warning is worth reading: it says some of your data just disappeared.
+
+## Vectors
+
+A **vector** is a row of values of the same type. You make one with `c()`, for "combine":
+
+```{r}
+sleep <- c(7, 6.5, 8, 5, 9)
+sleep
+length(sleep)
+mean(sleep)
+```
+
+Even a single number is a vector, of length 1. That's why R prints `[1]`.
+
+Some shortcuts for making vectors:
+
+```{r}
+1:6
+seq(0, 10, by = 2.5)
+rep("Yes", times = 3)
+```
+
+::: {.box .mistake}
+A vector holds **one type only**. Mix types and R quietly converts everything to the most flexible one, which is text:
+
+```{r}
+c(7, 6.5, "eight")
+```
+
+See the quotes around all three? The numbers are text now. One stray word does this to a whole column.
+:::
+
+### NA spreads
+
+```{r}
+stress <- c(4, 7, NA, 5)
+mean(stress)
+mean(stress, na.rm = TRUE)
+```
+
+The average of four numbers, one of them unknown, is unknown. `na.rm = TRUE` says "remove the NAs first." To find missing values, use `is.na()`, not `== NA`:
+
+```{r}
+is.na(stress)
+stress == NA
+```
+
+`stress == NA` asks "is this equal to something unknown?" and the honest answer is always "unknown."
+
+## Factors
+
+A **factor** is for categories: a fixed set of allowed values, called **levels**, in an order you choose.
+
+```{r}
+answer <- c("Often", "Never", "Sometimes", "Often", "Never")
+
+table(answer)
+```
+
+R put them in alphabetical order, which makes no sense here. A factor lets you set the order:
+
+```{r}
+answer_f <- factor(answer, levels = c("Never", "Sometimes", "Often"))
+table(answer_f)
+levels(answer_f)
+```
+
+Tables and graphs now use your order. Anything you didn't list as a level becomes `NA`, so check your spelling.
+
+::: {.box .worked}
+**Problem.** Grades are stored as a factor, and you want them as numbers.
+
+```{r}
+grade_f <- factor(c("6", "8", "7", "8"), levels = c("8", "7", "6"))
+as.numeric(grade_f)
+```
+
+That's wrong! Inside, a factor stores **level numbers**: "8" is level 1, "7" is level 2. Go through text first:
+
+```{r}
+as.numeric(as.character(grade_f))
+```
+
+**Answer:** use `as.numeric(as.character(x))` for a factor that holds numbers.
+:::
+
+## Matrices and lists
+
+### Matrices
+
+A **matrix** is a grid with rows and columns, all one type:
+
+```{r}
+m <- matrix(c(4, 5, 3, 7, 8, 6), nrow = 3,
+            dimnames = list(c("Ana", "Luis", "Mei"), c("fall", "spring")))
+m
+m["Luis", "spring"]
+rowMeans(m)
+```
+
+R fills matrices down the columns, not across the rows. You'll meet matrices mostly as output, like a correlation table.
+
+### Lists
+
+A **list** can hold anything, of any type and any length:
+
+```{r}
+student <- list(
+  name  = "Ana Reyes",
+  grade = 7,
+  sleep = c(7, 6.5, 8)
+)
+student$name
+student$sleep
+mean(student$sleep)
+```
+
+`$` gets a piece by name. Lists matter because most statistical results in R are lists. When you run a t-test, `result$p.value` is this same `$`.
+
+::: {.box .analogy}
+A vector is an egg carton: every slot holds the same kind of thing. A list is a backpack: a book, a lunch and a pencil case that has its own things inside.
+:::
+
+## Data frames and tibbles
+
+A **data frame** is a table. Each column is a vector, so each column has one type, but different columns can have different types. This is the structure you'll use nearly all the time.
+
+```{r}
+df <- data.frame(
+  name  = c("Ana", "Luis", "Mei", "Omar"),
+  grade = c(7, 8, 6, 7),
+  sleep = c(7, 5.5, 8, 6)
+)
+df
+```
+
+A **tibble** is the tidyverse's version of a data frame. Same idea, tidier printing:
+
+```{r}
+tb <- tibble(
+  name  = c("Ana", "Luis", "Mei", "Omar"),
+  grade = c(7, 8, 6, 7),
+  sleep = c(7, 5.5, 8, 6)
+)
+tb
+```
+
+The first line gives the size: 4 rows by 3 columns. Under each name is the type: `<chr>` is character, `<dbl>` is a number ("double"). A tibble shows only the first 10 rows, so a big dataset won't flood your screen.
+
+Turn one into the other with `as_tibble(df)` and `as.data.frame(tb)`. `read_csv()` in the next chapter gives you a tibble.
+
+::: {.box .remember}
+Rows are observations (one student). Columns are variables (one thing you measured). Data arranged this way is called **tidy**, and nearly every tool in this training expects it.
+:::
+
+## Indexing and subsetting
+
+**Indexing** means pulling out the part you want.
+
+### From a vector
+
+```{r}
+sleep
+sleep[2]            # by position
+sleep[-1]           # everything except the first
+sleep[sleep < 7]    # by a condition
+```
+
+The last one is the most useful. `sleep < 7` makes a row of `TRUE` and `FALSE`, and the brackets keep the `TRUE`s.
+
+### From a data frame
+
+A table has two directions, so you give two things: **[rows, columns]**.
+
+| Code | Gives you |
+|---|---|
+| `df[2, 3]` | row 2, column 3 |
+| `df[2, ]` | all of row 2 |
+| `df[, 3]` | all of column 3 |
+| `df$sleep` | the column called sleep |
+| `df[df$sleep < 7, ]` | the rows where sleep is under 7 |
+
+```{r}
+df$sleep
+df[2, ]
+df[df$sleep < 7, ]
+df[df$grade == 7, c("name", "sleep")]
+```
+
+::: {.box .code}
+Reading the last line:
+
+- Before the comma: which rows? Those where `grade` is 7.
+- After the comma: which columns? `name` and `sleep`.
+- Say it as "from `df`, rows where grade is 7, columns name and sleep."
+:::
+
+::: {.box .mistake}
+Don't forget the comma. `df[df$sleep < 7, ]` keeps rows. Without the comma, R thinks you're choosing **columns**, and you get an "undefined columns" error or the wrong thing.
+:::
+
+### `[ ]` and `[[ ]]`
+
+On a list, single brackets give you a smaller **list**; double brackets give you the **thing inside**:
+
+```{r}
+class(student["sleep"])
+class(student[["sleep"]])
+```
+
+`student[["sleep"]]` and `student$sleep` are the same.
+
+<details class="check"><summary>How would you get the names of the students in `df` who are in grade 8?</summary>
+
+`df$name[df$grade == 8]` or `df[df$grade == 8, "name"]`. Both give "Luis".
+
+</details>
+
+## Which structure is it?
+
+| Structure | Shape | Types allowed | Make it with |
+|---|---|---|---|
+| Vector | one row of values | one | `c()` |
+| Factor | one row of categories | fixed levels | `factor()` |
+| Matrix | grid | one | `matrix()` |
+| List | a collection | any | `list()` |
+| Data frame / tibble | table | one per column | `data.frame()`, `tibble()` |
+
+When something behaves strangely, run `str()` on it. It shows the structure and the type of every piece:
+
+```{r}
+str(df)
+```

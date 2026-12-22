@@ -1,0 +1,75 @@
+terms:
+  - ["Parentheses ( )", "Run a function or group math."]
+  - ["Brackets [ ]", "Pick values out of an object."]
+  - ["Braces { }", "Hold a block of code together."]
+  - ["Operator", "A symbol that does something to the values around it, like + or ==."]
+  - ["Logical", "A TRUE or FALSE value."]
+  - ["Nesting", "Putting one function inside another. R works from the inside out."]
+  - ["Pipe", "<code>|&gt;</code> or <code>%&gt;%</code>: 'and then.'"]
+recall:
+  - ["Which brackets run a function, and which pick out values?", "( ) runs a function. [ ] picks out values."]
+  - ["What is the difference between <code>city</code> and <code>\"city\"</code>?", "city looks up an object. \"city\" is just text."]
+  - ["What is the difference between <code>=</code> and <code>==</code>?", "= stores a value or names an argument. == asks whether two things are equal."]
+  - ["Why is <code>grade == 7 | 8</code> wrong?", "R reads the 8 on its own as TRUE, so everything comes out TRUE. Use grade %in% c(7, 8)."]
+  - ["Rewrite <code>round(mean(x), 1)</code> with pipes.", "<code>x |&gt; mean() |&gt; round(1)</code>"]
+quiz:
+  - {q: "What does <code>x[3]</code> do?", o: ["Runs a function called x", "Gets the 3rd value of x", "Multiplies x by 3"], a: 1, w: "Square brackets pick values out."}
+  - {q: "R says <code>unexpected numeric constant</code>. What do you check first?", o: ["A missing comma", "A missing package", "Your internet connection"], a: 0, w: "R ran into a number where it expected a comma or a closing bracket."}
+  - {q: "What is <code>17 %% 5</code>?", o: ["3", "2", "3.4"], a: 1, w: "%% gives the remainder: 17 is three 5s with 2 left over."}
+  - {q: "<code>sum(c(4, 8, 9) &gt; 5)</code> gives…", o: ["17", "2", "TRUE"], a: 1, w: "It counts how many values are above 5. Two of them are."}
+  - {q: "Which one asks for students who are <b>not</b> in grade 6?", o: ["<code>grade =! 6</code>", "<code>grade != 6</code>", "<code>grade ! 6</code>"], a: 1, w: "!= means 'not equal to.'"}
+  - {q: "Which is the same as <code>x |&gt; round(2)</code>?", o: ["<code>round(2, x)</code>", "<code>round(x, 2)</code>", "<code>x(round(2))</code>"], a: 1, w: "The pipe puts x into the first slot."}
+challenges:
+  - title: "Fix the punctuation"
+    task: "<p>Three syntax mistakes are hiding here. Fix them so the code runs and <code>second</code> holds the second language.</p>"
+    starter: |
+      langs <- c("Spanish" "Tagalog", "Arabic)
+      second <- langs(2)
+      second
+    hint: "A comma, a quotation mark, and the wrong kind of bracket."
+    solution: |
+      langs <- c("Spanish", "Tagalog", "Arabic")
+      second <- langs[2]
+      second
+    check: "if (length(langs) != 3) 'langs should hold three languages.' else if (identical(unname(second), 'Tagalog')) TRUE else 'second should be \"Tagalog\". Use square brackets to pick it out.'"
+    win: "You can now read R's punctuation."
+  - title: "Ask two questions at once"
+    task: "<p>Make <code>flag</code> TRUE for students who sleep under 7 hours <b>and</b> have stress of 8 or more. Then count them.</p>"
+    starter: |
+      sleep  <- c(6, 8, 5, 6.5, 9)
+      stress <- c(9, 8, 8, 4, 2)
+
+      flag <- sleep ___ 7 ___ stress ___ 8
+      how_many <- sum(flag)
+      how_many
+    hint: "'8 or more' includes 8, so use >=. 'And' is &."
+    solution: |
+      sleep  <- c(6, 8, 5, 6.5, 9)
+      stress <- c(9, 8, 8, 4, 2)
+
+      flag <- sleep < 7 & stress >= 8
+      how_many <- sum(flag)
+      how_many
+    check: "if (!is.logical(flag)) 'flag should be TRUE/FALSE values.' else if (identical(flag, c(TRUE, FALSE, TRUE, FALSE, FALSE)) && how_many == 2) TRUE else 'Not yet: students 1 and 3 should be the only TRUEs.'"
+    win: "Two students. This is exactly how filter() works in Chapter 6."
+  - title: "Unnest it with a pipe"
+    task: "<p>Rewrite <code>round(sqrt(sum(x)), 1)</code> as a pipe, and store it in <code>piped</code>.</p>"
+    starter: |
+      x <- c(12, 30, 9)
+
+      piped <- x |>
+        ___ |>
+        ___ |>
+        ___
+      piped
+    hint: "Start with the innermost function: sum(). Every step needs its parentheses."
+    solution: |
+      x <- c(12, 30, 9)
+
+      piped <- x |>
+        sum() |>
+        sqrt() |>
+        round(1)
+      piped
+    check: "if (isTRUE(all.equal(piped, 7.1))) TRUE else 'piped should be 7.1. Order: sum, then sqrt, then round to 1 digit.'"
+    win: "Same answer, and it reads top to bottom."

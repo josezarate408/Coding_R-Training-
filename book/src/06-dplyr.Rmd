@@ -1,0 +1,246 @@
+```{r setup, include=FALSE}
+suppressPackageStartupMessages(library(tidyverse))
+```
+
+**dplyr** ("dee-ply-er") is the tidyverse package for working with tables. Its functions are called **verbs** because each one does what its name says. Six verbs, joined with pipes, cover most of what you'll do with a dataset.
+
+We'll use the clean survey from here on:
+
+```{r}
+library(tidyverse)
+survey <- read_csv("data/clean_survey.csv")
+```
+
+| Verb | What it does | Works on |
+|---|---|---|
+| `select()` | picks columns | columns |
+| `filter()` | picks rows | rows |
+| `arrange()` | sorts rows | rows |
+| `mutate()` | makes or changes columns | columns |
+| `group_by()` | splits into groups | rows |
+| `summarise()` | boils many rows down to one | rows |
+
+Every verb takes a table first and gives a table back. That's why they fit together with pipes. None of them changes `survey` unless you store the result.
+
+## `select()`: pick columns
+
+```{r}
+survey |>
+  select(student_id, grade, sleep_hours) |>
+  head(4)
+```
+
+You can also leave columns out, or pick them by a pattern:
+
+```{r}
+survey |> select(-student_name, -survey_date) |> names()
+survey |> select(student_id, starts_with("stress")) |> names()
+survey |> select(where(is.numeric)) |> names()
+```
+
+::: {.box .code}
+Useful helpers:
+
+- `-name` drops a column.
+- `starts_with()`, `ends_with()`, `contains()` match names.
+- `where(is.numeric)` picks every column of a type.
+- `grade:sleep_hours` takes everything from one column through another.
+:::
+
+## `filter()`: pick rows
+
+`filter()` keeps the rows where your question is `TRUE`. Everything from Chapter 2 about `==`, `&` and `|` works here:
+
+```{r}
+survey |>
+  filter(grade == 8, sleep_hours < 6) |>
+  select(student_id, grade, sleep_hours, stress_fall)
+```
+
+A comma between conditions means **and**. For "or," use `|` or `%in%`:
+
+```{r}
+survey |>
+  filter(home_language %in% c("Tagalog", "Vietnamese")) |>
+  nrow()
+
+survey |>
+  filter(between(gpa, 3.5, 4)) |>
+  nrow()
+```
+
+::: {.box .mistake}
+`filter()` drops rows where the answer is `NA`. A student with missing sleep is in neither `sleep_hours < 7` nor `sleep_hours >= 7`. To see them, ask for them: `filter(is.na(sleep_hours))`.
+:::
+
+::: {.box .plain}
+`filter()` is for rows and `select()` is for columns. If you mix them up, try this: you **filter** people and **select** questions.
+:::
+
+## `arrange()`: sort rows
+
+```{r}
+survey |>
+  arrange(desc(stress_fall), sleep_hours) |>
+  select(student_id, stress_fall, sleep_hours) |>
+  head(5)
+```
+
+Sorting goes from low to high unless you use `desc()`. With two columns, the second breaks ties in the first. `NA`s always go last.
+
+## `mutate()`: make columns
+
+```{r}
+survey |>
+  mutate(
+    stress_change = stress_spring - stress_fall,
+    short_sleep   = sleep_hours < 7
+  ) |>
+  select(student_id, stress_fall, stress_spring,
+         stress_change, short_sleep) |>
+  head(4)
+```
+
+The new columns go on the end. You can use a new column right away, even in the next line of the same `mutate()`. If you give an existing name, it replaces that column.
+
+We'll need `stress_change` again, so let's store it this time:
+
+```{r}
+survey <- survey |>
+  mutate(stress_change = stress_spring - stress_fall)
+```
+
+A negative change means stress went **down** from fall to spring.
+
+## `group_by()` and `summarise()`
+
+`summarise()` boils a whole table down to one row:
+
+```{r}
+survey |>
+  summarise(
+    students   = n(),
+    mean_sleep = mean(sleep_hours, na.rm = TRUE),
+    sd_sleep   = sd(sleep_hours, na.rm = TRUE)
+  )
+```
+
+Put `group_by()` before it and you get one row **per group**:
+
+```{r}
+survey |>
+  group_by(grade) |>
+  summarise(
+    students    = n(),
+    mean_sleep  = mean(sleep_hours, na.rm = TRUE),
+    mean_stress = mean(stress_fall, na.rm = TRUE)
+  )
+```
+
+::: {.box .analogy}
+`group_by()` sorts index cards into piles. `summarise()` writes one summary card for each pile. On its own, `group_by()` seems to do nothing, because all it does is make the piles.
+:::
+
+Group by two things to get every combination:
+
+```{r}
+survey |>
+  group_by(grade, in_program) |>
+  summarise(mean_change = mean(stress_change, na.rm = TRUE),
+            .groups = "drop")
+```
+
+`.groups = "drop"` takes the piles apart when you're done, so they don't surprise you in the next step.
+
+Two shortcuts: `count(school)` is `group_by()` plus `summarise(n = n())`, and `.by` does the grouping inside one verb:
+
+```{r}
+survey |>
+  summarise(mean_gpa = mean(gpa, na.rm = TRUE), .by = grade)
+```
+
+::: {.box .mistake}
+Forgot `na.rm = TRUE`? You'll get `NA` for every group with a missing value. Before you add it, ask how many values are missing, and report that too: `sum(is.na(sleep_hours))`.
+:::
+
+## `across()`: many columns at once
+
+The average of five columns would take five nearly identical lines. `across()` does it in one:
+
+```{r}
+survey |>
+  group_by(in_program) |>
+  summarise(across(
+    c(sleep_hours, stress_fall, stress_spring),
+    \(x) mean(x, na.rm = TRUE)
+  ))
+```
+
+::: {.box .code}
+`across()` has two parts:
+
+- **Which columns?** `c(sleep_hours, ...)`, or a helper such as `starts_with("stress")` or `where(is.numeric)`.
+- **What to do to each?** `\(x) mean(x, na.rm = TRUE)` is a small function with no name. Read it as "take a column, call it x, and give back its mean." Older code writes it as `~ mean(.x, na.rm = TRUE)`.
+:::
+
+It works in `mutate()` too. To round every stress and GPA column:
+
+```{r}
+survey |>
+  mutate(across(c(starts_with("stress"), gpa), round)) |>
+  select(student_id, starts_with("stress"), gpa) |>
+  head(3)
+```
+
+For more than one summary, hand it a named list:
+
+```{r}
+survey |>
+  summarise(across(
+    c(sleep_hours, gpa),
+    list(mean = \(x) mean(x, na.rm = TRUE),
+         miss = \(x) sum(is.na(x)))
+  ))
+```
+
+The new names are the column name plus the summary name.
+
+## Combining multiple functions
+
+Now put the verbs together to answer a question.
+
+::: {.box .worked}
+**Problem.** Among students with high fall stress (7 or more), did stress drop more for those in the wellness program? Show it by grade.
+
+Say it in English first: take the survey, and then keep high-stress students, and then group by grade and program, and then find the size and average change of each group, and then sort.
+
+```{r}
+survey |>
+  filter(stress_fall >= 7) |>
+  group_by(grade, in_program) |>
+  summarise(
+    students    = n(),
+    mean_change = round(mean(stress_change, na.rm = TRUE), 2),
+    .groups     = "drop"
+  ) |>
+  arrange(grade, in_program)
+```
+
+**Answer:** in every grade, stress fell more among program members. Each line of the plan became one verb.
+:::
+
+That's a pattern in the data, not proof the program works. Students chose whether to join, so the two groups may have been different to begin with. (This dataset is also invented!)
+
+::: {.box .fun}
+Build a pipe one line at a time. Run it after each line and look at the result. When something breaks, you'll know which line did it.
+:::
+
+<details class="check"><summary>What's wrong with this? `survey |> summarise(m = mean(gpa, na.rm = TRUE)) |> filter(grade == 8)`</summary>
+
+After `summarise()`, the table has only one column, `m`. There's no `grade` left to filter on. Filter first, then summarise.
+
+</details>
+
+::: {.box .remember}
+A good default order is `filter()`, `mutate()`, `group_by()`, `summarise()`, `arrange()`. Pick the rows, build what you need, group, summarise, then sort for the reader.
+:::

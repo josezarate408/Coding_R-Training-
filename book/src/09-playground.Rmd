@@ -1,0 +1,218 @@
+```{r setup, include=FALSE}
+suppressPackageStartupMessages(library(tidyverse))
+theme_set(theme_minimal(base_size = 15))
+raw <- read_csv("data/messy_survey.csv")
+```
+
+This is the place to practice without step-by-step help. The dataset is invented, so nothing you do can break anything or expose anyone. Break it, fix it, start again.
+
+## Get the files
+
+| File | What it is | Rows |
+|---|---|---|
+| [messy_survey.csv](../data/messy_survey.csv) | The messy survey | 252 |
+| [messy_survey.xlsx](../data/messy_survey.xlsx) | The same survey in Excel, with junk rows on top and three sheets | 252 |
+| [schools.csv](../data/schools.csv) | One row per school | 6 |
+| [counselor_visits.csv](../data/counselor_visits.csv) | One row per visit | 150 |
+| [clean_survey.csv](../data/clean_survey.csv) | The answer key, no peeking | 240 |
+
+Or [download the whole training as a zip](https://github.com/josezarate408/Coding_R-Training-/archive/refs/heads/main.zip) and open `R-Training.Rproj` in RStudio.
+
+## What the columns mean
+
+A **codebook** says what each column holds and what values are allowed. You need one before you can call any value wrong.
+
+| Column in the messy file | Clean name | Meaning | Allowed values |
+|---|---|---|---|
+| Student ID | `student_id` | One code per student | S001 to S240 |
+| Student Name | `student_name` | Invented name | Last, First |
+| School | `school` | School name | 6 schools |
+| GRADE | `grade` | Grade level | 6, 7, 8 |
+| gender | `gender` | Self-described | Girl, Boy, Nonbinary |
+| Home Language | `home_language` | Main language at home | 5 languages |
+| Survey Date | `survey_date` | Day they answered | March 2 to 20, 2026 |
+| Sleep (hrs) | `sleep_hours` | Sleep per night | 0 to 24 |
+| screen time | `screen_hours` | Screen time per day | 0 to 24 |
+| Stress Fall | `stress_fall` | Stress in the fall | 1 (low) to 10 (high) |
+| Stress Spring | `stress_spring` | Stress in the spring | 1 (low) to 10 (high) |
+| helpSeeking | `help_seeking` | "I would ask an adult for help" | 1 (never) to 5 (always) |
+| GPA | `gpa` | Grade point average | 0 to 4 |
+| In Program? | `in_program` | Joined the wellness program | Yes, No |
+
+Missing answers were typed as an empty cell, `N/A`, `-99` or `unknown`. If a student answered twice, the most recent answers count.
+
+## Mission 1: Be a detective
+
+Don't fix anything yet. Load the messy file and write down every problem you can find. There are **at least 12 kinds**. Useful tools: `glimpse()`, `count()`, `summary()`, `n_distinct()`.
+
+<details class="recall"><summary>Show the list of planted problems</summary>
+
+1. Column names with spaces, symbols and mixed capitals
+2. One completely blank row
+3. Two test entries (TEST1 and TEST2)
+4. Six exact duplicate rows
+5. Three students who answered twice, a week apart
+6. Student IDs in lowercase (`s040`)
+7. Names in ALL CAPS or all lowercase
+8. School names with extra spaces, odd capitals, "MS" for "Middle," and "Oceanview"
+9. Grades written as `7th`, `Grade 8` and `seven`
+10. Gender written about a dozen ways
+11. Languages with typos and abbreviations (`Spansh`, `Eng`)
+12. Yes and no written eight ways
+13. Three date styles
+14. Units typed into a number column (`7 hrs`)
+15. Four ways of saying "missing"
+16. Impossible values in sleep, screen time, stress and GPA
+
+</details>
+
+## Mission 2: Clean it
+
+Turn `messy_survey.csv` into a table with 240 rows, one per student, using the clean names above. Try it without looking back at Chapter 5. Then compare with the key:
+
+```{r, eval=FALSE}
+key <- read_csv("data/clean_survey.csv")
+
+mine <- mine |> arrange(student_id)
+all.equal(as.data.frame(mine), as.data.frame(key))
+```
+
+`TRUE` means a perfect match. If not, R tells you which columns differ, so you know where to look. To see the exact rows, use `anti_join(mine, key)`.
+
+::: {.box .plain}
+Not matching isn't always wrong. If you changed 75 hours of sleep to 7.5 and can explain why, that's a decision, not a mistake. The key used `NA`.
+:::
+
+<details class="recall"><summary>Show one full solution</summary>
+
+```{r solution}
+library(tidyverse)
+
+mine <- read_csv("data/messy_survey.csv",
+                 na = c("", "NA", "N/A", "-99", "unknown")) |>
+  set_names(c(
+    "student_id", "student_name", "school", "grade", "gender",
+    "home_language", "survey_date", "sleep_hours",
+    "screen_hours", "stress_fall", "stress_spring",
+    "help_seeking", "gpa", "in_program"
+  )) |>
+  drop_na(student_id) |>
+  filter(!str_detect(student_id, "TEST")) |>
+  mutate(
+    student_id   = str_to_upper(student_id),
+    student_name = str_to_title(str_squish(student_name)),
+    school = str_to_title(str_squish(school)) |>
+      str_replace(" Ms$", " Middle") |>
+      str_replace("Oceanview", "Ocean View"),
+    grade  = parse_number(str_replace(grade, "seven", "7")),
+    gender = case_when(
+      str_to_lower(gender) %in% c("girl", "f", "female") ~ "Girl",
+      str_to_lower(gender) %in% c("boy", "m", "male") ~ "Boy",
+      !is.na(gender) ~ "Nonbinary"
+    ),
+    home_language = str_to_title(home_language) |>
+      str_replace("^Spansh$", "Spanish") |>
+      str_replace("^Eng$", "English"),
+    survey_date = as_date(
+      parse_date_time(survey_date, c("ymd", "mdy"))),
+    sleep_hours = parse_number(sleep_hours),
+    in_program  = if_else(
+      str_detect(str_to_lower(in_program), "^y"), "Yes", "No"),
+    across(c(sleep_hours, screen_hours),
+           \(x) if_else(x > 24, NA, x)),
+    stress_fall = if_else(stress_fall > 10, NA, stress_fall),
+    gpa         = if_else(gpa > 4, NA, gpa)
+  ) |>
+  arrange(student_id, desc(survey_date)) |>
+  distinct(student_id, .keep_all = TRUE)
+
+key <- read_csv("data/clean_survey.csv")
+all.equal(as.data.frame(mine), as.data.frame(key))
+```
+
+</details>
+
+```{r missioncheck, include=FALSE}
+stopifnot(isTRUE(all.equal(as.data.frame(mine), as.data.frame(key))))
+```
+
+## Mission 3: Answer questions
+
+Use your clean table. Write the question in plain English, then as verbs.
+
+1. Which school has the highest average fall stress?
+2. Which home language group is the largest in each grade?
+3. How many students sleep under 7 hours **and** have a GPA of 3.5 or more?
+4. Do students who visited the counselor have higher fall stress than those who didn't?
+5. In which month were there the most visits?
+
+<details class="recall"><summary>Show the answers</summary>
+
+```{r answers}
+# 1
+mine |>
+  summarise(stress = mean(stress_fall, na.rm = TRUE),
+            .by = school) |>
+  arrange(desc(stress)) |>
+  head(2)
+
+# 2
+mine |>
+  drop_na(home_language) |>
+  count(grade, home_language) |>
+  slice_max(n, by = grade)
+
+# 3
+mine |> filter(sleep_hours < 7, gpa >= 3.5) |> nrow()
+
+# 4
+visits <- read_csv("data/counselor_visits.csv")
+mine |>
+  mutate(visited = student_id %in% visits$student_id) |>
+  summarise(students = n(),
+            stress   = mean(stress_fall, na.rm = TRUE),
+            .by = visited)
+
+# 5
+visits |>
+  mutate(month = month(mdy(visit_date), label = TRUE)) |>
+  count(month, sort = TRUE) |>
+  head(2)
+```
+
+</details>
+
+## Mission 4: Tell the story in one graph
+
+Pick one question that interests you and make one finished graph: labeled axes with units, a title that says the finding, and readable text. Save it with `ggsave()`.
+
+<details class="recall"><summary>Show one example</summary>
+
+```{r example, fig.height=4.4, fig.cap="Average stress by season. Program members' stress fell; the others' stayed level."}
+mine |>
+  pivot_longer(starts_with("stress"), names_to = "season",
+               names_prefix = "stress_", values_to = "stress") |>
+  summarise(stress = mean(stress, na.rm = TRUE),
+            .by = c(in_program, season)) |>
+  ggplot(aes(x = season, y = stress,
+             color = in_program, group = in_program)) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 3) +
+  scale_color_manual(values = c(No = "grey45",
+                                Yes = "darkorange")) +
+  coord_cartesian(ylim = c(1, 10)) +
+  labs(title = "Stress fell for students in the program",
+       x = NULL, y = "Average stress (1 to 10)",
+       color = "In program?") +
+  theme(legend.position = "bottom")
+```
+
+</details>
+
+## Where to go next
+
+You can now read R code, get data in, clean it, reshape it, summarise it and graph it. To keep going:
+
+- Clean one real file of your own, however small. Your own data teaches fastest.
+- Read *R for Data Science* by Hadley Wickham, Mine Çetinkaya-Rundel and Garrett Grolemund, free online at r4ds.hadley.nz.
+- In RStudio, open **Help → Cheat Sheets** for one-page guides to dplyr and ggplot2.

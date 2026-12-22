@@ -1,0 +1,297 @@
+```{r setup, include=FALSE}
+suppressPackageStartupMessages(library(tidyverse))
+theme_set(theme_gray(base_size = 15))
+```
+
+**ggplot2** builds a graph in layers, the way you'd dress for cold weather: start with the base, then add. Once you know the pattern, every type of graph is a small change to the same few lines.
+
+```{r}
+library(tidyverse)
+survey <- read_csv("data/clean_survey.csv")
+```
+
+## The pattern
+
+```{r first, fig.cap="A first scatterplot: data, mapping and a layer of points.", warning=FALSE}
+ggplot(survey, aes(x = screen_hours, y = sleep_hours)) +
+  geom_point()
+```
+
+Every graph has these three parts:
+
+1. **Data**: `survey`, the table.
+2. **Aesthetic mapping**: `aes(...)`, which column goes where.
+3. **Geom**: `geom_point()`, the shape to draw.
+
+::: {.box .mistake}
+Layers are joined with `+`, not a pipe. ggplot2 is older than the pipe. The `+` goes at the **end** of a line, just as a pipe does.
+:::
+
+You can pipe data *into* a graph, then switch to `+`:
+
+```{r, eval=FALSE}
+survey |>
+  filter(grade == 8) |>
+  ggplot(aes(x = screen_hours, y = sleep_hours)) +
+  geom_point()
+```
+
+When a graph is drawn, R may warn that it `Removed` some rows. Those are the missing values. It's worth knowing how many there are; the rest of this chapter hides that warning.
+
+## Aesthetic mappings
+
+An **aesthetic** is something you can see: position, color, size, shape. **Mapping** ties one to a column:
+
+```{r color, fig.cap="Color is mapped to a column, so ggplot2 picks the colors and adds a legend.", warning=FALSE}
+ggplot(survey, aes(x = screen_hours, y = sleep_hours,
+                   color = in_program)) +
+  geom_point(size = 2)
+```
+
+| Aesthetic | Controls |
+|---|---|
+| `x`, `y` | position |
+| `color` | points, lines and outlines |
+| `fill` | the inside of bars, boxes and histograms |
+| `size` | how big |
+| `shape` | circle, triangle, and so on |
+| `alpha` | see-through (0) to solid (1) |
+
+### Mapping or setting?
+
+This trips up everyone once:
+
+- **Inside `aes()`**: the look depends on a **column**. `aes(color = in_program)`
+- **Outside `aes()`**: one fixed look for **everything**. `geom_point(color = "steelblue")`
+
+```{r oops, fig.cap="A common slip: 'steelblue' inside aes() is treated as data, so the points come out red with a silly legend.", warning=FALSE}
+ggplot(survey, aes(x = screen_hours, y = sleep_hours)) +
+  geom_point(aes(color = "steelblue"))
+```
+
+If you ever see a legend with a color's name in it, move that color outside `aes()`.
+
+## Histograms: one number column
+
+A **histogram** shows the shape of one numeric variable. It cuts the range into bins and counts how many values land in each.
+
+```{r hist, fig.cap="Most students sleep between 7 and 8 hours.", warning=FALSE}
+ggplot(survey, aes(x = sleep_hours)) +
+  geom_histogram(binwidth = 0.5, fill = "steelblue",
+                 color = "white")
+```
+
+::: {.box .code}
+What each part does:
+
+- Only `x` is mapped. ggplot2 counts the `y` for you.
+- `binwidth = 0.5` makes each bar cover half an hour. Always set it yourself. The default of 30 bins is rarely right.
+- `fill` is the inside of the bars, and `color` is their outline.
+:::
+
+Try several bin widths. Too wide hides the shape; too narrow turns it into noise:
+
+```{r binw, fig.cap="The same data with 2-hour bins. The detail is gone.", warning=FALSE, fig.height=3.2}
+ggplot(survey, aes(x = sleep_hours)) +
+  geom_histogram(binwidth = 2, fill = "steelblue", color = "white")
+```
+
+## Boxplots: a number across groups
+
+```{r box, fig.cap="Spring stress by program membership. The members' box sits lower.", warning=FALSE}
+ggplot(survey, aes(x = in_program, y = stress_spring,
+                   fill = in_program)) +
+  geom_boxplot(show.legend = FALSE)
+```
+
+How to read one:
+
+- **Line in the box**: the median. Half the students are above it.
+- **Box**: the middle half of the students.
+- **Whiskers**: the rest of the usual range.
+- **Dots**: unusual values, by the 1.5 × IQR rule from Chapter 5.
+
+A boxplot hides how many students there are. Add them as points:
+
+```{r boxjit, fig.cap="Boxplot plus the students themselves. outlier.shape = NA stops the unusual ones from being drawn twice.", warning=FALSE}
+ggplot(survey, aes(x = in_program, y = stress_spring)) +
+  geom_boxplot(outlier.shape = NA, fill = "grey90") +
+  geom_jitter(width = 0.2, height = 0.1, alpha = 0.4,
+              color = "steelblue")
+```
+
+`geom_jitter()` nudges points a little so they don't sit on top of each other.
+
+::: {.box .mistake}
+If the x variable is a number, like `grade`, ggplot2 draws one box for everyone. Tell it the numbers are categories: `aes(x = factor(grade), ...)`.
+:::
+
+## Scatterplots: two number columns
+
+A **scatterplot** shows whether two numbers move together. Each point is one student. A trend line helps the eye:
+
+```{r scatter, fig.cap="More screen time goes with less sleep.", warning=FALSE, message=FALSE}
+ggplot(survey, aes(x = screen_hours, y = sleep_hours)) +
+  geom_jitter(alpha = 0.4, width = 0.1, height = 0.1) +
+  geom_smooth(method = "lm", color = "darkorange")
+```
+
+::: {.box .code}
+What's new:
+
+- `alpha = 0.4` makes points see-through, so crowded spots look darker.
+- `geom_smooth(method = "lm")` adds a straight line. The grey band shows how uncertain the line is.
+- Without `method = "lm"` you get a wiggly line that follows the data more closely.
+:::
+
+Describe a scatterplot with three words: **direction** (up or down), **form** (straight or curved) and **strength** (tight or loose). This one goes down, is roughly straight, and is moderate.
+
+::: {.box .remember}
+A pattern isn't a cause. Screens may cut into sleep, or students who can't sleep may pick up a phone, or something else may drive both.
+:::
+
+## Bar charts: counting categories
+
+`geom_bar()` counts rows for you:
+
+```{r bar, fig.cap="Students at each school, in alphabetical order from the bottom."}
+ggplot(survey, aes(y = school)) +
+  geom_bar(fill = "steelblue")
+```
+
+Long names go on the `y` axis, where people can read them without tilting their head. Alphabetical order is rarely useful, so sort by count with `fct_infreq()`. `fct_rev()` flips it, to put the biggest on top:
+
+```{r barsort, fig.cap="The same chart sorted by size. The answer now jumps out."}
+ggplot(survey, aes(y = fct_rev(fct_infreq(school)))) +
+  geom_bar(fill = "steelblue") +
+  labs(y = NULL)
+```
+
+### `geom_bar()` or `geom_col()`?
+
+- `geom_bar()`: you have raw rows, and it **counts**.
+- `geom_col()`: you already have the number for each bar.
+
+```{r col, fig.cap="Bar heights that we calculated ourselves."}
+survey |>
+  summarise(avg = mean(help_seeking, na.rm = TRUE),
+            .by = in_program) |>
+  ggplot(aes(x = in_program, y = avg)) +
+  geom_col(fill = "steelblue", width = 0.6)
+```
+
+### Two categories
+
+```{r barfill, fig.cap="position = 'fill' stretches every bar to 100%, so you can compare shares."}
+ggplot(survey, aes(x = factor(grade), fill = in_program)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::percent)
+```
+
+`position = "dodge"` puts bars side by side to compare counts. The default stacks them.
+
+::: {.box .mistake}
+Bars should start at zero, because people judge them by length. Cut the axis and a small difference looks huge.
+:::
+
+## Faceting: small multiples
+
+**Faceting** draws the same graph once per group:
+
+```{r facet, fig.cap="One panel per grade, all on the same axes.", warning=FALSE, message=FALSE, fig.height=3.4}
+ggplot(survey, aes(x = screen_hours, y = sleep_hours)) +
+  geom_point(alpha = 0.4) +
+  geom_smooth(method = "lm", color = "darkorange") +
+  facet_wrap(~ grade, labeller = label_both)
+```
+
+- `facet_wrap(~ grade)`: one variable, and the panels wrap onto new lines if needed.
+- `facet_grid(in_program ~ grade)`: two variables, rows by columns.
+
+Read `~` as "by." When a graph has more than three or four colors, facets are usually easier to read.
+
+::: {.box .worked}
+**Problem.** Show stress in fall and spring, for members and non-members.
+
+The seasons are in two columns, so go long first (Chapter 7), then facet:
+
+```{r longplot, fig.cap="Stress dropped in spring for program members and stayed about the same for the others.", warning=FALSE}
+survey |>
+  pivot_longer(c(stress_fall, stress_spring),
+               names_to = "season", names_prefix = "stress_",
+               values_to = "stress") |>
+  ggplot(aes(x = season, y = stress)) +
+  geom_boxplot(fill = "steelblue", alpha = 0.5) +
+  facet_wrap(~ in_program, labeller = label_both)
+```
+
+**Answer:** if ggplot2 can't seem to draw what you want, the data is often in the wrong shape. Reshape first, then plot.
+:::
+
+## Customizing graphs
+
+The default graph is for you. A finished graph is for someone else. Store it, then add layers one at a time:
+
+```{r custom, fig.cap="A graph ready to share.", warning=FALSE, message=FALSE, fig.height=4.6}
+p <- ggplot(survey, aes(x = screen_hours, y = sleep_hours,
+                        color = in_program)) +
+  geom_jitter(alpha = 0.5, width = 0.1, height = 0.1) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c(No = "grey45",
+                                Yes = "darkorange")) +
+  labs(
+    title   = "More screen time, less sleep",
+    x       = "Screen time (hours per day)",
+    y       = "Sleep (hours per night)",
+    color   = "In program?",
+    caption = "Practice data, not real students"
+  ) +
+  theme_minimal(base_size = 15) +
+  theme(legend.position = "bottom")
+p
+```
+
+| Layer | Changes |
+|---|---|
+| `labs()` | title, axis names, legend name, caption |
+| `scale_color_manual()`, `scale_fill_manual()` | your own colors |
+| `scale_color_viridis_d()` | a ready-made set that is friendly to color-blind readers |
+| `theme_minimal()`, `theme_classic()` | the overall look |
+| `theme()` | small details, such as where the legend goes |
+| `coord_cartesian(ylim = c(0, 10))` | zoom without dropping data |
+
+::: {.box .plain}
+Three things make the biggest difference: **axis labels with units**, a **title that says the finding**, and **text large enough to read**. (APA-style papers put the title above the figure in the document, so leave `title` out there.)
+:::
+
+Use the right one of the pair: `color` settings go with `scale_color_...`, and `fill` settings with `scale_fill_...`. If your colors don't change, check that first.
+
+## Exporting graphs
+
+```{r, eval=FALSE}
+ggsave("sleep_plot.png", plot = p,
+       width = 6.5, height = 4.5, dpi = 300)
+```
+
+- `width` and `height` are in inches.
+- `dpi = 300` is sharp enough for print.
+- The ending sets the file type: `.png` for documents and slides, `.pdf` for journals.
+- Leave out `plot =` and it saves the last graph you drew.
+
+The file goes to your working directory. Text looks too small in the saved file? Make `width` and `height` smaller, or `base_size` bigger.
+
+## Which graph?
+
+| You have | Use | Geom |
+|---|---|---|
+| One number | histogram | `geom_histogram()` |
+| A number across groups | boxplot | `geom_boxplot()` |
+| Two numbers | scatterplot | `geom_point()` |
+| Counts of a category | bar chart | `geom_bar()` |
+| Any of these, by group | facets | `+ facet_wrap()` |
+
+<details class="check"><summary>You want to compare GPA across the six schools. Which graph?</summary>
+
+A boxplot: a number (GPA) across groups (schools). Put `school` on the y axis so the names are easy to read.
+
+</details>

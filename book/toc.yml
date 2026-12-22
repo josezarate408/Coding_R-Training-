@@ -1,0 +1,20 @@
+title: "R Training for Beginners"
+subtitle: "Learn R by doing, from your first line of code to a finished graph, with one gloriously messy dataset."
+parts:
+  - name: "Part I. The language"
+    chapters:
+      - {n: 1, slug: getting-started, title: "Getting started"}
+      - {n: 2, slug: syntax, title: "Understanding R syntax"}
+      - {n: 3, slug: data-types, title: "Data types and structures"}
+  - name: "Part II. Getting data ready"
+    chapters:
+      - {n: 4, slug: importing, title: "Importing and inspecting data"}
+      - {n: 5, slug: cleaning, title: "Data cleaning"}
+  - name: "Part III. Working with data"
+    chapters:
+      - {n: 6, slug: dplyr, title: "Data manipulation with dplyr"}
+      - {n: 7, slug: wrangling, title: "Advanced data wrangling"}
+  - name: "Part IV. Showing what you found"
+    chapters:
+      - {n: 8, slug: ggplot2, title: "Data visualization with ggplot2"}
+      - {n: 9, slug: playground, title: "Playground: the messy dataset"}

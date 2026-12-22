@@ -1,0 +1,161 @@
+R is a free language for working with data. You type an instruction, R carries it out, and the instructions you saved can be run again next week, next year, or by someone else. This chapter gets you to the point where you can run code, store a result, and stay calm when something turns red.
+
+## R and RStudio
+
+You need two free programs:
+
+1. **R** does the work. Get it from cran.r-project.org.
+2. **RStudio Desktop** is the window you work in. Get it from posit.co.
+
+Install R first, then RStudio, and from then on open only RStudio.
+
+::: {.box .analogy}
+R is the engine and RStudio is the dashboard. You could drive with only the engine, but you wouldn't want to.
+:::
+
+No laptop handy? The **Code it yourself** challenges at the end of each chapter run R inside this page.
+
+RStudio has four panes:
+
+| Pane | Where | What it's for |
+|---|---|---|
+| Script editor | top left | Writing and saving your code |
+| Console | bottom left | Where R runs code and prints answers |
+| Environment | top right | The objects you have stored |
+| Files, Plots, Help | bottom right | Your folders, graphs and help pages |
+
+If you see only three panes, open a script: **File → New File → R Script**.
+
+## Running your first code
+
+Click in the script editor, type this, and press **Ctrl + Enter** (Windows) or **Cmd + Return** (Mac):
+
+```{r}
+2 + 3
+```
+
+The `[1]` means "the first value of the answer starts here." It matters only when an answer has many values, so ignore it for now.
+
+Write code in the script, not the console. The console forgets; a script is a file you can save.
+
+### Comments
+
+Anything after `#` is a note for humans. R skips it.
+
+```{r}
+# minutes in a school week of sleep, at 8 hours a night
+8 * 60 * 5
+```
+
+::: {.box .plain}
+Write comments that say **why**, not what. `# multiply by 60` adds nothing. `# survey asked for hours, report needs minutes` saves you an hour next spring.
+:::
+
+## Storing things in objects
+
+An **object** is a value with a name. You make one with the arrow `<-`, read as "gets":
+
+```{r}
+sleep <- 7.5
+sleep
+sleep * 60
+```
+
+::: {.box .code}
+What each line does:
+
+- `sleep <- 7.5` stores 7.5 under the name `sleep`. Nothing prints, because storing isn't asking to see it.
+- `sleep` on its own prints what is stored.
+- `sleep * 60` uses the stored value. It does **not** change it.
+:::
+
+To change an object, store something new under the same name:
+
+```{r}
+sleep <- sleep + 1
+sleep
+```
+
+The keyboard shortcut for `<-` is **Alt + -** on Windows and **Option + -** on a Mac.
+
+### Naming rules
+
+- Use letters, numbers, `_` and `.`, and start with a letter.
+- No spaces: `sleep_hours`, not `sleep hours`.
+- Capitals count: `Sleep` and `sleep` are two different names.
+
+```{r, error=TRUE}
+Sleep
+```
+
+"Object not found" almost always means one of three things: a typo, the wrong capitals, or you haven't run the line that makes the object.
+
+<details class="check"><summary>After running `x <- 10` and then `x + 5`, what is stored in `x`?</summary>
+
+Still 10. `x + 5` prints 15 but stores nothing. To keep it, you would write `x <- x + 5`.
+
+</details>
+
+## Using functions
+
+A **function** is a ready-made action. You write its name, then parentheses holding what it needs:
+
+```{r}
+round(7.4567, digits = 2)
+sqrt(81)
+```
+
+The things inside the parentheses are **arguments**. `round()` takes a number and how many digits to keep. To see what any function takes, ask for its help page with a question mark: `?round`. Scroll to the **Examples** at the bottom first; they are usually the clearest part.
+
+## Packages: extra functions
+
+R comes with thousands of functions, and **packages** add more. This training uses the **tidyverse**, a family of packages for working with data. Two steps:
+
+```{r, eval=FALSE}
+install.packages("tidyverse")   # once per computer
+library(tidyverse)              # every time you open R
+```
+
+::: {.box .analogy}
+Installing is buying a book and putting it on your shelf. `library()` is taking it down to read. You buy it once, but you take it down every time you need it.
+:::
+
+When you load the tidyverse, R prints some lines about "conflicts." That is information, not an error. It tells you that two packages share a function name and which one R will use.
+
+## When it goes wrong
+
+It will, daily, for everyone who codes. R has three kinds of message:
+
+| It says | It means | What to do |
+|---|---|---|
+| **Error** | R stopped. You got no result. | Fix the line and run it again |
+| **Warning** | R finished, but something looks odd | Read it; check your result |
+| **Message** | Just telling you something | Usually nothing |
+
+Three errors you'll meet this week:
+
+```{r, error=TRUE}
+slep * 60
+```
+
+```{r, error=TRUE}
+"7.5" * 60
+```
+
+```{r, error=TRUE}
+raed.csv("survey.csv")
+```
+
+::: {.box .code}
+Translated:
+
+- `object 'slep' not found`: no object has that name. Check the spelling.
+- `non-numeric argument to binary operator`: you tried math on text. The quotation marks around `"7.5"` make it text.
+- `could not find function "raed.csv"`: a typo in a function name, or a package you haven't loaded.
+:::
+
+If the console shows `+` instead of `>`, R thinks your command isn't finished, usually because a closing `)` or `"` is missing. Press **Esc** and try again.
+
+::: {.box .remember}
+Read the error from the first line, find the name or symbol it mentions, and look there. When you're stuck, paste the whole message into a search engine. Someone has had it before you.
+:::

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Getting started — R Training for Beginners</title>
+<link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('rt-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="1">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 100" width="112" aria-hidden="true"><path d="M60 4 103 27v46L60 96 17 73V27z" fill="#459db9"/><path d="M40 40l16 12-16 12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 66h20" stroke="#ee9040" stroke-width="7" stroke-linecap="round"/></svg><span>R Training for Beginners</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part I. The language</p><ul><li class="on"><a href="../chapters/01-getting-started.html"><span class="cn">1.</span> Getting started</a></li><li><a href="../chapters/02-syntax.html"><span class="cn">2.</span> Understanding R syntax</a></li><li><a href="../chapters/03-data-types.html"><span class="cn">3.</span> Data types and structures</a></li></ul><p class="sb-part">Part II. Getting data ready</p><ul><li><a href="../chapters/04-importing.html"><span class="cn">4.</span> Importing and inspecting data</a></li><li><a href="../chapters/05-cleaning.html"><span class="cn">5.</span> Data cleaning</a></li></ul><p class="sb-part">Part III. Working with data</p><ul><li><a href="../chapters/06-dplyr.html"><span class="cn">6.</span> Data manipulation with dplyr</a></li><li><a href="../chapters/07-wrangling.html"><span class="cn">7.</span> Advanced data wrangling</a></li></ul><p class="sb-part">Part IV. Showing what you found</p><ul><li><a href="../chapters/08-ggplot2.html"><span class="cn">8.</span> Data visualization with ggplot2</a></li><li><a href="../chapters/09-playground.html"><span class="cn">9.</span> Playground: the messy dataset</a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Coding_R-Training-/blob/main/book/src/01-getting-started.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Coding_R-Training-/main/book/src/01-getting-started.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>1. Getting started<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>R is a free language for working with data. You type an instruction, R carries it out, and the instructions you saved can be run again next week, next year, or by someone else. This chapter gets you to the point where you can run code, store a result, and stay calm when something turns red.</p>
+<h2 id="r-and-rstudio"><span class="secno">1.1</span> R and RStudio<a class="hlink" href="#r-and-rstudio" aria-label="Link to this section">#</a></h2>
+<p>You need two free programs:</p>
+<ol type="1">
+<li><strong>R</strong> does the work. Get it from cran.r-project.org.</li>
+<li><strong>RStudio Desktop</strong> is the window you work in. Get it from posit.co.</li>
+</ol>
+<p>Install R first, then RStudio, and from then on open only RStudio.</p>
+<div class="box analogy">
+<p>R is the engine and RStudio is the dashboard. You could drive with only the engine, but you wouldn’t want to.</p>
+</div>
+<p>No laptop handy? The <strong>Code it yourself</strong> challenges at the end of each chapter run R inside this page.</p>
+<p>RStudio has four panes:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pane</th>
+<th>Where</th>
+<th>What it’s for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Script editor</td>
+<td>top left</td>
+<td>Writing and saving your code</td>
+</tr>
+<tr class="even">
+<td>Console</td>
+<td>bottom left</td>
+<td>Where R runs code and prints answers</td>
+</tr>
+<tr class="odd">
+<td>Environment</td>
+<td>top right</td>
+<td>The objects you have stored</td>
+</tr>
+<tr class="even">
+<td>Files, Plots, Help</td>
+<td>bottom right</td>
+<td>Your folders, graphs and help pages</td>
+</tr>
+</tbody>
+</table>
+<p>If you see only three panes, open a script: <strong>File → New File → R Script</strong>.</p>
+<h2 id="running-your-first-code"><span class="secno">1.2</span> Running your first code<a class="hlink" href="#running-your-first-code" aria-label="Link to this section">#</a></h2>
+<p>Click in the script editor, type this, and press <strong>Ctrl + Enter</strong> (Windows) or <strong>Cmd + Return</strong> (Mac):</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">+</span> <span class="dv">3</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 5</code></pre>
+<p>The <code>[1]</code> means “the first value of the answer starts here.” It matters only when an answer has many values, so ignore it for now.</p>
+<p>Write code in the script, not the console. The console forgets; a script is a file you can save.</p>
+<h3 id="comments"><span class="secno">1.2.1</span> Comments<a class="hlink" href="#comments" aria-label="Link to this section">#</a></h3>
+<p>Anything after <code>#</code> is a note for humans. R skips it.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># minutes in a school week of sleep, at 8 hours a night</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dv">8</span> <span class="sc">*</span> <span class="dv">60</span> <span class="sc">*</span> <span class="dv">5</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 2400</code></pre>
+<div class="box plain">
+<p>Write comments that say <strong>why</strong>, not what. <code># multiply by 60</code> adds nothing. <code># survey asked for hours, report needs minutes</code> saves you an hour next spring.</p>
+</div>
+<h2 id="storing-things-in-objects"><span class="secno">1.3</span> Storing things in objects<a class="hlink" href="#storing-things-in-objects" aria-label="Link to this section">#</a></h2>
+<p>An <strong>object</strong> is a value with a name. You make one with the arrow <code>&lt;-</code>, read as “gets”:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>sleep <span class="ot">&lt;-</span> <span class="fl">7.5</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>sleep</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7.5</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>sleep <span class="sc">*</span> <span class="dv">60</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 450</code></pre>
+<div class="box code">
+<p>What each line does:</p>
+<ul>
+<li><code>sleep &lt;- 7.5</code> stores 7.5 under the name <code>sleep</code>. Nothing prints, because storing isn’t asking to see it.</li>
+<li><code>sleep</code> on its own prints what is stored.</li>
+<li><code>sleep * 60</code> uses the stored value. It does <strong>not</strong> change it.</li>
+</ul>
+</div>
+<p>To change an object, store something new under the same name:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>sleep <span class="ot">&lt;-</span> sleep <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>sleep</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 8.5</code></pre>
+<p>The keyboard shortcut for <code>&lt;-</code> is <strong>Alt + -</strong> on Windows and <strong>Option + -</strong> on a Mac.</p>
+<h3 id="naming-rules"><span class="secno">1.3.1</span> Naming rules<a class="hlink" href="#naming-rules" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>Use letters, numbers, <code>_</code> and <code>.</code>, and start with a letter.</li>
+<li>No spaces: <code>sleep_hours</code>, not <code>sleep hours</code>.</li>
+<li>Capitals count: <code>Sleep</code> and <code>sleep</code> are two different names.</li>
+</ul>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>Sleep</span></code></pre></div>
+<pre class="output err"><code>Error: object &#39;Sleep&#39; not found</code></pre>
+<p>“Object not found” almost always means one of three things: a typo, the wrong capitals, or you haven’t run the line that makes the object.</p>
+<details class="check">
+<summary>
+After running <code>x &lt;- 10</code> and then <code>x + 5</code>, what is stored in <code>x</code>?
+</summary>
+<p>Still 10. <code>x + 5</code> prints 15 but stores nothing. To keep it, you would write <code>x &lt;- x + 5</code>.</p>
+</details>
+<h2 id="using-functions"><span class="secno">1.4</span> Using functions<a class="hlink" href="#using-functions" aria-label="Link to this section">#</a></h2>
+<p>A <strong>function</strong> is a ready-made action. You write its name, then parentheses holding what it needs:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fl">7.4567</span>, <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7.46</code></pre>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="dv">81</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 9</code></pre>
+<p>The things inside the parentheses are <strong>arguments</strong>. <code>round()</code> takes a number and how many digits to keep. To see what any function takes, ask for its help page with a question mark: <code>?round</code>. Scroll to the <strong>Examples</strong> at the bottom first; they are usually the clearest part.</p>
+<h2 id="packages-extra-functions"><span class="secno">1.5</span> Packages: extra functions<a class="hlink" href="#packages-extra-functions" aria-label="Link to this section">#</a></h2>
+<p>R comes with thousands of functions, and <strong>packages</strong> add more. This training uses the <strong>tidyverse</strong>, a family of packages for working with data. Two steps:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;tidyverse&quot;</span>)   <span class="co"># once per computer</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)              <span class="co"># every time you open R</span></span></code></pre></div>
+<div class="box analogy">
+<p>Installing is buying a book and putting it on your shelf. <code>library()</code> is taking it down to read. You buy it once, but you take it down every time you need it.</p>
+</div>
+<p>When you load the tidyverse, R prints some lines about “conflicts.” That is information, not an error. It tells you that two packages share a function name and which one R will use.</p>
+<h2 id="when-it-goes-wrong"><span class="secno">1.6</span> When it goes wrong<a class="hlink" href="#when-it-goes-wrong" aria-label="Link to this section">#</a></h2>
+<p>It will, daily, for everyone who codes. R has three kinds of message:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>It says</th>
+<th>It means</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Error</strong></td>
+<td>R stopped. You got no result.</td>
+<td>Fix the line and run it again</td>
+</tr>
+<tr class="even">
+<td><strong>Warning</strong></td>
+<td>R finished, but something looks odd</td>
+<td>Read it; check your result</td>
+</tr>
+<tr class="odd">
+<td><strong>Message</strong></td>
+<td>Just telling you something</td>
+<td>Usually nothing</td>
+</tr>
+</tbody>
+</table>
+<p>Three errors you’ll meet this week:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>slep <span class="sc">*</span> <span class="dv">60</span></span></code></pre></div>
+<pre class="output err"><code>Error: object &#39;slep&#39; not found</code></pre>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;7.5&quot;</span> <span class="sc">*</span> <span class="dv">60</span></span></code></pre></div>
+<pre class="output err"><code>Error in &quot;7.5&quot; * 60: non-numeric argument to binary operator</code></pre>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">raed.csv</span>(<span class="st">&quot;survey.csv&quot;</span>)</span></code></pre></div>
+<pre class="output err"><code>Error in raed.csv(&quot;survey.csv&quot;): could not find function &quot;raed.csv&quot;</code></pre>
+<div class="box code">
+<p>Translated:</p>
+<ul>
+<li><code>object 'slep' not found</code>: no object has that name. Check the spelling.</li>
+<li><code>non-numeric argument to binary operator</code>: you tried math on text. The quotation marks around <code>"7.5"</code> make it text.</li>
+<li><code>could not find function "raed.csv"</code>: a typo in a function name, or a package you haven’t loaded.</li>
+</ul>
+</div>
+<p>If the console shows <code>+</code> instead of <code>&gt;</code>, R thinks your command isn’t finished, usually because a closing <code>)</code> or <code>"</code> is missing. Press <strong>Esc</strong> and try again.</p>
+<div class="box remember">
+<p>Read the error from the first line, find the name or symbol it mentions, and look there. When you’re stuck, paste the whole message into a search engine. Someone has had it before you.</p>
+</div>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Script</dt><dd>A saved file of R code, ending in .R.</dd></div><div><dt>Console</dt><dd>Where R runs code and prints answers.</dd></div><div><dt>Object</dt><dd>A value stored under a name with <code>&lt;-</code>.</dd></div><div><dt>Function</dt><dd>A ready-made action, like <code>round()</code>.</dd></div><div><dt>Argument</dt><dd>Something you hand to a function, inside its parentheses.</dd></div><div><dt>Package</dt><dd>An add-on with extra functions. Install once, load with <code>library()</code> each session.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What is the difference between a script and the console?</summary><div>A script is a file you can save and rerun. The console runs code right away and doesn't save it for you.</div></details><details class="recall"><summary>Why does <code>x &lt;- 5</code> print nothing?</summary><div>It stores a value. Type <code>x</code> to see it.</div></details><details class="recall"><summary>How often do you run <code>install.packages()</code> and <code>library()</code>?</summary><div>Install once per computer. Load with library() every time you open R.</div></details><details class="recall"><summary>Name three causes of 'object not found.'</summary><div>A typo, wrong capitals, or not having run the line that creates it.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What does R do with everything after a <code>#<\/code>?", "o": ["Prints it", "Skips it", "Stores it"], "a": 1, "w": "It's a comment, for people to read."}, {"q": "You run <code>score &lt;- 80<\/code>, then <code>score + 10<\/code>, then <code>score<\/code>. What prints last?", "o": ["80", "90", "10"], "a": 0, "w": "score + 10 shows 90 but doesn't store it, so score is still 80."}, {"q": "R finishes your code but shows a <b>warning<\/b>. What should you do?", "o": ["Nothing, R fixed it", "Read it and check the result", "Reinstall R"], "a": 1, "w": "You got a result, but it may not be the one you wanted."}, {"q": "Which name will work for an object?", "o": ["<code>sleep hours<\/code>", "<code>2sleep<\/code>", "<code>sleep_2<\/code>"], "a": 2, "w": "No spaces, and a name can't start with a number."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Store and use", "task": "<p>Store 6.5 in an object called <code>screen_time<\/code>. Then store the same time in minutes in <code>screen_minutes<\/code>.<\/p>", "starter": "screen_time <- ___\nscreen_minutes <- screen_time * ___\nscreen_minutes\n", "hint": "There are 60 minutes in an hour.", "solution": "screen_time <- 6.5\nscreen_minutes <- screen_time * 60\nscreen_minutes\n", "check": "if (!isTRUE(all.equal(screen_time, 6.5))) 'screen_time should be 6.5.' else if (!isTRUE(all.equal(screen_minutes, 390))) 'Multiply by the number of minutes in an hour.' else TRUE", "win": "390 minutes, and you used one object to build another."}, {"title": "Fix three bugs", "task": "<p>This code has three mistakes. Find and fix them so that <code>avg<\/code> holds the average, rounded to 1 digit.<\/p>", "starter": "Total <- 15.5\nnights <- \"2\"\navg <- rond(total / nights, digits = 1)\navg\n", "hint": "Check the capital letter, the quotation marks, and the spelling of the function.", "solution": "total <- 15.5\nnights <- 2\navg <- round(total / nights, digits = 1)\navg\n", "check": "if (!exists('avg')) 'avg was not created yet.' else if (isTRUE(all.equal(avg, 7.8))) TRUE else 'avg should come out as 7.8.'", "win": "A capital letter, a pair of quotes and a typo: the three classics."}]</script></article><nav class="prev-next-area"><span></span><a class="right-next" href="../chapters/02-syntax.html"><span><small>next</small>2. Understanding R syntax</span><span class="chev">›</span></a></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#r-and-rstudio">1.1 R and RStudio</a></li><li><a href="#running-your-first-code">1.2 Running your first code</a><ul><li><a href="#comments">1.2.1 Comments</a></li></ul></li><li><a href="#storing-things-in-objects">1.3 Storing things in objects</a><ul><li><a href="#naming-rules">1.3.1 Naming rules</a></li></ul></li><li><a href="#using-functions">1.4 Using functions</a></li><li><a href="#packages-extra-functions">1.5 Packages: extra functions</a></li><li><a href="#when-it-goes-wrong">1.6 When it goes wrong</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>

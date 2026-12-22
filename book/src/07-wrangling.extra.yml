@@ -1,0 +1,95 @@
+terms:
+  - ["Join", "Combine two tables by matching a shared column."]
+  - ["Key", "The column used for matching, such as student_id."]
+  - ["Wide data", "One row per person, with repeated measures in separate columns."]
+  - ["Long data", "One row per measurement."]
+  - ["String", "A piece of text."]
+  - ["Regular expression", "A way to describe a pattern in text."]
+recall:
+  - ["Why is <code>left_join()</code> the safe default?", "It keeps every row of your main table, even those without a match."]
+  - ["What does <code>anti_join()</code> show?", "Rows in the first table with no match in the second."]
+  - ["Your table has more rows after a join. Why?", "A key matched more than one row in the other table."]
+  - ["What do <code>names_to</code> and <code>values_to</code> name?", "The new columns that hold the old column names, and their values."]
+  - ["Which function reads <code>\"03/12/2026\"</code> as March 12?", "mdy()"]
+quiz:
+  - {q: "You want every student, plus school details where available. Which join?", o: ["<code>inner_join(survey, schools)</code>", "<code>left_join(survey, schools)</code>", "<code>anti_join(survey, schools)</code>"], a: 1, w: "left_join keeps all of the first table."}
+  - {q: "Columns <code>score_2025</code> and <code>score_2026</code> should become one <code>year</code> column and one <code>score</code> column. Use…", o: ["<code>pivot_longer()</code>", "<code>pivot_wider()</code>", "<code>left_join()</code>"], a: 0, w: "The year is stuck in the column names, so go longer."}
+  - {q: "In <code>case_when()</code>, a student matches both the first and third rule. Which value do they get?", o: ["The first", "The third", "Both"], a: 0, w: "The first match wins."}
+  - {q: "What does <code>str_extract(\"Room 214\", \"\\\\d+\")</code> give?", o: ["<code>\"Room\"</code>", "<code>\"214\"</code>", "<code>\"2\"</code>"], a: 1, w: "\\\\d+ means one or more digits. The result is still text."}
+  - {q: "What does a grouped <code>mutate()</code> do that <code>summarise()</code> doesn't?", o: ["Keeps every row", "Sorts the groups", "Removes NAs"], a: 0, w: "summarise() gives one row per group."}
+challenges:
+  - title: "Join two tables"
+    task: "<p>Add the school details to every student without losing anyone. Then store the number of students who have no <code>city</code> in <code>no_city</code>.</p>"
+    starter: |
+      library(dplyr)
+      survey  <- read.csv("data/clean_survey.csv")
+      schools <- read.csv("data/schools.csv")
+
+      joined <- survey |> ___(schools, by = ___)
+      no_city <- sum(is.na(joined$___))
+      no_city
+    hint: "Keep all students: left_join(). The shared column is \"school\", in quotes."
+    solution: |
+      library(dplyr)
+      survey  <- read.csv("data/clean_survey.csv")
+      schools <- read.csv("data/schools.csv")
+
+      joined <- survey |> left_join(schools, by = "school")
+      no_city <- sum(is.na(joined$city))
+      no_city
+    check: "if (nrow(joined) != 240) 'You should still have 240 rows. Which join keeps every student?' else if (isTRUE(no_city == 7)) TRUE else 'Count the missing values in city.'"
+    win: "The 7 students are from Cedar Academy, which isn't in the schools file."
+    pkgs: [dplyr]
+    data: [clean_survey.csv, schools.csv]
+  - title: "Make it long"
+    task: "<p>Reshape <code>w</code> so there is one row per student per quiz, with columns <code>name</code>, <code>quiz</code> and <code>score</code>.</p>"
+    starter: |
+      library(tidyr)
+      w <- data.frame(name  = c("Ana", "Luis"),
+                      quiz1 = c(8, 6),
+                      quiz2 = c(9, 7))
+
+      l <- w |>
+        pivot_longer(cols = ___, names_to = ___, values_to = ___)
+      l
+    hint: "cols = c(quiz1, quiz2). The two new column names go in quotes."
+    solution: |
+      library(tidyr)
+      w <- data.frame(name  = c("Ana", "Luis"),
+                      quiz1 = c(8, 6),
+                      quiz2 = c(9, 7))
+
+      l <- w |>
+        pivot_longer(cols = c(quiz1, quiz2), names_to = "quiz", values_to = "score")
+      l
+    check: "if (!setequal(names(l), c('name', 'quiz', 'score'))) 'The columns should be name, quiz and score.' else if (nrow(l) == 4 && sum(l$score) == 30) TRUE else 'There should be 4 rows.'"
+    win: "Two rows became four, and nothing was lost."
+    pkgs: [tidyr]
+  - title: "Dates and strings"
+    task: "<p>Turn <code>when</code> into a real date, then pull the room number out of <code>note</code> as a number.</p>"
+    starter: |
+      library(dplyr)
+      library(lubridate)
+      library(stringr)
+      v <- tibble(when = c("10/05/2025", "11/20/2025"),
+                  note = c("Met in room 12", "Room 204, walk-in"))
+
+      v <- v |>
+        mutate(when = ___(when),
+               room = as.numeric(str_extract(note, ___)))
+      v
+    hint: "The dates are month/day/year. The pattern for one or more digits is \"\\\\d+\"."
+    solution: |
+      library(dplyr)
+      library(lubridate)
+      library(stringr)
+      v <- tibble(when = c("10/05/2025", "11/20/2025"),
+                  note = c("Met in room 12", "Room 204, walk-in"))
+
+      v <- v |>
+        mutate(when = mdy(when),
+               room = as.numeric(str_extract(note, "\\d+")))
+      v
+    check: "if (!inherits(v$when, 'Date')) 'when should be a date. Use mdy().' else if (!identical(format(v$when), c('2025-10-05', '2025-11-20'))) 'Check the order of month and day.' else if (isTRUE(all.equal(v$room, c(12, 204)))) TRUE else 'room should be 12 and 204.'"
+    win: "Free text became something you can sort and count."
+    pkgs: [dplyr, lubridate, stringr]

@@ -1,0 +1,97 @@
+terms:
+  - ["Missing code", "A value like -99 or N/A that stands for 'no answer.'"]
+  - ["Recode", "Change values into other values by a rule."]
+  - ["Duplicate", "A row that repeats another row, or a person who appears more than once."]
+  - ["Outlier", "A value far from the rest. It may be an error or a real, unusual case."]
+  - ["IQR", "The distance between the 25th and 75th percentiles: the spread of the middle half."]
+recall:
+  - ["In <code>rename()</code>, which comes first, the new or the old name?", "New = old."]
+  - ["Why is an unnoticed -99 dangerous?", "R treats it as a real number, so averages come out wrong with no error."]
+  - ["What happens to values that match nothing in <code>case_when()</code>?", "They become NA, unless you set .default."]
+  - ["What is the difference between <code>distinct()</code> and <code>distinct(id, .keep_all = TRUE)</code>?", "The first drops rows where every column matches. The second keeps the first row for each id."]
+  - ["Should you delete every outlier?", "No. Fix or blank the impossible ones. Keep the unusual but possible ones."]
+quiz:
+  - {q: "Which tells <code>read_csv()</code> that -99 means missing?", o: ["<code>skip = -99</code>", "<code>na = c(\"\", \"-99\")</code>", "<code>remove = -99</code>"], a: 1, w: "The na argument lists everything to read as missing."}
+  - {q: "What does <code>str_squish(\"  Sunset   Middle \")</code> give?", o: ["<code>\"SunsetMiddle\"</code>", "<code>\"Sunset Middle\"</code>", "<code>\"sunset middle\"</code>"], a: 1, w: "It trims the ends and leaves single spaces inside. It doesn't change capitals."}
+  - {q: "What does <code>parse_number(\"7 hrs\")</code> return?", o: ["7", "NA", "\"7\""], a: 0, w: "It pulls out the number and drops the rest."}
+  - {q: "A student reports 11 hours of sleep. The boxplot marks it as an outlier. What do you do?", o: ["Delete the student", "Change it to the average", "Keep it, since it's possible"], a: 2, w: "Unusual isn't the same as wrong."}
+  - {q: "Why fix ID capitals before removing duplicates?", o: ["R would see s040 and S040 as different students", "distinct() needs capitals", "It runs faster"], a: 0, w: "Text has to match exactly to count as a duplicate."}
+challenges:
+  - title: "Fix messy text"
+    task: "<p>Clean <code>city</code> so that it holds only two different values, Salinas and Marina.</p>"
+    starter: |
+      library(dplyr)
+      library(stringr)
+      d <- tibble(city = c("Salinas", " salinas", "MARINA", "Marina ", "SALINAS"))
+
+      d <- d |>
+        mutate(city = city |> ___() |> ___())
+      d |> count(city)
+    hint: "One function removes extra spaces, and the other Capitalizes Each Word."
+    solution: |
+      library(dplyr)
+      library(stringr)
+      d <- tibble(city = c("Salinas", " salinas", "MARINA", "Marina ", "SALINAS"))
+
+      d <- d |>
+        mutate(city = city |> str_squish() |> str_to_title())
+      d |> count(city)
+    check: "if (setequal(d$city, c('Salinas', 'Marina'))) TRUE else 'There are still extra spellings. Use str_squish() and str_to_title().'"
+    win: "Five spellings became two cities."
+    pkgs: [dplyr, stringr]
+  - title: "Recode with case_when()"
+    task: "<p>Make a column <code>sleep_group</code>: \"Short\" for under 7 hours, \"Enough\" for 7 or more. Missing sleep should stay NA.</p>"
+    starter: |
+      library(dplyr)
+      d <- tibble(sleep = c(5, 7, NA, 6.5, 9))
+
+      d <- d |>
+        mutate(sleep_group = case_when(
+          ___ ~ "Short",
+          ___ ~ "Enough"
+        ))
+      d
+    hint: "Each line is a question about sleep: sleep < 7, then sleep >= 7. NA matches neither, so it stays NA."
+    solution: |
+      library(dplyr)
+      d <- tibble(sleep = c(5, 7, NA, 6.5, 9))
+
+      d <- d |>
+        mutate(sleep_group = case_when(
+          sleep < 7  ~ "Short",
+          sleep >= 7 ~ "Enough"
+        ))
+      d
+    check: "if (identical(d$sleep_group, c('Short', 'Enough', NA, 'Short', 'Enough'))) TRUE else 'Check the values. 7 hours counts as Enough, and the missing one should stay NA.'"
+    win: "And the missing value stayed missing."
+    pkgs: [dplyr]
+  - title: "Numbers trapped in text"
+    task: "<p>Turn <code>minutes</code> into numbers, change the impossible value (over 1440, the minutes in a day) to NA, and find the average.</p>"
+    starter: |
+      library(dplyr)
+      library(readr)
+      d <- tibble(minutes = c("30 min", "45", "9999", "60 min"))
+
+      d <- d |>
+        mutate(
+          minutes = ___(minutes),
+          minutes = if_else(minutes > ___, NA, minutes)
+        )
+      avg <- mean(d$minutes, ___)
+      avg
+    hint: "parse_number() first. Then remember na.rm = TRUE in mean()."
+    solution: |
+      library(dplyr)
+      library(readr)
+      d <- tibble(minutes = c("30 min", "45", "9999", "60 min"))
+
+      d <- d |>
+        mutate(
+          minutes = parse_number(minutes),
+          minutes = if_else(minutes > 1440, NA, minutes)
+        )
+      avg <- mean(d$minutes, na.rm = TRUE)
+      avg
+    check: "if (!is.numeric(d$minutes)) 'minutes is still text.' else if (isTRUE(all.equal(avg, 45))) TRUE else 'The average should be 45.'"
+    win: "Convert, check the range, then calculate."
+    pkgs: [dplyr, readr]

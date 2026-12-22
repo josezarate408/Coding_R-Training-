@@ -1,0 +1,7 @@
+book/.cache/
+.Rproj.user
+.Rhistory
+.RData
+Rplots.pdf
+output/
+__pycache__/

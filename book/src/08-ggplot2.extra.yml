@@ -1,0 +1,87 @@
+terms:
+  - ["Aesthetic", "Something you can see on a graph: position, color, fill, size, shape."]
+  - ["Mapping", "Tying an aesthetic to a column, inside aes()."]
+  - ["Geom", "The shape a layer draws: points, bars, boxes."]
+  - ["Facet", "The same graph repeated for each group."]
+  - ["Theme", "The parts of the look that aren't data: fonts, background, legend position."]
+recall:
+  - ["What three parts does every ggplot need?", "Data, a mapping in aes(), and a geom."]
+  - ["When does color go inside <code>aes()</code>?", "When it depends on a column. A single fixed color goes outside."]
+  - ["What is the difference between <code>geom_bar()</code> and <code>geom_col()</code>?", "geom_bar() counts rows. geom_col() uses a number you already have."]
+  - ["Which joins ggplot layers: <code>+</code> or <code>|&gt;</code>?", "+"]
+quiz:
+  - {q: "You want all points to be blue. Which is right?", o: ["<code>geom_point(aes(color = \"blue\"))</code>", "<code>geom_point(color = \"blue\")</code>", "<code>aes(geom_point = \"blue\")</code>"], a: 1, w: "One fixed color goes outside aes()."}
+  - {q: "Which graph shows the shape of one numeric variable?", o: ["Histogram", "Bar chart", "Scatterplot"], a: 0, w: "A bar chart is for categories."}
+  - {q: "What does the line inside a boxplot's box show?", o: ["The mean", "The median", "The highest value"], a: 1, w: "Half the values are above it and half below."}
+  - {q: "You mapped <code>fill = in_program</code>, but <code>scale_color_manual()</code> does nothing. Why?", o: ["You need scale_fill_manual()", "The colors are wrong", "in_program is text"], a: 0, w: "The scale has to match the aesthetic."}
+  - {q: "What does <code>facet_wrap(~ school)</code> do?", o: ["Colors by school", "Makes one panel per school", "Filters to one school"], a: 1, w: "Read ~ as 'by.'"}
+challenges:
+  - title: "Draw a histogram"
+    task: "<p>Make a histogram of <code>gpa</code> with a bin width of 0.25. Store it in <code>p</code>.</p>"
+    starter: |
+      library(ggplot2)
+      survey <- read.csv("data/clean_survey.csv")
+
+      p <- ggplot(survey, aes(x = ___)) +
+        ___(binwidth = ___, fill = "steelblue", color = "white")
+      p
+    hint: "The geom is geom_histogram()."
+    solution: |
+      library(ggplot2)
+      survey <- read.csv("data/clean_survey.csv")
+
+      p <- ggplot(survey, aes(x = gpa)) +
+        geom_histogram(binwidth = 0.25, fill = "steelblue", color = "white")
+      p
+    check: "if (!inherits(p, 'ggplot')) 'p should be a graph.' else if (!inherits(p$layers[[1]]$geom, 'GeomBar')) 'Use geom_histogram().' else { w <- suppressWarnings(layer_data(p)); if (isTRUE(all.equal(w$xmax[1] - w$xmin[1], 0.25))) TRUE else 'Set binwidth to 0.25.' }"
+    win: "Try 0.1 and 1 to see how the story changes."
+    pkgs: [ggplot2]
+    data: clean_survey.csv
+  - title: "Boxplot by grade"
+    task: "<p>Compare <code>screen_hours</code> across grades with a boxplot, one box per grade.</p>"
+    starter: |
+      library(ggplot2)
+      survey <- read.csv("data/clean_survey.csv")
+
+      p <- ggplot(survey, aes(x = ___, y = ___)) +
+        ___()
+      p
+    hint: "grade is a number, so wrap it: factor(grade)."
+    solution: |
+      library(ggplot2)
+      survey <- read.csv("data/clean_survey.csv")
+
+      p <- ggplot(survey, aes(x = factor(grade), y = screen_hours)) +
+        geom_boxplot()
+      p
+    check: "if (!inherits(p$layers[[1]]$geom, 'GeomBoxplot')) 'Use geom_boxplot().' else if (nrow(suppressWarnings(layer_data(p))) == 3) TRUE else 'You should see 3 boxes. Try factor(grade).'"
+    win: "Three boxes. Screen time creeps up with grade."
+    pkgs: [ggplot2]
+    data: clean_survey.csv
+  - title: "Finish a graph"
+    task: "<p>Make a scatterplot of <code>sleep_hours</code> (x) and <code>stress_fall</code> (y), with one panel per <code>in_program</code> and a title.</p>"
+    starter: |
+      library(ggplot2)
+      survey <- read.csv("data/clean_survey.csv")
+
+      p <- ggplot(survey, aes(x = sleep_hours, y = stress_fall)) +
+        geom_jitter(alpha = 0.5) +
+        ___(~ ___) +
+        labs(title = ___,
+             x = "Sleep (hours)", y = "Fall stress (1 to 10)")
+      p
+    hint: "facet_wrap(~ in_program). The title goes in quotes, and should say what you see."
+    solution: |
+      library(ggplot2)
+      survey <- read.csv("data/clean_survey.csv")
+
+      p <- ggplot(survey, aes(x = sleep_hours, y = stress_fall)) +
+        geom_jitter(alpha = 0.5) +
+        facet_wrap(~ in_program) +
+        labs(title = "Students who sleep less report more stress",
+             x = "Sleep (hours)", y = "Fall stress (1 to 10)")
+      p
+    check: "if (length(unique(suppressWarnings(layer_data(p))$PANEL)) != 2) 'You should have 2 panels. Use facet_wrap(~ in_program).' else if (is.null(p$labels$title) || !nzchar(p$labels$title)) 'Add a title.' else TRUE"
+    win: "Data, mapping, geom, facets, labels: that's a complete graph."
+    pkgs: [ggplot2]
+    data: clean_survey.csv

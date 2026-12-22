@@ -1,0 +1,234 @@
+```{r setup, include=FALSE}
+suppressPackageStartupMessages(library(tidyverse))
+```
+
+Time to meet the data. It's a wellness survey from six middle schools, typed in by many different people. It's invented, and it's a mess on purpose. In this chapter you'll bring it into R and take a careful first look, without fixing anything yet.
+
+## File paths and working directories
+
+R looks for files in one folder at a time, called the **working directory**. Ask which one with:
+
+```{r, eval=FALSE}
+getwd()
+```
+
+A **file path** is the route from that folder to a file. If your working directory is `R-Training`, then the path `"data/messy_survey.csv"` means "go into the `data` folder, then open `messy_survey.csv`."
+
+| Kind of path | Looks like | Works on |
+|---|---|---|
+| Relative | `"data/messy_survey.csv"` | any computer that has the project |
+| Absolute | `"C:/Users/ana/Desktop/survey.csv"` | only Ana's computer |
+
+::: {.box .remember}
+Use an **RStudio Project** and relative paths. A project is a folder with an `.Rproj` file. Open that file and RStudio sets the working directory for you, so you never need `setwd()`.
+:::
+
+[Download this training as a zip](https://github.com/josezarate408/Coding_R-Training-/archive/refs/heads/main.zip), unzip it, and open `R-Training.Rproj`. The code below will then run as written.
+
+Use forward slashes `/` in paths, on Windows too. A backslash `\` has a special meaning inside R text.
+
+When R can't find a file, check what it can see:
+
+```{r}
+list.files("data")
+```
+
+```{r, error=TRUE}
+read_csv("data/messy_survy.csv")
+```
+
+"Does not exist in current working directory" means a typo in the name, or that you're in the wrong folder.
+
+## Installing and loading packages
+
+We need two packages. **tidyverse** is a bundle that includes `readr` for CSV files; **readxl** reads Excel files.
+
+```{r, eval=FALSE}
+install.packages(c("tidyverse", "readxl"))   # once per computer
+```
+
+```{r}
+library(tidyverse)
+library(readxl)
+```
+
+::: {.box .mistake}
+`could not find function "read_csv"` means you skipped `library(tidyverse)` this session. `there is no package called 'readxl'` means it was never installed. Put your `library()` lines at the top of every script.
+:::
+
+To use one function without loading its whole package, name both: `readxl::read_excel()`. The `::` means "from this package."
+
+## Reading a CSV file
+
+**CSV** means "comma-separated values": a plain text file with a comma between columns. Any spreadsheet program can save one.
+
+```{r}
+raw <- read_csv("data/messy_survey.csv")
+```
+
+In your console you'll also see a message listing the columns and their types. Now look at it:
+
+```{r}
+raw
+```
+
+::: {.box .code}
+What happened:
+
+- `read_csv()` opened the file, used the first row as column names, and guessed each column's type.
+- We stored the table as `raw`. Keep that name for the untouched original and never overwrite it.
+- Names with spaces, like `Student ID`, are shown with backticks. You'll rename them in Chapter 5.
+:::
+
+You may also see `read.csv()`, with a dot. It comes with R and works, but changes odd column names (`Sleep (hrs)` becomes `Sleep..hrs.`) and gives you a plain data frame. We use `read_csv()`, with an underscore.
+
+## Reading an Excel file
+
+The same survey exists as an Excel workbook. First ask what sheets it has:
+
+```{r}
+excel_sheets("data/messy_survey.xlsx")
+```
+
+Now read the first one:
+
+```{r}
+read_excel("data/messy_survey.xlsx", sheet = "Survey") |>
+  head(5)
+```
+
+That's wrong. Someone typed a title and a note above the table, so R took the title as the column name. The real header is on row 4, so skip 3 rows:
+
+```{r}
+from_excel <- read_excel("data/messy_survey.xlsx",
+                         sheet = "Survey", skip = 3)
+dim(from_excel)
+```
+
+::: {.box .worked}
+**Problem.** Read the `Schools` sheet, which has no extra rows on top.
+
+```{r}
+read_excel("data/messy_survey.xlsx", sheet = "Schools")
+```
+
+**Answer:** give the sheet name, and leave out `skip`.
+:::
+
+## Inspecting dataset dimensions
+
+How big is it?
+
+```{r}
+dim(raw)      # rows, then columns
+nrow(raw)
+ncol(raw)
+names(raw)
+```
+
+::: {.box .plain}
+**252 rows, but only 240 students took this survey.** Always compare the row count with what you expected. Those 12 extra rows are your first clue that something needs cleaning.
+:::
+
+Look at both ends, because problems like to hide at the bottom:
+
+```{r}
+head(raw, 3)
+tail(raw, 3)
+```
+
+In RStudio, `View(raw)` (capital V) opens the table like a spreadsheet, for scrolling and sorting.
+
+## Identifying variable types
+
+`glimpse()` turns the table on its side: one line per column, with its type and first values.
+
+```{r}
+glimpse(raw)
+```
+
+| Label | Type | Holds |
+|---|---|---|
+| `<chr>` | character | text |
+| `<dbl>` | double | numbers |
+| `<int>` | integer | whole numbers |
+| `<lgl>` | logical | TRUE / FALSE |
+| `<date>` | date | dates |
+| `<fct>` | factor | categories |
+
+Go down the list asking one question: **is this the type it should be?**
+
+- `Sleep (hrs)`, `screen time` and `GPA` should be numbers, and they're `<chr>`.
+- `Survey Date` should be a date, and it's `<chr>`.
+- `Stress Fall` came in as `<dbl>`, so every value in it is a number. (That doesn't mean every value is *right*.)
+
+One non-number is enough to turn a column to text. Here is what's hiding in `Sleep (hrs)`:
+
+```{r}
+raw |>
+  filter(is.na(as.numeric(`Sleep (hrs)`))) |>
+  count(`Sleep (hrs)`)
+```
+
+::: {.box .code}
+What each part does:
+
+- `as.numeric()` tries to turn each value into a number and gives `NA` when it can't.
+- `is.na()` finds those failures, and `filter()` keeps those rows.
+- `count()` lists each different value with how often it appears.
+- The backticks `` ` `` are needed because the name has a space and parentheses.
+:::
+
+So some people wrote "hrs" and others wrote "N/A."
+
+## Understanding dataset structure
+
+Three more tools, and each one shows a different kind of trouble.
+
+**`summary()` for numbers.** Look at the smallest and largest values:
+
+```{r}
+summary(raw$`Stress Fall`)
+```
+
+Stress was rated from 1 to 10. The maximum is 77. Something's wrong.
+
+**`count()` for categories.** Look for the same thing spelled several ways:
+
+```{r}
+raw |> count(School)
+```
+
+Six schools, and many more spellings. To R, `Lincoln Middle` and `lincoln middle` are different schools.
+
+**`colSums(is.na())` for missing values:**
+
+```{r}
+colSums(is.na(raw))
+```
+
+This undercounts. R sees the empty cells, and `read_csv()` treats `NA` as missing too, but it doesn't know that `-99`, `N/A` and `unknown` also mean "no answer" here.
+
+## What is one row?
+
+The most important question about any table is **what one row stands for**. Here it should be one student. Check:
+
+```{r}
+nrow(raw)
+n_distinct(raw$`Student ID`)
+```
+
+If each row were one student, those numbers would match. They don't, so some students appear twice.
+
+::: {.box .remember}
+Your first five minutes with any dataset: `dim()`, `glimpse()`, `summary()`, `count()` the categories, and ask what one row is. Write down everything odd. That list is your cleaning plan.
+:::
+
+| What we found | Fix it in Chapter 5 |
+|---|---|
+| Names with spaces and mixed capitals | Renaming variables |
+| `-99`, `N/A`, `unknown` | Missing values |
+| Six schools, many spellings | Inconsistent text |
+| Numbers stored as text | Incorrect data types |
+| More rows than students | Duplicates |
+| Stress of 77 on a 1 to 10 scale | Outliers |

@@ -1,0 +1,413 @@
+```{r setup, include=FALSE}
+suppressPackageStartupMessages(library(tidyverse))
+theme_set(theme_minimal(base_size = 16) + theme(panel.grid.minor = element_blank()))
+```
+
+Cleaning is most of the work in most projects. It isn't glamorous, but every result you report later rests on it. We'll take the messy survey from Chapter 4 and fix it one problem at a time, checking after each step.
+
+Three rules before we start:
+
+1. **Never change the original file.** Read it in, clean it in code, save the result under a new name.
+2. **Look, fix, look again.** After every step, check that it did what you meant.
+3. **Write down your decisions.** Your script is the record.
+
+```{r}
+library(tidyverse)
+raw <- read_csv("data/messy_survey.csv")
+```
+
+## Renaming variables
+
+We start here because every later step gets easier to type. Good names are lowercase, with underscores and no spaces. `rename()` takes **new name = old name**:
+
+```{r}
+survey <- raw |>
+  rename(
+    student_id    = `Student ID`,
+    student_name  = `Student Name`,
+    school        = School,
+    grade         = GRADE,
+    home_language = `Home Language`,
+    survey_date   = `Survey Date`,
+    sleep_hours   = `Sleep (hrs)`,
+    screen_hours  = `screen time`,
+    stress_fall   = `Stress Fall`,
+    stress_spring = `Stress Spring`,
+    help_seeking  = helpSeeking,
+    gpa           = GPA,
+    in_program    = `In Program?`
+  )
+names(survey)
+```
+
+`gender` was already fine, so we left it alone. Names with spaces or symbols need backticks, the key at the top left of most keyboards.
+
+::: {.box .plain}
+In a hurry? The **janitor** package has `clean_names()`, which does this to a whole table in one line. Doing it by hand lets you pick better names.
+:::
+
+## Missing values
+
+### Find the disguises
+
+People write "no answer" in many ways. In this file it's an empty cell, `N/A`, `-99` or `unknown`. R recognizes only the empty ones, so `-99` would be treated as a real number:
+
+```{r}
+mean(c(3, 4, -99))
+```
+
+An average stress of about -31 is easy to catch. One `-99` among 250 good values shifts the average by less than half a point, and you'd never notice.
+
+### Tell R what counts as missing
+
+The easiest fix is at the door. `read_csv()` has an `na` argument that lists everything to treat as missing:
+
+```{r}
+raw <- read_csv("data/messy_survey.csv",
+                na = c("", "NA", "N/A", "-99", "unknown"))
+```
+
+If the data is already loaded, `na_if()` does it one code at a time:
+
+```{r}
+na_if(c(3, 4, -99), -99)
+```
+
+We read the file again, so we apply the same names. This is the last time, and it shows why saved code beats clicking:
+
+```{r}
+new_names <- names(survey)
+survey <- raw |> set_names(new_names)
+
+colSums(is.na(survey))
+```
+
+### Decide what to do
+
+| Option | Code | Good when |
+|---|---|---|
+| Keep the NA, skip it in each calculation | `mean(x, na.rm = TRUE)` | Usually the best start |
+| Drop rows missing a key variable | `drop_na(student_id)` | The row is useless without it |
+| Drop every row with any NA | `drop_na()` | Rarely: it can throw out a lot |
+| Fill in a value | `replace_na(x, 0)` | Only when you **know** the value, such as "no visits recorded" = 0 |
+
+::: {.box .mistake}
+Don't fill missing answers with 0 or with the average just to make the NAs go away. A student who skipped the stress question doesn't have zero stress.
+:::
+
+One row has no student ID at all, and two are test entries someone made while setting up the form:
+
+```{r}
+survey |>
+  filter(is.na(student_id) | str_detect(student_id, "TEST")) |>
+  select(student_id, student_name, sleep_hours)
+
+survey <- survey |>
+  drop_na(student_id) |>
+  filter(!str_detect(student_id, "TEST"))
+nrow(survey)
+```
+
+::: {.box .code}
+What's new here:
+
+- `str_detect(student_id, "TEST")` asks "does this text contain TEST?"
+- `!` turns it around, so `filter()` keeps the rows that do **not** contain it.
+:::
+
+## Inconsistent text values
+
+To R, `"Spanish"`, `"spanish"` and `"SPANISH"` are three languages. The **stringr** functions (they all start with `str_`) fix this:
+
+| Function | Does | Turns | Into |
+|---|---|---|---|
+| `str_squish()` | removes extra spaces | `" Lincoln  Middle "` | `"Lincoln Middle"` |
+| `str_to_title()` | Capitalizes Each Word | `"lincoln middle"` | `"Lincoln Middle"` |
+| `str_to_lower()` | all lowercase | `"SPANISH"` | `"spanish"` |
+| `str_to_upper()` | all uppercase | `"s040"` | `"S040"` |
+| `str_replace()` | swaps one bit of text | `"Lincoln MS"` | `"Lincoln Middle"` |
+
+`mutate()` creates or changes a column (there's more on it in Chapter 6):
+
+```{r}
+survey <- survey |>
+  mutate(
+    student_id   = str_to_upper(student_id),
+    student_name = student_name |> str_squish() |> str_to_title(),
+    school       = school |> str_squish() |> str_to_title()
+  )
+
+survey |> count(school)
+```
+
+Better. Two problems are left: "Ms" for "Middle," and "Oceanview" as one word.
+
+```{r}
+survey <- survey |>
+  mutate(
+    school = school |>
+      str_replace(" Ms$", " Middle") |>
+      str_replace("Oceanview", "Ocean View")
+  )
+
+survey |> count(school)
+```
+
+Six schools, as there should be. The `$` in `" Ms$"` means "at the end of the text," so a school called "Ms Rivera Academy" would be left alone.
+
+## Recoding values
+
+**Recoding** means changing values into other values by a rule. `case_when()` reads like a list of if-then sentences:
+
+```{r}
+survey |> count(gender)
+
+survey <- survey |>
+  mutate(
+    gender = case_when(
+      str_to_lower(gender) %in% c("girl", "f", "female") ~ "Girl",
+      str_to_lower(gender) %in% c("boy", "m", "male")    ~ "Boy",
+      str_to_lower(gender) %in% c("nonbinary", "non-binary", "nb") ~ "Nonbinary"
+    )
+  )
+
+survey |> count(gender)
+```
+
+::: {.box .code}
+How to read it:
+
+- Left of `~` is a question. Right of `~` is the value to use when the answer is `TRUE`.
+- R goes from top to bottom and stops at the first match.
+- Anything that matches no line becomes `NA`. Use `.default = gender` to keep the original value instead.
+- `str_to_lower()` means we don't have to list `Girl`, `girl` and `GIRL` separately.
+:::
+
+Language and program membership get the same treatment:
+
+```{r}
+survey <- survey |>
+  mutate(
+    home_language = str_to_title(home_language),
+    home_language = case_when(
+      home_language == "Spansh" ~ "Spanish",
+      home_language == "Eng"    ~ "English",
+      .default = home_language
+    ),
+    in_program = case_when(
+      str_to_lower(in_program) %in% c("yes", "y") ~ "Yes",
+      str_to_lower(in_program) %in% c("no", "n")  ~ "No"
+    )
+  )
+
+survey |> count(home_language)
+survey |> count(in_program)
+```
+
+::: {.box .mistake}
+After every recode, count again and compare the number of `NA`s with before. If it went up, a spelling slipped past your list.
+:::
+
+## Incorrect data types
+
+`parse_number()` pulls the number out of text, which is just what "7 hrs" needs:
+
+```{r}
+parse_number(c("7 hrs", "6.5 hours", "Grade 8", "7th"))
+```
+
+It can't read words. "seven" becomes `NA`, with a warning. So we handle that one first:
+
+```{r}
+survey |> count(grade)
+
+survey <- survey |>
+  mutate(
+    grade       = str_replace(grade, "seven", "7"),
+    grade       = parse_number(grade),
+    sleep_hours = parse_number(sleep_hours)
+  )
+
+survey |> count(grade)
+```
+
+Dates came in three styles. `parse_date_time()` from **lubridate** (part of the tidyverse) tries the orders you list: `"ymd"` is year-month-day, `"mdy"` is month-day-year.
+
+```{r}
+raw$`Survey Date`[c(1, 2, 7)]
+
+survey <- survey |>
+  mutate(
+    survey_date = parse_date_time(survey_date, orders = c("ymd", "mdy")),
+    survey_date = as_date(survey_date)
+  )
+range(survey$survey_date)
+```
+
+All in March 2026, as they should be. Chapter 7 says more about dates.
+
+Check the types now:
+
+```{r}
+glimpse(survey)
+```
+
+`screen_hours`, `gpa` and the others turned into numbers on their own once `-99` and `N/A` were read as missing. Many type problems are missing-value problems in disguise.
+
+## Duplicate observations
+
+We have more rows than students. There are two kinds of duplicate, and they need different fixes.
+
+**Exact copies**, where every column matches. `distinct()` keeps one of each:
+
+```{r}
+nrow(survey)
+survey <- survey |> distinct()
+nrow(survey)
+```
+
+**The same student with different answers.** Find them by counting IDs:
+
+```{r}
+twice <- survey |> count(student_id) |> filter(n > 1)
+twice
+
+survey |>
+  filter(student_id %in% twice$student_id) |>
+  arrange(student_id, survey_date) |>
+  select(student_id, survey_date, stress_spring, help_seeking)
+```
+
+These students took the survey twice, a week apart. R can't tell you which one to keep. You need a rule, decided before you look at the results. Ours: **keep the most recent**.
+
+```{r}
+survey <- survey |>
+  arrange(student_id, desc(survey_date)) |>
+  distinct(student_id, .keep_all = TRUE)
+
+nrow(survey)
+n_distinct(survey$student_id)
+```
+
+::: {.box .code}
+What each part does:
+
+- `arrange()` sorts by student, newest date first (`desc()` means descending).
+- `distinct(student_id, ...)` keeps the **first** row for each student, which is now the newest.
+- `.keep_all = TRUE` keeps the other columns too. Without it, you'd be left with only `student_id`.
+:::
+
+240 rows, 240 students. That's one row per student at last.
+
+::: {.box .remember}
+Order matters. We fixed the IDs' capital letters and the dates **before** looking for duplicates. Otherwise `s040` and `S040` would have looked like two students.
+:::
+
+## Identifying and handling outliers
+
+An **outlier** is a value far from the rest. There are two kinds, and mixing them up is a serious mistake:
+
+- **Impossible**: 75 hours of sleep in a night. That's an error.
+- **Unusual but possible**: 11 hours of sleep. That's a person.
+
+### Find them
+
+A summary shows the ends; a boxplot shows the points:
+
+```{r}
+survey |>
+  select(sleep_hours, screen_hours, stress_fall, gpa) |>
+  summary()
+```
+
+```{r box-raw, fig.height=3, fig.cap="Sleep hours before the fix. Three points sit far from everyone else."}
+ggplot(survey, aes(x = sleep_hours)) +
+  geom_boxplot(fill = "#459db9", alpha = 0.5) +
+  labs(x = "Hours of sleep per night", y = NULL) +
+  theme(axis.text.y = element_blank())
+```
+
+(The warning about removed rows is ggplot2 telling you it left out the missing values. That's expected.)
+
+### Fix the impossible ones
+
+Use what you know about each variable. Sleep can't pass 24 hours. Stress was rated 1 to 10. GPA goes from 0 to 4.
+
+```{r}
+survey |>
+  filter(sleep_hours > 24 | screen_hours > 24 |
+           stress_fall > 10 | gpa > 4) |>
+  select(student_id, sleep_hours, screen_hours, stress_fall, gpa)
+```
+
+Was 75 meant to be 7.5? Probably. But that's a guess, and unless you can check the paper form, the honest choice is `NA`:
+
+```{r}
+survey <- survey |>
+  mutate(
+    sleep_hours  = if_else(sleep_hours > 24, NA, sleep_hours),
+    screen_hours = if_else(screen_hours > 24, NA, screen_hours),
+    stress_fall  = if_else(stress_fall > 10, NA, stress_fall),
+    gpa          = if_else(gpa > 4, NA, gpa)
+  )
+summary(survey$sleep_hours)
+```
+
+`if_else(question, value if yes, value if no)`: when sleep is over 24, use `NA`; otherwise keep it.
+
+### Flag the unusual ones
+
+A common rule: a value is unusual if it's more than 1.5 × IQR beyond the middle half of the data. The **IQR** is the distance between the 25th and 75th percentiles. It's the same rule a boxplot uses to draw its dots.
+
+```{r}
+q1  <- quantile(survey$sleep_hours, 0.25, na.rm = TRUE)
+q3  <- quantile(survey$sleep_hours, 0.75, na.rm = TRUE)
+iqr <- q3 - q1
+
+survey |>
+  filter(sleep_hours < q1 - 1.5 * iqr |
+           sleep_hours > q3 + 1.5 * iqr) |>
+  select(student_id, sleep_hours, stress_fall)
+```
+
+::: {.box .mistake}
+The rule says "look here," not "delete this." These are possible amounts of sleep, so the students stay in. Removing real people because they're unusual changes your results and can hide the very students you care about most.
+:::
+
+## Save and check
+
+```{r, eval=FALSE}
+write_csv(survey, "data/my_clean_survey.csv")
+```
+
+Is it right? The answer key is in `clean_survey.csv`. Compare:
+
+```{r}
+key <- read_csv("data/clean_survey.csv")
+all.equal(as.data.frame(survey), as.data.frame(key))
+```
+
+```{r keycheck, include=FALSE}
+stopifnot(isTRUE(all.equal(as.data.frame(survey), as.data.frame(key))))
+```
+
+`TRUE`: every value matches. With real data there's no key, so finish with checks like these. Each stays silent if it's true and stops with an error if it isn't:
+
+```{r}
+stopifnot(
+  n_distinct(survey$student_id) == nrow(survey),
+  all(survey$grade %in% 6:8),
+  all(survey$sleep_hours <= 24, na.rm = TRUE),
+  n_distinct(survey$school) == 6
+)
+```
+
+| Problem | Tool |
+|---|---|
+| Bad names | `rename()` |
+| Missing codes | `na =` in `read_csv()`, `na_if()` |
+| Messy text | `str_squish()`, `str_to_title()`, `str_replace()` |
+| Recoding | `case_when()`, `if_else()` |
+| Wrong type | `parse_number()`, `parse_date_time()` |
+| Duplicates | `distinct()` |
+| Impossible values | `filter()` to find, `if_else()` to fix |

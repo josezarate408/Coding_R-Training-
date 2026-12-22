@@ -1,0 +1,98 @@
+terms:
+  - ["Verb", "A dplyr function that does one thing to a table."]
+  - ["select() / filter()", "Pick columns / pick rows."]
+  - ["arrange() / mutate()", "Sort rows / make or change columns."]
+  - ["group_by() + summarise()", "One summary row for each group."]
+  - ["across()", "Do the same thing to several columns."]
+  - ["n()", "The number of rows in the current group."]
+recall:
+  - ["Which verb is for rows and which for columns: filter, select?", "filter() is for rows, select() for columns."]
+  - ["What does <code>group_by()</code> do on its own?", "It marks the groups. You see the effect in the next verb."]
+  - ["What two things does <code>across()</code> need?", "Which columns, and what to do to each one."]
+  - ["Does <code>survey |&gt; mutate(x = 1)</code> change survey?", "No. You'd have to store it: survey &lt;- survey |&gt; ..."]
+quiz:
+  - {q: "Which keeps only students in 7th grade?", o: ["<code>select(grade == 7)</code>", "<code>filter(grade = 7)</code>", "<code>filter(grade == 7)</code>"], a: 2, w: "filter() for rows, and == to ask a question."}
+  - {q: "How do you sort GPA from highest to lowest?", o: ["<code>arrange(gpa)</code>", "<code>arrange(desc(gpa))</code>", "<code>desc(arrange(gpa))</code>"], a: 1, w: "desc() goes inside arrange(), around the column."}
+  - {q: "There are 3 grades and 2 program groups. How many rows does <code>group_by(grade, in_program) |&gt; summarise(n = n())</code> give?", o: ["2", "3", "6"], a: 2, w: "One for each combination that exists: 3 × 2."}
+  - {q: "<code>survey |&gt; filter(sleep_hours &lt; 7)</code>: what happens to students with missing sleep?", o: ["They are kept", "They are dropped", "R stops with an error"], a: 1, w: "NA is not TRUE, so filter() leaves them out."}
+  - {q: "What does <code>across(where(is.numeric), round)</code> do inside mutate()?", o: ["Rounds every number column", "Keeps only number columns", "Turns text into numbers"], a: 0, w: "where(is.numeric) picks the columns, and round is done to each."}
+challenges:
+  - title: "Filter, select, arrange"
+    task: "<p>Find 6th graders whose GPA is above 3.5. Keep only <code>student_id</code> and <code>gpa</code>, with the highest GPA first.</p>"
+    starter: |
+      library(dplyr)
+      survey <- read.csv("data/clean_survey.csv")
+
+      top <- survey |>
+        filter(___, ___) |>
+        select(___) |>
+        arrange(___)
+      head(top)
+    hint: "Two conditions with a comma between them: grade == 6, gpa > 3.5. Sort with desc()."
+    solution: |
+      library(dplyr)
+      survey <- read.csv("data/clean_survey.csv")
+
+      top <- survey |>
+        filter(grade == 6, gpa > 3.5) |>
+        select(student_id, gpa) |>
+        arrange(desc(gpa))
+      head(top)
+    check: "ok <- subset(survey, grade == 6 & gpa > 3.5); if (!identical(names(top), c('student_id', 'gpa'))) 'Keep only student_id and gpa.' else if (nrow(top) != nrow(ok)) 'Check your two conditions.' else if (is.unsorted(-top$gpa)) 'Sort from highest to lowest with desc().' else TRUE"
+    win: "Three verbs, one clear answer."
+    pkgs: [dplyr]
+    data: clean_survey.csv
+  - title: "Summarise by group"
+    task: "<p>For each school, find the number of students (<code>students</code>) and the average sleep (<code>avg_sleep</code>). Put the school with the least sleep first.</p>"
+    starter: |
+      library(dplyr)
+      survey <- read.csv("data/clean_survey.csv")
+
+      by_school <- survey |>
+        group_by(___) |>
+        summarise(
+          students  = ___,
+          avg_sleep = ___
+        ) |>
+        arrange(___)
+      by_school
+    hint: "n() counts rows. mean() needs na.rm = TRUE because some sleep values are missing."
+    solution: |
+      library(dplyr)
+      survey <- read.csv("data/clean_survey.csv")
+
+      by_school <- survey |>
+        group_by(school) |>
+        summarise(
+          students  = n(),
+          avg_sleep = mean(sleep_hours, na.rm = TRUE)
+        ) |>
+        arrange(avg_sleep)
+      by_school
+    check: "if (nrow(by_school) != 6) 'There should be one row per school.' else if (anyNA(by_school$avg_sleep)) 'You have NAs. Add na.rm = TRUE.' else if (is.unsorted(by_school$avg_sleep)) 'Sort by avg_sleep, lowest first.' else if (sum(by_school$students) == 240) TRUE else 'students should count the rows in each school.'"
+    win: "This pattern, group then summarise, is the one you'll use most."
+    pkgs: [dplyr]
+    data: clean_survey.csv
+  - title: "Many columns with across()"
+    task: "<p>For each grade, get the average of every column whose name starts with <code>stress</code>.</p>"
+    starter: |
+      library(dplyr)
+      survey <- read.csv("data/clean_survey.csv")
+
+      stress_means <- survey |>
+        group_by(grade) |>
+        summarise(across(___, \(x) ___))
+      stress_means
+    hint: "Columns: starts_with(\"stress\"). Function: mean(x, na.rm = TRUE)."
+    solution: |
+      library(dplyr)
+      survey <- read.csv("data/clean_survey.csv")
+
+      stress_means <- survey |>
+        group_by(grade) |>
+        summarise(across(starts_with("stress"), \(x) mean(x, na.rm = TRUE)))
+      stress_means
+    check: "if (!setequal(names(stress_means), c('grade', 'stress_fall', 'stress_spring'))) 'You should have grade plus the two stress columns.' else if (anyNA(stress_means)) 'You have NAs. Add na.rm = TRUE.' else if (nrow(stress_means) == 3) TRUE else 'There should be one row per grade.'"
+    win: "It would work the same with 2 columns or 200."
+    pkgs: [dplyr]
+    data: clean_survey.csv

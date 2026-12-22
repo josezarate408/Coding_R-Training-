@@ -1,0 +1,26 @@
+challenges:
+  - title: "Open sandbox"
+    task: "<p>The messy survey is loaded as <code>raw</code>. Try anything you like. Nothing here is graded, and <b>Reset</b> brings the starting code back.</p>"
+    starter: |
+      library(readr)
+      library(dplyr)
+      library(stringr)
+      library(ggplot2)
+      raw <- read_csv("data/messy_survey.csv", show_col_types = FALSE)
+
+      raw |> count(GRADE)
+    hint: "Try raw |> count(`Home Language`), or summary(raw$`Stress Fall`)."
+    solution: |
+      library(readr)
+      library(dplyr)
+      library(stringr)
+      library(ggplot2)
+      raw <- read_csv("data/messy_survey.csv", show_col_types = FALSE)
+
+      raw |>
+        mutate(school = str_to_title(str_squish(School))) |>
+        count(school, sort = TRUE)
+    check: "TRUE"
+    win: "It ran. Change something and run it again."
+    pkgs: [readr, dplyr, stringr, ggplot2]
+    data: messy_survey.csv

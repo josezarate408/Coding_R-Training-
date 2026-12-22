@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Data manipulation with dplyr — R Training for Beginners</title>
+<link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('rt-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="6">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 100" width="112" aria-hidden="true"><path d="M60 4 103 27v46L60 96 17 73V27z" fill="#459db9"/><path d="M40 40l16 12-16 12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 66h20" stroke="#ee9040" stroke-width="7" stroke-linecap="round"/></svg><span>R Training for Beginners</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part I. The language</p><ul><li><a href="../chapters/01-getting-started.html"><span class="cn">1.</span> Getting started</a></li><li><a href="../chapters/02-syntax.html"><span class="cn">2.</span> Understanding R syntax</a></li><li><a href="../chapters/03-data-types.html"><span class="cn">3.</span> Data types and structures</a></li></ul><p class="sb-part">Part II. Getting data ready</p><ul><li><a href="../chapters/04-importing.html"><span class="cn">4.</span> Importing and inspecting data</a></li><li><a href="../chapters/05-cleaning.html"><span class="cn">5.</span> Data cleaning</a></li></ul><p class="sb-part">Part III. Working with data</p><ul><li class="on"><a href="../chapters/06-dplyr.html"><span class="cn">6.</span> Data manipulation with dplyr</a></li><li><a href="../chapters/07-wrangling.html"><span class="cn">7.</span> Advanced data wrangling</a></li></ul><p class="sb-part">Part IV. Showing what you found</p><ul><li><a href="../chapters/08-ggplot2.html"><span class="cn">8.</span> Data visualization with ggplot2</a></li><li><a href="../chapters/09-playground.html"><span class="cn">9.</span> Playground: the messy dataset</a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Coding_R-Training-/blob/main/book/src/06-dplyr.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Coding_R-Training-/main/book/src/06-dplyr.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>6. Data manipulation with dplyr<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p><strong>dplyr</strong> (“dee-ply-er”) is the tidyverse package for working with tables. Its functions are called <strong>verbs</strong> because each one does what its name says. Six verbs, joined with pipes, cover most of what you’ll do with a dataset.</p>
+<p>We’ll use the clean survey from here on:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/clean_survey.csv&quot;</span>)</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>Verb</th>
+<th>What it does</th>
+<th>Works on</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>select()</code></td>
+<td>picks columns</td>
+<td>columns</td>
+</tr>
+<tr class="even">
+<td><code>filter()</code></td>
+<td>picks rows</td>
+<td>rows</td>
+</tr>
+<tr class="odd">
+<td><code>arrange()</code></td>
+<td>sorts rows</td>
+<td>rows</td>
+</tr>
+<tr class="even">
+<td><code>mutate()</code></td>
+<td>makes or changes columns</td>
+<td>columns</td>
+</tr>
+<tr class="odd">
+<td><code>group_by()</code></td>
+<td>splits into groups</td>
+<td>rows</td>
+</tr>
+<tr class="even">
+<td><code>summarise()</code></td>
+<td>boils many rows down to one</td>
+<td>rows</td>
+</tr>
+</tbody>
+</table>
+<p>Every verb takes a table first and gives a table back. That’s why they fit together with pipes. None of them changes <code>survey</code> unless you store the result.</p>
+<h2 id="select-pick-columns"><span class="secno">6.1</span> <code>select()</code>: pick columns<a class="hlink" href="#select-pick-columns" aria-label="Link to this section">#</a></h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, grade, sleep_hours) <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">4</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 4 × 3
+  student_id grade sleep_hours
+  &lt;chr&gt;      &lt;dbl&gt;       &lt;dbl&gt;
+1 S001           8         7.5
+2 S002           6         7  
+3 S003           7         6  
+4 S004           7         6.5</code></pre>
+<p>You can also leave columns out, or pick them by a pattern:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span>student_name, <span class="sc">-</span>survey_date) <span class="sc">|&gt;</span> <span class="fu">names</span>()</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> [1] &quot;student_id&quot;    &quot;school&quot;        &quot;grade&quot;        
+ [4] &quot;gender&quot;        &quot;home_language&quot; &quot;sleep_hours&quot;  
+ [7] &quot;screen_hours&quot;  &quot;stress_fall&quot;   &quot;stress_spring&quot;
+[10] &quot;help_seeking&quot;  &quot;gpa&quot;           &quot;in_program&quot;   </code></pre>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">select</span>(student_id, <span class="fu">starts_with</span>(<span class="st">&quot;stress&quot;</span>)) <span class="sc">|&gt;</span> <span class="fu">names</span>()</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] &quot;student_id&quot;    &quot;stress_fall&quot;   &quot;stress_spring&quot;</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="fu">where</span>(is.numeric)) <span class="sc">|&gt;</span> <span class="fu">names</span>()</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] &quot;grade&quot;         &quot;sleep_hours&quot;   &quot;screen_hours&quot; 
+[4] &quot;stress_fall&quot;   &quot;stress_spring&quot; &quot;help_seeking&quot; 
+[7] &quot;gpa&quot;          </code></pre>
+<div class="box code">
+<p>Useful helpers:</p>
+<ul>
+<li><code>-name</code> drops a column.</li>
+<li><code>starts_with()</code>, <code>ends_with()</code>, <code>contains()</code> match names.</li>
+<li><code>where(is.numeric)</code> picks every column of a type.</li>
+<li><code>grade:sleep_hours</code> takes everything from one column through another.</li>
+</ul>
+</div>
+<h2 id="filter-pick-rows"><span class="secno">6.2</span> <code>filter()</code>: pick rows<a class="hlink" href="#filter-pick-rows" aria-label="Link to this section">#</a></h2>
+<p><code>filter()</code> keeps the rows where your question is <code>TRUE</code>. Everything from Chapter 2 about <code>==</code>, <code>&amp;</code> and <code>|</code> works here:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(grade <span class="sc">==</span> <span class="dv">8</span>, sleep_hours <span class="sc">&lt;</span> <span class="dv">6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, grade, sleep_hours, stress_fall)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 3 × 4
+  student_id grade sleep_hours stress_fall
+  &lt;chr&gt;      &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;
+1 S007           8         5.5           9
+2 S046           8         5.5           6
+3 S209           8         5.5           8</code></pre>
+<p>A comma between conditions means <strong>and</strong>. For “or,” use <code>|</code> or <code>%in%</code>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(home_language <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Tagalog&quot;</span>, <span class="st">&quot;Vietnamese&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nrow</span>()</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 31</code></pre>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">between</span>(gpa, <span class="fl">3.5</span>, <span class="dv">4</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nrow</span>()</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 54</code></pre>
+<div class="box mistake">
+<p><code>filter()</code> drops rows where the answer is <code>NA</code>. A student with missing sleep is in neither <code>sleep_hours &lt; 7</code> nor <code>sleep_hours &gt;= 7</code>. To see them, ask for them: <code>filter(is.na(sleep_hours))</code>.</p>
+</div>
+<div class="box plain">
+<p><code>filter()</code> is for rows and <code>select()</code> is for columns. If you mix them up, try this: you <strong>filter</strong> people and <strong>select</strong> questions.</p>
+</div>
+<h2 id="arrange-sort-rows"><span class="secno">6.3</span> <code>arrange()</code>: sort rows<a class="hlink" href="#arrange-sort-rows" aria-label="Link to this section">#</a></h2>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(stress_fall), sleep_hours) <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, stress_fall, sleep_hours) <span class="sc">|&gt;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">5</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 5 × 3
+  student_id stress_fall sleep_hours
+  &lt;chr&gt;            &lt;dbl&gt;       &lt;dbl&gt;
+1 S003                10         6  
+2 S115                10         6.5
+3 S067                10         7  
+4 S019                10         7.5
+5 S035                10         8  </code></pre>
+<p>Sorting goes from low to high unless you use <code>desc()</code>. With two columns, the second breaks ties in the first. <code>NA</code>s always go last.</p>
+<h2 id="mutate-make-columns"><span class="secno">6.4</span> <code>mutate()</code>: make columns<a class="hlink" href="#mutate-make-columns" aria-label="Link to this section">#</a></h2>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">stress_change =</span> stress_spring <span class="sc">-</span> stress_fall,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">short_sleep   =</span> sleep_hours <span class="sc">&lt;</span> <span class="dv">7</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, stress_fall, stress_spring,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>         stress_change, short_sleep) <span class="sc">|&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">4</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 4 × 5
+  student_id stress_fall stress_spring stress_change
+  &lt;chr&gt;            &lt;dbl&gt;         &lt;dbl&gt;         &lt;dbl&gt;
+1 S001                 7             6            -1
+2 S002                 6             6             0
+3 S003                10             8            -2
+4 S004                 9            NA            NA
+# ℹ 1 more variable: short_sleep &lt;lgl&gt;</code></pre>
+<p>The new columns go on the end. You can use a new column right away, even in the next line of the same <code>mutate()</code>. If you give an existing name, it replaces that column.</p>
+<p>We’ll need <code>stress_change</code> again, so let’s store it this time:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">stress_change =</span> stress_spring <span class="sc">-</span> stress_fall)</span></code></pre></div>
+<p>A negative change means stress went <strong>down</strong> from fall to spring.</p>
+<h2 id="group_by-and-summarise"><span class="secno">6.5</span> <code>group_by()</code> and <code>summarise()</code><a class="hlink" href="#group_by-and-summarise" aria-label="Link to this section">#</a></h2>
+<p><code>summarise()</code> boils a whole table down to one row:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">students   =</span> <span class="fu">n</span>(),</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_sleep =</span> <span class="fu">mean</span>(sleep_hours, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_sleep   =</span> <span class="fu">sd</span>(sleep_hours, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 1 × 3
+  students mean_sleep sd_sleep
+     &lt;int&gt;      &lt;dbl&gt;    &lt;dbl&gt;
+1      240       7.61    0.990</code></pre>
+<p>Put <code>group_by()</code> before it and you get one row <strong>per group</strong>:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(grade) <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">students    =</span> <span class="fu">n</span>(),</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_sleep  =</span> <span class="fu">mean</span>(sleep_hours, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_stress =</span> <span class="fu">mean</span>(stress_fall, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 3 × 4
+  grade students mean_sleep mean_stress
+  &lt;dbl&gt;    &lt;int&gt;      &lt;dbl&gt;       &lt;dbl&gt;
+1     6       76       7.79        5.91
+2     7       86       7.62        6.28
+3     8       78       7.42        6.42</code></pre>
+<div class="box analogy">
+<p><code>group_by()</code> sorts index cards into piles. <code>summarise()</code> writes one summary card for each pile. On its own, <code>group_by()</code> seems to do nothing, because all it does is make the piles.</p>
+</div>
+<p>Group by two things to get every combination:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(grade, in_program) <span class="sc">|&gt;</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_change =</span> <span class="fu">mean</span>(stress_change, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 6 × 3
+  grade in_program mean_change
+  &lt;dbl&gt; &lt;chr&gt;            &lt;dbl&gt;
+1     6 No               0.366
+2     6 Yes             -1.65 
+3     7 No              -0.171
+4     7 Yes             -1.67 
+5     8 No               0.132
+6     8 Yes             -1.53 </code></pre>
+<p><code>.groups = "drop"</code> takes the piles apart when you’re done, so they don’t surprise you in the next step.</p>
+<p>Two shortcuts: <code>count(school)</code> is <code>group_by()</code> plus <code>summarise(n = n())</code>, and <code>.by</code> does the grouping inside one verb:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_gpa =</span> <span class="fu">mean</span>(gpa, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.by =</span> grade)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 3 × 2
+  grade mean_gpa
+  &lt;dbl&gt;    &lt;dbl&gt;
+1     8     3.02
+2     6     3.12
+3     7     3.03</code></pre>
+<div class="box mistake">
+<p>Forgot <code>na.rm = TRUE</code>? You’ll get <code>NA</code> for every group with a missing value. Before you add it, ask how many values are missing, and report that too: <code>sum(is.na(sleep_hours))</code>.</p>
+</div>
+<h2 id="across-many-columns-at-once"><span class="secno">6.6</span> <code>across()</code>: many columns at once<a class="hlink" href="#across-many-columns-at-once" aria-label="Link to this section">#</a></h2>
+<p>The average of five columns would take five nearly identical lines. <code>across()</code> does it in one:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(in_program) <span class="sc">|&gt;</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(sleep_hours, stress_fall, stress_spring),</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    \(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  ))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 4
+  in_program sleep_hours stress_fall stress_spring
+  &lt;chr&gt;            &lt;dbl&gt;       &lt;dbl&gt;         &lt;dbl&gt;
+1 No                7.68        6.14          6.24
+2 Yes               7.54        6.29          4.66</code></pre>
+<div class="box code">
+<p><code>across()</code> has two parts:</p>
+<ul>
+<li><strong>Which columns?</strong> <code>c(sleep_hours, ...)</code>, or a helper such as <code>starts_with("stress")</code> or <code>where(is.numeric)</code>.</li>
+<li><strong>What to do to each?</strong> <code>\(x) mean(x, na.rm = TRUE)</code> is a small function with no name. Read it as “take a column, call it x, and give back its mean.” Older code writes it as <code>~ mean(.x, na.rm = TRUE)</code>.</li>
+</ul>
+</div>
+<p>It works in <code>mutate()</code> too. To round every stress and GPA column:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(<span class="fu">starts_with</span>(<span class="st">&quot;stress&quot;</span>), gpa), round)) <span class="sc">|&gt;</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, <span class="fu">starts_with</span>(<span class="st">&quot;stress&quot;</span>), gpa) <span class="sc">|&gt;</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 3 × 5
+  student_id stress_fall stress_spring stress_change   gpa
+  &lt;chr&gt;            &lt;dbl&gt;         &lt;dbl&gt;         &lt;dbl&gt; &lt;dbl&gt;
+1 S001                 7             6            -1     3
+2 S002                 6             6             0     3
+3 S003                10             8            -2     2</code></pre>
+<p>For more than one summary, hand it a named list:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(sleep_hours, gpa),</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">mean =</span> \(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">miss =</span> \(x) <span class="fu">sum</span>(<span class="fu">is.na</span>(x)))</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  ))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 1 × 4
+  sleep_hours_mean sleep_hours_miss gpa_mean gpa_miss
+             &lt;dbl&gt;            &lt;int&gt;    &lt;dbl&gt;    &lt;int&gt;
+1             7.61               12     3.06        8</code></pre>
+<p>The new names are the column name plus the summary name.</p>
+<h2 id="combining-multiple-functions"><span class="secno">6.7</span> Combining multiple functions<a class="hlink" href="#combining-multiple-functions" aria-label="Link to this section">#</a></h2>
+<p>Now put the verbs together to answer a question.</p>
+<div class="box worked">
+<p><strong>Problem.</strong> Among students with high fall stress (7 or more), did stress drop more for those in the wellness program? Show it by grade.</p>
+<p>Say it in English first: take the survey, and then keep high-stress students, and then group by grade and program, and then find the size and average change of each group, and then sort.</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(stress_fall <span class="sc">&gt;=</span> <span class="dv">7</span>) <span class="sc">|&gt;</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(grade, in_program) <span class="sc">|&gt;</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">students    =</span> <span class="fu">n</span>(),</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_change =</span> <span class="fu">round</span>(<span class="fu">mean</span>(stress_change, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="dv">2</span>),</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups     =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(grade, in_program)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 6 × 4
+  grade in_program students mean_change
+  &lt;dbl&gt; &lt;chr&gt;         &lt;int&gt;       &lt;dbl&gt;
+1     6 No               15        0.14
+2     6 Yes              12       -1.33
+3     7 No               18       -0.06
+4     7 Yes              21       -1.44
+5     8 No               20        0.32
+6     8 Yes              19       -1.29</code></pre>
+<p><strong>Answer:</strong> in every grade, stress fell more among program members. Each line of the plan became one verb.</p>
+</div>
+<p>That’s a pattern in the data, not proof the program works. Students chose whether to join, so the two groups may have been different to begin with. (This dataset is also invented!)</p>
+<div class="box fun">
+<p>Build a pipe one line at a time. Run it after each line and look at the result. When something breaks, you’ll know which line did it.</p>
+</div>
+<details class="check">
+<summary>
+What’s wrong with this? <code>survey |&gt; summarise(m = mean(gpa, na.rm = TRUE)) |&gt; filter(grade == 8)</code>
+</summary>
+<p>After <code>summarise()</code>, the table has only one column, <code>m</code>. There’s no <code>grade</code> left to filter on. Filter first, then summarise.</p>
+</details>
+<div class="box remember">
+<p>A good default order is <code>filter()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>arrange()</code>. Pick the rows, build what you need, group, summarise, then sort for the reader.</p>
+</div>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Verb</dt><dd>A dplyr function that does one thing to a table.</dd></div><div><dt>select() / filter()</dt><dd>Pick columns / pick rows.</dd></div><div><dt>arrange() / mutate()</dt><dd>Sort rows / make or change columns.</dd></div><div><dt>group_by() + summarise()</dt><dd>One summary row for each group.</dd></div><div><dt>across()</dt><dd>Do the same thing to several columns.</dd></div><div><dt>n()</dt><dd>The number of rows in the current group.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Which verb is for rows and which for columns: filter, select?</summary><div>filter() is for rows, select() for columns.</div></details><details class="recall"><summary>What does <code>group_by()</code> do on its own?</summary><div>It marks the groups. You see the effect in the next verb.</div></details><details class="recall"><summary>What two things does <code>across()</code> need?</summary><div>Which columns, and what to do to each one.</div></details><details class="recall"><summary>Does <code>survey |&gt; mutate(x = 1)</code> change survey?</summary><div>No. You'd have to store it: survey &lt;- survey |&gt; ...</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Which keeps only students in 7th grade?", "o": ["<code>select(grade == 7)<\/code>", "<code>filter(grade = 7)<\/code>", "<code>filter(grade == 7)<\/code>"], "a": 2, "w": "filter() for rows, and == to ask a question."}, {"q": "How do you sort GPA from highest to lowest?", "o": ["<code>arrange(gpa)<\/code>", "<code>arrange(desc(gpa))<\/code>", "<code>desc(arrange(gpa))<\/code>"], "a": 1, "w": "desc() goes inside arrange(), around the column."}, {"q": "There are 3 grades and 2 program groups. How many rows does <code>group_by(grade, in_program) |&gt; summarise(n = n())<\/code> give?", "o": ["2", "3", "6"], "a": 2, "w": "One for each combination that exists: 3 \u00d7 2."}, {"q": "<code>survey |&gt; filter(sleep_hours &lt; 7)<\/code>: what happens to students with missing sleep?", "o": ["They are kept", "They are dropped", "R stops with an error"], "a": 1, "w": "NA is not TRUE, so filter() leaves them out."}, {"q": "What does <code>across(where(is.numeric), round)<\/code> do inside mutate()?", "o": ["Rounds every number column", "Keeps only number columns", "Turns text into numbers"], "a": 0, "w": "where(is.numeric) picks the columns, and round is done to each."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Filter, select, arrange", "task": "<p>Find 6th graders whose GPA is above 3.5. Keep only <code>student_id<\/code> and <code>gpa<\/code>, with the highest GPA first.<\/p>", "starter": "library(dplyr)\nsurvey <- read.csv(\"data/clean_survey.csv\")\n\ntop <- survey |>\n  filter(___, ___) |>\n  select(___) |>\n  arrange(___)\nhead(top)\n", "hint": "Two conditions with a comma between them: grade == 6, gpa > 3.5. Sort with desc().", "solution": "library(dplyr)\nsurvey <- read.csv(\"data/clean_survey.csv\")\n\ntop <- survey |>\n  filter(grade == 6, gpa > 3.5) |>\n  select(student_id, gpa) |>\n  arrange(desc(gpa))\nhead(top)\n", "check": "ok <- subset(survey, grade == 6 & gpa > 3.5); if (!identical(names(top), c('student_id', 'gpa'))) 'Keep only student_id and gpa.' else if (nrow(top) != nrow(ok)) 'Check your two conditions.' else if (is.unsorted(-top$gpa)) 'Sort from highest to lowest with desc().' else TRUE", "win": "Three verbs, one clear answer.", "pkgs": ["dplyr"], "data": "clean_survey.csv"}, {"title": "Summarise by group", "task": "<p>For each school, find the number of students (<code>students<\/code>) and the average sleep (<code>avg_sleep<\/code>). Put the school with the least sleep first.<\/p>", "starter": "library(dplyr)\nsurvey <- read.csv(\"data/clean_survey.csv\")\n\nby_school <- survey |>\n  group_by(___) |>\n  summarise(\n    students  = ___,\n    avg_sleep = ___\n  ) |>\n  arrange(___)\nby_school\n", "hint": "n() counts rows. mean() needs na.rm = TRUE because some sleep values are missing.", "solution": "library(dplyr)\nsurvey <- read.csv(\"data/clean_survey.csv\")\n\nby_school <- survey |>\n  group_by(school) |>\n  summarise(\n    students  = n(),\n    avg_sleep = mean(sleep_hours, na.rm = TRUE)\n  ) |>\n  arrange(avg_sleep)\nby_school\n", "check": "if (nrow(by_school) != 6) 'There should be one row per school.' else if (anyNA(by_school$avg_sleep)) 'You have NAs. Add na.rm = TRUE.' else if (is.unsorted(by_school$avg_sleep)) 'Sort by avg_sleep, lowest first.' else if (sum(by_school$students) == 240) TRUE else 'students should count the rows in each school.'", "win": "This pattern, group then summarise, is the one you'll use most.", "pkgs": ["dplyr"], "data": "clean_survey.csv"}, {"title": "Many columns with across()", "task": "<p>For each grade, get the average of every column whose name starts with <code>stress<\/code>.<\/p>", "starter": "library(dplyr)\nsurvey <- read.csv(\"data/clean_survey.csv\")\n\nstress_means <- survey |>\n  group_by(grade) |>\n  summarise(across(___, \\(x) ___))\nstress_means\n", "hint": "Columns: starts_with(\"stress\"). Function: mean(x, na.rm = TRUE).", "solution": "library(dplyr)\nsurvey <- read.csv(\"data/clean_survey.csv\")\n\nstress_means <- survey |>\n  group_by(grade) |>\n  summarise(across(starts_with(\"stress\"), \\(x) mean(x, na.rm = TRUE)))\nstress_means\n", "check": "if (!setequal(names(stress_means), c('grade', 'stress_fall', 'stress_spring'))) 'You should have grade plus the two stress columns.' else if (anyNA(stress_means)) 'You have NAs. Add na.rm = TRUE.' else if (nrow(stress_means) == 3) TRUE else 'There should be one row per grade.'", "win": "It would work the same with 2 columns or 200.", "pkgs": ["dplyr"], "data": "clean_survey.csv"}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/05-cleaning.html"><span class="chev">‹</span><span><small>previous</small>5. Data cleaning</span></a><a class="right-next" href="../chapters/07-wrangling.html"><span><small>next</small>7. Advanced data wrangling</span><span class="chev">›</span></a></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#select-pick-columns">6.1 select(): pick columns</a></li><li><a href="#filter-pick-rows">6.2 filter(): pick rows</a></li><li><a href="#arrange-sort-rows">6.3 arrange(): sort rows</a></li><li><a href="#mutate-make-columns">6.4 mutate(): make columns</a></li><li><a href="#group_by-and-summarise">6.5 group_by() and summarise()</a></li><li><a href="#across-many-columns-at-once">6.6 across(): many columns at once</a></li><li><a href="#combining-multiple-functions">6.7 Combining multiple functions</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>
