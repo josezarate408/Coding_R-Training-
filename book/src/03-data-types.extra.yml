@@ -5,24 +5,27 @@ terms:
   - ["Factor", "Categories with a fixed set of levels in an order you choose."]
   - ["List", "A collection that can hold different types and lengths."]
   - ["Data frame / tibble", "A table: each column is a vector."]
-  - ["Subsetting", "Pulling out part of an object with [ ], [[ ]] or $."]
+  - ["Subsetting", "Pulling out part of an object, with filter(), select() and pull(), or with [ ] and $."]
 recall:
   - ["What type is <code>\"42\"</code>?", "Character. The quotes make it text."]
   - ["What happens to <code>c(1, 2, \"three\")</code>?", "All three become text, because a vector holds one type."]
   - ["Why does <code>mean()</code> sometimes return NA?", "At least one value is missing. Add na.rm = TRUE."]
   - ["When would you use a factor rather than text?", "When categories have a meaningful order, or a fixed set of allowed values."]
-  - ["What goes before and after the comma in <code>df[ , ]</code>?", "Rows before, columns after."]
+  - ["Which functions get one column, rows by a condition, and columns by name?", "pull(), filter() and select()."]
+  - ["What goes before and after the comma in <code>students[ , ]</code>?", "Rows before, columns after."]
 quiz:
   - {q: "What is <code>class(\"TRUE\")</code>?", o: ["logical", "character", "numeric"], a: 1, w: "It's in quotes, so it's text."}
   - {q: "How do you find the missing values in <code>x</code>?", o: ["<code>x == NA</code>", "<code>is.na(x)</code>", "<code>x = NA</code>"], a: 1, w: "== NA always gives NA. The third one would overwrite x!"}
   - {q: "Which structure can hold a name, a number and a whole vector together?", o: ["Vector", "Matrix", "List"], a: 2, w: "Lists can mix types and lengths."}
-  - {q: "What does <code>df[3, ]</code> return?", o: ["Row 3", "Column 3", "The third value"], a: 0, w: "Rows go before the comma. Blank after it means all columns."}
+  - {q: "What does <code>students[3, ]</code> return?", o: ["Row 3", "Column 3", "The third value"], a: 0, w: "Rows go before the comma. Blank after it means all columns."}
   - {q: "A tibble shows <code>&lt;chr&gt;</code> under <code>sleep_hours</code>. What does it tell you?", o: ["Sleep is stored as text", "Sleep is correct", "Sleep has no missing values"], a: 0, w: "Something in that column isn't a clean number. You'll fix this in Chapter 5."}
 challenges:
   - title: "Build a table"
-    task: "<p>Make a data frame called <code>club</code> with two columns: <code>name</code> (Kai, Nina, Samir) and <code>visits</code> (4, 0, 2). Then get the average of <code>visits</code>.</p>"
+    task: "<p>Make a tibble called <code>club</code> with two columns: <code>name</code> (Kai, Nina, Samir) and <code>visits</code> (4, 0, 2). Then get the average of <code>visits</code>.</p>"
     starter: |
-      club <- data.frame(
+      library(tidyverse)
+
+      club <- tibble(
         name   = ___,
         visits = ___
       )
@@ -30,7 +33,9 @@ challenges:
       avg
     hint: "Each column is a vector, so use c(). Names need quotes; numbers don't. Use $ to get a column."
     solution: |
-      club <- data.frame(
+      library(tidyverse)
+
+      club <- tibble(
         name   = c("Kai", "Nina", "Samir"),
         visits = c(4, 0, 2)
       )
@@ -39,26 +44,34 @@ challenges:
     check: "if (!is.numeric(club$visits)) 'visits should be numbers, without quotes.' else if (nrow(club) != 3) 'club should have 3 rows.' else if (isTRUE(all.equal(avg, 2))) TRUE else 'avg should be 2.'"
     win: "You built a dataset from scratch."
   - title: "Pick the right rows"
-    task: "<p>From <code>df</code>, keep the rows where stress is above 6, with only the columns <code>name</code> and <code>stress</code>.</p>"
+    task: "<p>From <code>students</code>, keep the rows where stress is above 6, with only the columns <code>name</code> and <code>stress</code>.</p>"
     starter: |
-      df <- data.frame(
+      library(tidyverse)
+
+      students <- tibble(
         name   = c("Ana", "Luis", "Mei", "Omar"),
         grade  = c(7, 8, 6, 7),
         stress = c(4, 9, 7, 5)
       )
-      high <- df[___, ___]
+      high <- students |>
+        ___(stress > 6) |>
+        ___(name, stress)
       high
-    hint: "Rows: df$stress > 6. Columns: c(\"name\", \"stress\")."
+    hint: "One function keeps rows by a condition, and the other picks columns by name."
     solution: |
-      df <- data.frame(
+      library(tidyverse)
+
+      students <- tibble(
         name   = c("Ana", "Luis", "Mei", "Omar"),
         grade  = c(7, 8, 6, 7),
         stress = c(4, 9, 7, 5)
       )
-      high <- df[df$stress > 6, c("name", "stress")]
+      high <- students |>
+        filter(stress > 6) |>
+        select(name, stress)
       high
     check: "if (!identical(names(high), c('name', 'stress'))) 'Keep only name and stress.' else if (identical(as.character(high$name), c('Luis', 'Mei'))) TRUE else 'The rows should be Luis and Mei.'"
-    win: "Rows before the comma, columns after."
+    win: "filter() for rows, select() for columns."
   - title: "Put categories in order"
     task: "<p>Turn <code>size</code> into a factor called <code>size_f</code> with the order small, medium, large. Then count it.</p>"
     starter: |

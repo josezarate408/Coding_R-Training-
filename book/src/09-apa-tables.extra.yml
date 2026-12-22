@@ -1,0 +1,78 @@
+terms:
+  - ["Descriptive statistics", "Numbers that summarise a variable, such as n, M and SD."]
+  - ["n / N", "The number of people in a group / in the whole sample."]
+  - ["Table note", "Text under the table, starting with an italic <i>Note.</i>"]
+  - ["flextable", "The package that styles tables and saves them to Word."]
+  - ["Title Case", "Capitals on the major words, as in Stress and Sleep by Grade."]
+recall:
+  - ["Where do the table number and title go, and how do they look?", "Above the table, on the left, on separate lines. Number in bold, title in italic Title Case."]
+  - ["Which lines does an APA table have?", "Top, under the headings, and bottom. No vertical lines."]
+  - ["When do you drop the zero before the decimal point?", "When the value can't be above 1, such as p and r."]
+  - ["Why format the decimals last?", "sprintf() turns numbers into text, and you can't do math on text."]
+  - ["Why use <code>sprintf(\"%.2f\", x)</code> and not <code>round(x, 2)</code>?", "It keeps ending zeros, so 6.20 stays 6.20."]
+quiz:
+  - {q: "Which is right for a <i>p</i> value of 0.0000312?", o: ["<i>p</i> = .000", "<i>p</i> &lt; .001", "<i>p</i> = 0.0000312"], a: 1, w: "It's never exactly zero, and nobody needs seven decimals."}
+  - {q: "Which title is in APA style?", o: ["<b>Sleep And Stress By Grade</b>", "<i>Sleep and Stress by Grade</i>", "<i>sleep and stress by grade</i>"], a: 1, w: "Italic, with capitals on the major words. Short words like 'and' and 'by' stay lowercase."}
+  - {q: "An <i>SD</i> of 0.99: how do you write it?", o: ["0.99", ".99", "1"], a: 0, w: "A standard deviation can be above 1, so keep the zero."}
+  - {q: "What does <code>pivot_longer()</code> do for a descriptives table?", o: ["Makes it wider for Word", "Stacks the measures so each can become a row", "Adds the borders"], a: 1, w: "Then .by = Measure gives one row for each."}
+  - {q: "Where do you explain that GPA means grade point average?", o: ["In the title", "In the note", "Nowhere"], a: 1, w: "Abbreviations go in the general note under the table."}
+challenges:
+  - title: "Numbers for a descriptives table"
+    task: "<p>Make <code>desc</code> with one row per grade and three columns of statistics for <code>gpa</code>: <code>n</code>, <code>M</code> and <code>SD</code>. Leave out missing GPAs.</p>"
+    starter: |
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
+
+      desc <- survey |>
+        ___(gpa) |>
+        summarise(n = ___, M = ___, SD = ___, .by = grade) |>
+        arrange(grade)
+      desc
+    hint: "drop_na() removes the missing ones. Then n(), mean(gpa) and sd(gpa)."
+    solution: |
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
+
+      desc <- survey |>
+        drop_na(gpa) |>
+        summarise(n = n(), M = mean(gpa), SD = sd(gpa), .by = grade) |>
+        arrange(grade)
+      desc
+    check: "if (!identical(names(desc), c('grade', 'n', 'M', 'SD'))) 'The columns should be grade, n, M and SD.' else if (sum(desc$n) != 232) 'n should count only students with a GPA. Drop the missing ones first.' else if (anyNA(desc)) 'There are NAs left.' else TRUE"
+    win: "That's the body of an APA table."
+  - title: "Two decimals, always"
+    task: "<p>Turn <code>M</code> and <code>SD</code> into text with exactly two decimals.</p>"
+    starter: |
+      library(tidyverse)
+      d <- tibble(Grade = c(6, 7), M = c(3.1, 3.0349), SD = c(0.5, 0.5712))
+
+      d <- d |>
+        mutate(across(c(M, SD), \(x) ___))
+      d
+    hint: "sprintf(\"%.2f\", x)"
+    solution: |
+      library(tidyverse)
+      d <- tibble(Grade = c(6, 7), M = c(3.1, 3.0349), SD = c(0.5, 0.5712))
+
+      d <- d |>
+        mutate(across(c(M, SD), \(x) sprintf("%.2f", x)))
+      d
+    check: "if (identical(d$M, c('3.10', '3.03')) && identical(d$SD, c('0.50', '0.57'))) TRUE else 'M should be 3.10 and 3.03, and SD 0.50 and 0.57.'"
+    win: "3.10, not 3.1. The columns line up now."
+  - title: "Format p values"
+    task: "<p>Make <code>p_apa</code>: \"&lt; .001\" for tiny values, and otherwise three decimals with no leading zero.</p>"
+    starter: |
+      library(tidyverse)
+      p <- c(0.0452, 0.00002, 0.3)
+
+      p_apa <- if_else(p < ___, ___, str_remove(sprintf("%.3f", p), ___))
+      p_apa
+    hint: "The pattern \"^0\" means a zero at the start."
+    solution: |
+      library(tidyverse)
+      p <- c(0.0452, 0.00002, 0.3)
+
+      p_apa <- if_else(p < .001, "< .001", str_remove(sprintf("%.3f", p), "^0"))
+      p_apa
+    check: "if (identical(p_apa, c('.045', '< .001', '.300'))) TRUE else 'You should get .045, < .001 and .300.'"
+    win: "Ready for any results table."

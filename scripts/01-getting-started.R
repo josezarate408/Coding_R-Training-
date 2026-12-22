@@ -37,6 +37,11 @@ sqrt(81)
 # install.packages("tidyverse")   # once per computer
 # library(tidyverse)              # every time you open R
 
+# The packages in this training -----------------------------------------
+
+# install.packages(c("tidyverse", "readxl", "janitor",
+#                    "skimr", "flextable"))
+
 # When it goes wrong ----------------------------------------------------
 
 # This one stops with an error on purpose. Remove the # to try it.

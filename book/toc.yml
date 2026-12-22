@@ -3,18 +3,19 @@ subtitle: "Learn R by doing, from your first line of code to a finished graph, w
 parts:
   - name: "Part I. The language"
     chapters:
-      - {n: 1, slug: getting-started, title: "Getting started"}
-      - {n: 2, slug: syntax, title: "Understanding R syntax"}
-      - {n: 3, slug: data-types, title: "Data types and structures"}
+      - {n: 1, slug: getting-started, title: "Getting started", goals: ["run a line of R and store the result", "load a package", "read an error without panicking"]}
+      - {n: 2, slug: syntax, title: "Understanding R syntax", goals: ["tell ( ), [ ] and { } apart", "ask R yes-or-no questions", "read a pipe out loud as a sentence"]}
+      - {n: 3, slug: data-types, title: "Data types and structures", goals: ["say what type a value is", "build a tibble", "pull out just the rows and columns you want"]}
   - name: "Part II. Getting data ready"
     chapters:
-      - {n: 4, slug: importing, title: "Importing and inspecting data"}
-      - {n: 5, slug: cleaning, title: "Data cleaning"}
+      - {n: 4, slug: importing, title: "Importing and inspecting data", goals: ["open CSV and Excel files", "size up a new dataset in five minutes", "spot trouble before it reaches your results"]}
+      - {n: 5, slug: cleaning, title: "Data cleaning", goals: ["turn 252 messy rows into 240 clean ones", "fix names, text, types, dates and duplicates", "tell an error from an unusual student"]}
   - name: "Part III. Working with data"
     chapters:
-      - {n: 6, slug: dplyr, title: "Data manipulation with dplyr"}
-      - {n: 7, slug: wrangling, title: "Advanced data wrangling"}
+      - {n: 6, slug: dplyr, title: "Data manipulation with dplyr", goals: ["answer real questions with six verbs", "summarise by group", "change many columns at once"]}
+      - {n: 7, slug: wrangling, title: "Advanced data wrangling", goals: ["combine tables without losing students", "switch between wide and long", "work with dates and text"]}
   - name: "Part IV. Showing what you found"
     chapters:
-      - {n: 8, slug: ggplot2, title: "Data visualization with ggplot2"}
-      - {n: 9, slug: playground, title: "Playground: the messy dataset"}
+      - {n: 8, slug: ggplot2, title: "Data visualization with ggplot2", goals: ["pick the right graph for the question", "build it layer by layer", "polish and save it"]}
+      - {n: 9, slug: apa-tables, title: "Making APA tables", goals: ["name every part of an APA table", "go from raw data to a table with tidyverse and flextable", "save it to Word, ready for your paper"]}
+      - {n: 10, slug: playground, title: "Playground: the messy dataset", goals: ["clean a messy dataset on your own", "check your work against a key"]}

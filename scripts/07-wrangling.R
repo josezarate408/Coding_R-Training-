@@ -175,28 +175,26 @@ survey_plus |>
 # Remove the # signs, fill in each ___, and run it. Solutions are on the website.
 
 # 1. Join two tables: Add the school details to every student without losing anyone. Then store the number of students who have no city in no_city.
-# library(dplyr)
-# survey  <- read.csv("data/clean_survey.csv")
-# schools <- read.csv("data/schools.csv")
+# library(tidyverse)
+# survey  <- read_csv("data/clean_survey.csv")
+# schools <- read_csv("data/schools.csv")
 #
 # joined <- survey |> ___(schools, by = ___)
 # no_city <- sum(is.na(joined$___))
 # no_city
 
 # 2. Make it long: Reshape w so there is one row per student per quiz, with columns name, quiz and score.
-# library(tidyr)
-# w <- data.frame(name  = c("Ana", "Luis"),
-#                 quiz1 = c(8, 6),
-#                 quiz2 = c(9, 7))
+# library(tidyverse)
+# w <- tibble(name  = c("Ana", "Luis"),
+#             quiz1 = c(8, 6),
+#             quiz2 = c(9, 7))
 #
 # l <- w |>
 #   pivot_longer(cols = ___, names_to = ___, values_to = ___)
 # l
 
 # 3. Dates and strings: Turn when into a real date, then pull the room number out of note as a number.
-# library(dplyr)
-# library(lubridate)
-# library(stringr)
+# library(tidyverse)
 # v <- tibble(when = c("10/05/2025", "11/20/2025"),
 #             note = c("Met in room 12", "Room 204, walk-in"))
 #

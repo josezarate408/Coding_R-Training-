@@ -4,6 +4,11 @@ suppressPackageStartupMessages(library(tidyverse))
 
 Time to meet the data. It's a wellness survey from six middle schools, typed in by many different people. It's invented, and it's a mess on purpose. In this chapter you'll bring it into R and take a careful first look, without fixing anything yet.
 
+Here's a small taste. Can you spot the trouble before R does?
+
+<div class="lab" data-lab="detective"></div>
+
+
 ## File paths and working directories
 
 R looks for files in one folder at a time, called the **working directory**. Ask which one with:
@@ -11,6 +16,10 @@ R looks for files in one folder at a time, called the **working directory**. Ask
 ```{r, eval=FALSE}
 getwd()
 ```
+
+::: {.box .code}
+"Get working directory." The parentheses are empty because it needs nothing from you.
+:::
 
 A **file path** is the route from that folder to a file. If your working directory is `R-Training`, then the path `"data/messy_survey.csv"` means "go into the `data` folder, then open `messy_survey.csv`."
 
@@ -33,6 +42,10 @@ When R can't find a file, check what it can see:
 list.files("data")
 ```
 
+::: {.box .code}
+Lists every file in the folder called `data`. Copy names from here to avoid typos.
+:::
+
 ```{r, error=TRUE}
 read_csv("data/messy_survy.csv")
 ```
@@ -41,16 +54,25 @@ read_csv("data/messy_survy.csv")
 
 ## Installing and loading packages
 
-We need two packages. **tidyverse** is a bundle that includes `readr` for CSV files; **readxl** reads Excel files.
+We need the **tidyverse**, whose readr package reads CSV files, and **readxl** for Excel files. **janitor** and **skimr** are two small helpers that many R users add to every project.
 
 ```{r, eval=FALSE}
-install.packages(c("tidyverse", "readxl"))   # once per computer
+# once per computer
+install.packages(c("tidyverse", "readxl", "janitor", "skimr"))
 ```
+
+::: {.box .code}
+`c()` holds the four package names, so one command installs them all.
+:::
 
 ```{r}
 library(tidyverse)
 library(readxl)
 ```
+
+::: {.box .code}
+Loads both packages for this session. readxl is installed with the tidyverse, but you have to load it yourself.
+:::
 
 ::: {.box .mistake}
 `could not find function "read_csv"` means you skipped `library(tidyverse)` this session. `there is no package called 'readxl'` means it was never installed. Put your `library()` lines at the top of every script.
@@ -90,12 +112,21 @@ The same survey exists as an Excel workbook. First ask what sheets it has:
 excel_sheets("data/messy_survey.xlsx")
 ```
 
+::: {.box .code}
+Lists the names of the sheets (the tabs at the bottom in Excel).
+:::
+
 Now read the first one:
 
 ```{r}
 read_excel("data/messy_survey.xlsx", sheet = "Survey") |>
   head(5)
 ```
+
+::: {.box .code}
+- `sheet = "Survey"` picks the tab to read.
+- `|> head(5)` shows only the first five rows.
+:::
 
 That's wrong. Someone typed a title and a note above the table, so R took the title as the column name. The real header is on row 4, so skip 3 rows:
 
@@ -105,12 +136,19 @@ from_excel <- read_excel("data/messy_survey.xlsx",
 dim(from_excel)
 ```
 
+::: {.box .code}
+- `skip = 3` ignores the first three rows, so the fourth becomes the column names.
+- `dim()` confirms the size: 252 rows and 14 columns.
+:::
+
 ::: {.box .worked}
 **Problem.** Read the `Schools` sheet, which has no extra rows on top.
 
 ```{r}
 read_excel("data/messy_survey.xlsx", sheet = "Schools")
 ```
+
+**The code:** the file first, then which sheet. There's no `skip`, because this sheet's names are already on row 1.
 
 **Answer:** give the sheet name, and leave out `skip`.
 :::
@@ -126,6 +164,10 @@ ncol(raw)
 names(raw)
 ```
 
+::: {.box .code}
+`dim()` gives both numbers. `nrow()` and `ncol()` give one each, and `names()` lists the columns.
+:::
+
 ::: {.box .plain}
 **252 rows, but only 240 students took this survey.** Always compare the row count with what you expected. Those 12 extra rows are your first clue that something needs cleaning.
 :::
@@ -136,6 +178,10 @@ Look at both ends, because problems like to hide at the bottom:
 head(raw, 3)
 tail(raw, 3)
 ```
+
+::: {.box .code}
+`head(raw, 3)` shows the first 3 rows and `tail(raw, 3)` the last 3. Without a number, you get 6.
+:::
 
 In RStudio, `View(raw)` (capital V) opens the table like a spreadsheet, for scrolling and sorting.
 
@@ -166,16 +212,15 @@ One non-number is enough to turn a column to text. Here is what's hiding in `Sle
 
 ```{r}
 raw |>
-  filter(is.na(as.numeric(`Sleep (hrs)`))) |>
-  count(`Sleep (hrs)`)
+  count(`Sleep (hrs)`) |>
+  filter(str_detect(`Sleep (hrs)`, "[A-Za-z]"))
 ```
 
 ::: {.box .code}
 What each part does:
 
-- `as.numeric()` tries to turn each value into a number and gives `NA` when it can't.
-- `is.na()` finds those failures, and `filter()` keeps those rows.
 - `count()` lists each different value with how often it appears.
+- `str_detect(..., "[A-Za-z]")` asks "is there a letter in it?" and `filter()` keeps the ones that say yes.
 - The backticks `` ` `` are needed because the name has a space and parentheses.
 :::
 
@@ -183,15 +228,26 @@ So some people wrote "hrs" and others wrote "N/A."
 
 ## Understanding dataset structure
 
-Three more tools, and each one shows a different kind of trouble.
+Three more looks, and each one shows a different kind of trouble.
 
-**`summary()` for numbers.** Look at the smallest and largest values:
+**The smallest and largest numbers.** `summarise()` boils a column down to the numbers you ask for:
 
 ```{r}
-summary(raw$`Stress Fall`)
+raw |>
+  summarise(
+    lowest  = min(`Stress Fall`, na.rm = TRUE),
+    average = mean(`Stress Fall`, na.rm = TRUE),
+    highest = max(`Stress Fall`, na.rm = TRUE)
+  )
 ```
 
-Stress was rated from 1 to 10. The maximum is 77. Something's wrong.
+::: {.box .code}
+- `summarise()` makes a new, one-row table. Each line inside is one column: a name you choose, `=`, and what to calculate.
+- `min()`, `mean()` and `max()` find the smallest, average and largest value.
+- The backticks are there because `Stress Fall` has a space in it.
+:::
+
+Stress was rated from 1 to 10. The highest is 77. Something's wrong.
 
 **`count()` for categories.** Look for the same thing spelled several ways:
 
@@ -199,29 +255,62 @@ Stress was rated from 1 to 10. The maximum is 77. Something's wrong.
 raw |> count(School)
 ```
 
+::: {.box .code}
+One row for each different spelling. `n` is how many times it appears.
+:::
+
 Six schools, and many more spellings. To R, `Lincoln Middle` and `lincoln middle` are different schools.
 
-**`colSums(is.na())` for missing values:**
+**Missing values in every column.** `across(everything(), ...)` does the same thing to each column, here counting the `NA`s:
 
 ```{r}
-colSums(is.na(raw))
+raw |>
+  summarise(across(everything(), \(x) sum(is.na(x)))) |>
+  glimpse()
 ```
 
+::: {.box .code}
+- `everything()` means every column.
+- `is.na(x)` marks the missing values as `TRUE`, and `sum()` counts them.
+- `glimpse()` turns the wide result on its side so it's easy to read.
+:::
+
+Don't worry about the `\(x)` part yet. Chapter 6 explains it. For now, it's a recipe you can reuse.
+
 This undercounts. R sees the empty cells, and `read_csv()` treats `NA` as missing too, but it doesn't know that `-99`, `N/A` and `unknown` also mean "no answer" here.
+
+### Everything at once with skimr
+
+`skim()` gives you types, missing values, averages and tiny histograms in one go. The output is wide, so try it in RStudio:
+
+```{r, eval=FALSE}
+library(skimr)
+skim(raw)
+```
+
+::: {.box .code}
+`skim()` takes the whole table and reports on every column, with text and numbers in separate sections.
+:::
 
 ## What is one row?
 
 The most important question about any table is **what one row stands for**. Here it should be one student. Check:
 
 ```{r}
-nrow(raw)
-n_distinct(raw$`Student ID`)
+raw |>
+  summarise(rows     = n(),
+            students = n_distinct(`Student ID`))
 ```
+
+::: {.box .code}
+- `n()` counts the rows.
+- `n_distinct()` counts how many **different** IDs there are.
+:::
 
 If each row were one student, those numbers would match. They don't, so some students appear twice.
 
 ::: {.box .remember}
-Your first five minutes with any dataset: `dim()`, `glimpse()`, `summary()`, `count()` the categories, and ask what one row is. Write down everything odd. That list is your cleaning plan.
+Your first five minutes with any dataset: `dim()`, `glimpse()`, `summarise()` the numbers, `count()` the categories, and ask what one row is. Write down everything odd. That list is your cleaning plan.
 :::
 
 | What we found | Fix it in Chapter 5 |

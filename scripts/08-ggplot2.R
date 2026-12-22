@@ -123,24 +123,24 @@ p
 # Remove the # signs, fill in each ___, and run it. Solutions are on the website.
 
 # 1. Draw a histogram: Make a histogram of gpa with a bin width of 0.25. Store it in p.
-# library(ggplot2)
-# survey <- read.csv("data/clean_survey.csv")
+# library(tidyverse)
+# survey <- read_csv("data/clean_survey.csv")
 #
 # p <- ggplot(survey, aes(x = ___)) +
 #   ___(binwidth = ___, fill = "steelblue", color = "white")
 # p
 
 # 2. Boxplot by grade: Compare screen_hours across grades with a boxplot, one box per grade.
-# library(ggplot2)
-# survey <- read.csv("data/clean_survey.csv")
+# library(tidyverse)
+# survey <- read_csv("data/clean_survey.csv")
 #
 # p <- ggplot(survey, aes(x = ___, y = ___)) +
 #   ___()
 # p
 
 # 3. Finish a graph: Make a scatterplot of sleep_hours (x) and stress_fall (y), with one panel per in_program and a title.
-# library(ggplot2)
-# survey <- read.csv("data/clean_survey.csv")
+# library(tidyverse)
+# survey <- read_csv("data/clean_survey.csv")
 #
 # p <- ggplot(survey, aes(x = sleep_hours, y = stress_fall)) +
 #   geom_jitter(alpha = 0.5) +

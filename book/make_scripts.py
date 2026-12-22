@@ -23,7 +23,7 @@ for f in sorted(glob.glob(f'{B}/src/*.Rmd')):
         h = re.match(r'(#{2,3}) (.*)', l)
         if h: o += ['', bar(h.group(2).replace('`', '')), '']
     ex = yaml.safe_load(open(f[:-4] + '.extra.yml')).get('challenges') or []
-    if ex and n < 9:
+    if ex and n < 10:
         o += ['', bar('Your turn'), '', '# Remove the # signs, fill in each ___, and run it. Solutions are on the website.', '']
         for k, c in enumerate(ex, 1):
             o += [f'# {k}. {c["title"]}: ' + html.unescape(re.sub(r'<[^>]+>', '', c['task']))] + ['# ' + x if x else '#' for x in c['starter'].rstrip().split('\n')] + ['']

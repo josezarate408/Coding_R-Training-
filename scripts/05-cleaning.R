@@ -5,25 +5,18 @@
 library(tidyverse)
 
 library(tidyverse)
+library(janitor)
 raw <- read_csv("data/messy_survey.csv")
 
 # Renaming variables ----------------------------------------------------
 
-survey <- raw |>
+survey <- raw |> clean_names()
+names(survey)
+
+survey <- survey |>
   rename(
-    student_id    = `Student ID`,
-    student_name  = `Student Name`,
-    school        = School,
-    grade         = GRADE,
-    home_language = `Home Language`,
-    survey_date   = `Survey Date`,
-    sleep_hours   = `Sleep (hrs)`,
-    screen_hours  = `screen time`,
-    stress_fall   = `Stress Fall`,
-    stress_spring = `Stress Spring`,
-    help_seeking  = helpSeeking,
-    gpa           = GPA,
-    in_program    = `In Program?`
+    sleep_hours  = sleep_hrs,
+    screen_hours = screen_time
   )
 names(survey)
 
@@ -40,10 +33,13 @@ raw <- read_csv("data/messy_survey.csv",
 
 na_if(c(3, 4, -99), -99)
 
-new_names <- names(survey)
-survey <- raw |> set_names(new_names)
+survey <- raw |>
+  clean_names() |>
+  rename(sleep_hours = sleep_hrs, screen_hours = screen_time)
 
-colSums(is.na(survey))
+survey |>
+  summarise(across(everything(), \(x) sum(is.na(x)))) |>
+  glimpse()
 
 # Decide what to do -----------------------------------------------------
 
@@ -106,7 +102,10 @@ survey <- survey |>
   )
 
 survey |> count(home_language)
-survey |> count(in_program)
+
+survey |>
+  tabyl(in_program) |>
+  adorn_pct_formatting()
 
 # Incorrect data types --------------------------------------------------
 
@@ -123,14 +122,16 @@ survey <- survey |>
 
 survey |> count(grade)
 
-raw$`Survey Date`[c(1, 2, 7)]
+raw |> slice(1, 2, 7) |> select(`Survey Date`)
 
 survey <- survey |>
   mutate(
     survey_date = parse_date_time(survey_date, orders = c("ymd", "mdy")),
     survey_date = as_date(survey_date)
   )
-range(survey$survey_date)
+
+survey |>
+  summarise(first = min(survey_date), last = max(survey_date))
 
 glimpse(survey)
 
@@ -140,28 +141,25 @@ nrow(survey)
 survey <- survey |> distinct()
 nrow(survey)
 
-twice <- survey |> count(student_id) |> filter(n > 1)
-twice
-
 survey |>
-  filter(student_id %in% twice$student_id) |>
-  arrange(student_id, survey_date) |>
-  select(student_id, survey_date, stress_spring, help_seeking)
+  get_dupes(student_id) |>
+  select(student_id, survey_date, stress_spring, help_seeking) |>
+  arrange(student_id, survey_date)
 
 survey <- survey |>
   arrange(student_id, desc(survey_date)) |>
   distinct(student_id, .keep_all = TRUE)
 
-nrow(survey)
-n_distinct(survey$student_id)
+survey |>
+  summarise(rows = n(), students = n_distinct(student_id))
 
 # Identifying and handling outliers -------------------------------------
 
 # Find them -------------------------------------------------------------
 
 survey |>
-  select(sleep_hours, screen_hours, stress_fall, gpa) |>
-  summary()
+  summarise(across(c(sleep_hours, screen_hours, stress_fall, gpa),
+                   \(x) max(x, na.rm = TRUE)))
 
 ggplot(survey, aes(x = sleep_hours)) +
   geom_boxplot(fill = "#459db9", alpha = 0.5) +
@@ -182,17 +180,24 @@ survey <- survey |>
     stress_fall  = if_else(stress_fall > 10, NA, stress_fall),
     gpa          = if_else(gpa > 4, NA, gpa)
   )
-summary(survey$sleep_hours)
+
+survey |>
+  summarise(lowest  = min(sleep_hours, na.rm = TRUE),
+            highest = max(sleep_hours, na.rm = TRUE))
 
 # Flag the unusual ones -------------------------------------------------
 
-q1  <- quantile(survey$sleep_hours, 0.25, na.rm = TRUE)
-q3  <- quantile(survey$sleep_hours, 0.75, na.rm = TRUE)
-iqr <- q3 - q1
+fences <- survey |>
+  summarise(
+    q1   = quantile(sleep_hours, 0.25, na.rm = TRUE),
+    q3   = quantile(sleep_hours, 0.75, na.rm = TRUE),
+    low  = q1 - 1.5 * (q3 - q1),
+    high = q3 + 1.5 * (q3 - q1)
+  )
+fences
 
 survey |>
-  filter(sleep_hours < q1 - 1.5 * iqr |
-           sleep_hours > q3 + 1.5 * iqr) |>
+  filter(sleep_hours < fences$low | sleep_hours > fences$high) |>
   select(student_id, sleep_hours, stress_fall)
 
 # Save and check --------------------------------------------------------
@@ -200,22 +205,23 @@ survey |>
 # write_csv(survey, "data/my_clean_survey.csv")
 
 key <- read_csv("data/clean_survey.csv")
-all.equal(as.data.frame(survey), as.data.frame(key))
+survey |> anti_join(key, by = names(key))
 
-stopifnot(
-  n_distinct(survey$student_id) == nrow(survey),
-  all(survey$grade %in% 6:8),
-  all(survey$sleep_hours <= 24, na.rm = TRUE),
-  n_distinct(survey$school) == 6
-)
+survey |>
+  summarise(
+    one_row_each = n_distinct(student_id) == n(),
+    grades_ok    = all(grade %in% 6:8),
+    sleep_ok     = all(sleep_hours <= 24, na.rm = TRUE),
+    six_schools  = n_distinct(school) == 6
+  ) |>
+  glimpse()
 
 # Your turn -------------------------------------------------------------
 
 # Remove the # signs, fill in each ___, and run it. Solutions are on the website.
 
 # 1. Fix messy text: Clean city so that it holds only two different values, Salinas and Marina.
-# library(dplyr)
-# library(stringr)
+# library(tidyverse)
 # d <- tibble(city = c("Salinas", " salinas", "MARINA", "Marina ", "SALINAS"))
 #
 # d <- d |>
@@ -223,7 +229,7 @@ stopifnot(
 # d |> count(city)
 
 # 2. Recode with case_when(): Make a column sleep_group: "Short" for under 7 hours, "Enough" for 7 or more. Missing sleep should stay NA.
-# library(dplyr)
+# library(tidyverse)
 # d <- tibble(sleep = c(5, 7, NA, 6.5, 9))
 #
 # d <- d |>
@@ -234,8 +240,7 @@ stopifnot(
 # d
 
 # 3. Numbers trapped in text: Turn minutes into numbers, change the impossible value (over 1440, the minutes in a day) to NA, and find the average.
-# library(dplyr)
-# library(readr)
+# library(tidyverse)
 # d <- tibble(minutes = c("30 min", "45", "9999", "60 min"))
 #
 # d <- d |>

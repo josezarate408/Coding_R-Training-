@@ -1,0 +1,586 @@
+{
+"c": [
+"Combines values into one vector.",
+"c(7, 6, 8)"
+],
+"mean": [
+"The average.",
+"mean(x, na.rm = TRUE)"
+],
+"round": [
+"Rounds a number to the digits you ask for.",
+"round(7.456, 1)"
+],
+"sqrt": [
+"Square root.",
+"sqrt(81)"
+],
+"sum": [
+"Adds values up. With TRUE/FALSE, it counts the TRUEs.",
+"sum(x > 5)"
+],
+"sort": [
+"Puts values in order.",
+"sort(x)"
+],
+"install.packages": [
+"Downloads a package. Once per computer.",
+"install.packages(\"tidyverse\")"
+],
+"library": [
+"Switches a package on for this session.",
+"library(tidyverse)"
+],
+"print": [
+"Shows a value.",
+"print(x)"
+],
+"class": [
+"Tells you what type something is.",
+"class(\"7\")"
+],
+"as.numeric": [
+"Turns a value into a number.",
+"as.numeric(\"7.5\")"
+],
+"as.character": [
+"Turns a value into text.",
+"as.character(7)"
+],
+"length": [
+"How many values there are.",
+"length(x)"
+],
+"seq": [
+"Makes evenly spaced numbers.",
+"seq(0, 10, by = 2)"
+],
+"rep": [
+"Repeats a value.",
+"rep(\"Yes\", times = 3)"
+],
+"is.na": [
+"TRUE where a value is missing.",
+"is.na(x)"
+],
+"tibble": [
+"Makes a table, one column at a time.",
+"tibble(name = c(\"Ana\", \"Luis\"))"
+],
+"tribble": [
+"Makes a small table, typed row by row.",
+"tribble(~name, ~age, \"Ana\", 12)"
+],
+"count": [
+"How many rows have each value.",
+"count(school)"
+],
+"mutate": [
+"Makes or changes a column.",
+"mutate(minutes = hours * 60)"
+],
+"factor": [
+"Makes categories in an order you choose.",
+"factor(x, levels = c(\"Low\", \"High\"))"
+],
+"levels": [
+"Shows a factor's categories, in order.",
+"levels(x)"
+],
+"matrix": [
+"Makes a grid of one type.",
+"matrix(1:6, nrow = 3)"
+],
+"rowMeans": [
+"The average of each row.",
+"rowMeans(m)"
+],
+"list": [
+"Holds pieces of any type and length.",
+"list(name = \"Ana\", sleep = c(7, 8))"
+],
+"pull": [
+"Takes one column out as plain values.",
+"pull(sleep)"
+],
+"slice": [
+"Keeps rows by position.",
+"slice(1, 2)"
+],
+"slice_max": [
+"Keeps the rows with the largest values.",
+"slice_max(n, by = grade)"
+],
+"filter": [
+"Keeps rows where the answer is TRUE.",
+"filter(sleep < 7)"
+],
+"select": [
+"Keeps the columns you name.",
+"select(name, sleep)"
+],
+"arrange": [
+"Sorts rows.",
+"arrange(desc(stress))"
+],
+"desc": [
+"Makes a sort go from high to low.",
+"arrange(desc(gpa))"
+],
+"group_by": [
+"Splits the table into groups for the next step.",
+"group_by(grade)"
+],
+"ungroup": [
+"Takes the groups apart again.",
+"ungroup()"
+],
+"summarise": [
+"Boils many rows down to one per group.",
+"summarise(avg = mean(gpa))"
+],
+"across": [
+"Does the same thing to several columns.",
+"across(c(a, b), round)"
+],
+"everything": [
+"Every column.",
+"select(everything())"
+],
+"starts_with": [
+"Columns whose name starts this way.",
+"select(starts_with(\"stress\"))"
+],
+"where": [
+"Columns of a certain kind.",
+"select(where(is.numeric))"
+],
+"n": [
+"The number of rows in the group.",
+"summarise(students = n())"
+],
+"n_distinct": [
+"How many different values there are.",
+"n_distinct(student_id)"
+],
+"between": [
+"TRUE if a value is inside a range.",
+"between(gpa, 3, 4)"
+],
+"distinct": [
+"Drops repeated rows.",
+"distinct()"
+],
+"rename": [
+"Changes column names: new = old.",
+"rename(gpa = GPA)"
+],
+"if_else": [
+"One value if yes, another if no.",
+"if_else(x > 24, NA, x)"
+],
+"case_when": [
+"A list of if-then rules. The first match wins.",
+"case_when(x < 7 ~ \"Short\", x >= 7 ~ \"Enough\")"
+],
+"na_if": [
+"Turns a code into NA.",
+"na_if(x, -99)"
+],
+"replace_na": [
+"Fills missing values with something.",
+"replace_na(n_visits, 0)"
+],
+"drop_na": [
+"Drops rows with missing values.",
+"drop_na(gpa)"
+],
+"glimpse": [
+"One line per column: name, type, first values.",
+"glimpse(survey)"
+],
+"head": [
+"The first rows.",
+"head(survey, 5)"
+],
+"tail": [
+"The last rows.",
+"tail(survey, 5)"
+],
+"dim": [
+"Rows, then columns.",
+"dim(survey)"
+],
+"nrow": [
+"How many rows.",
+"nrow(survey)"
+],
+"ncol": [
+"How many columns.",
+"ncol(survey)"
+],
+"names": [
+"The column names.",
+"names(survey)"
+],
+"getwd": [
+"Which folder R is looking in.",
+"getwd()"
+],
+"list.files": [
+"The files in a folder.",
+"list.files(\"data\")"
+],
+"read_csv": [
+"Reads a CSV file into a tibble.",
+"read_csv(\"data/survey.csv\")"
+],
+"read_excel": [
+"Reads one sheet of an Excel file.",
+"read_excel(\"f.xlsx\", sheet = 1)"
+],
+"excel_sheets": [
+"The names of the sheets in an Excel file.",
+"excel_sheets(\"f.xlsx\")"
+],
+"write_csv": [
+"Saves a table as a CSV file.",
+"write_csv(survey, \"clean.csv\")"
+],
+"skim": [
+"A full overview of a dataset.",
+"skim(survey)"
+],
+"min": [
+"The smallest value.",
+"min(x, na.rm = TRUE)"
+],
+"max": [
+"The largest value.",
+"max(x, na.rm = TRUE)"
+],
+"sd": [
+"The standard deviation: how spread out the values are.",
+"sd(x, na.rm = TRUE)"
+],
+"quantile": [
+"The value that a share of the data falls below.",
+"quantile(x, 0.25)"
+],
+"all": [
+"TRUE if every answer is TRUE.",
+"all(x > 0)"
+],
+"clean_names": [
+"Makes tidy column names (janitor).",
+"clean_names()"
+],
+"get_dupes": [
+"Finds repeated IDs (janitor).",
+"get_dupes(student_id)"
+],
+"tabyl": [
+"Counts with percentages (janitor).",
+"tabyl(gender)"
+],
+"adorn_pct_formatting": [
+"Writes shares as percents (janitor).",
+"adorn_pct_formatting()"
+],
+"parse_number": [
+"Pulls the number out of text.",
+"parse_number(\"7 hrs\")"
+],
+"parse_date_time": [
+"Reads dates written in mixed styles.",
+"parse_date_time(x, c(\"ymd\", \"mdy\"))"
+],
+"as_date": [
+"Keeps the date and drops the time.",
+"as_date(x)"
+],
+"str_detect": [
+"TRUE if the text contains a pattern.",
+"str_detect(x, \"TEST\")"
+],
+"str_replace": [
+"Swaps the first match for something else.",
+"str_replace(x, \"MS\", \"Middle\")"
+],
+"str_remove": [
+"Removes the first match.",
+"str_remove(x, \"^0\")"
+],
+"str_extract": [
+"Pulls out the part that matches.",
+"str_extract(x, \"\\\\d+\")"
+],
+"str_squish": [
+"Removes extra spaces.",
+"str_squish(\"  a   b \")"
+],
+"str_to_title": [
+"Capitalizes Each Word.",
+"str_to_title(\"ana reyes\")"
+],
+"str_to_lower": [
+"All lowercase.",
+"str_to_lower(\"YES\")"
+],
+"str_to_upper": [
+"All uppercase.",
+"str_to_upper(\"s040\")"
+],
+"str_c": [
+"Glues text together.",
+"str_c(\"Grade \", 7)"
+],
+"sprintf": [
+"Writes numbers in a set format.",
+"sprintf(\"%.2f\", 3.1)"
+],
+"left_join": [
+"Adds columns from another table and keeps all your rows.",
+"left_join(schools, by = \"school\")"
+],
+"inner_join": [
+"Keeps only rows that match in both tables.",
+"inner_join(schools, by = \"school\")"
+],
+"anti_join": [
+"Keeps rows with no match.",
+"anti_join(schools, by = \"school\")"
+],
+"bind_rows": [
+"Stacks tables on top of each other.",
+"bind_rows(fall, spring)"
+],
+"pivot_longer": [
+"Stacks columns into rows.",
+"pivot_longer(c(fall, spring))"
+],
+"pivot_wider": [
+"Spreads rows into columns.",
+"pivot_wider(names_from = season, values_from = stress)"
+],
+"separate_wider_delim": [
+"Splits one column into several.",
+"separate_wider_delim(name, \", \", names = c(\"last\", \"first\"))"
+],
+"ymd": [
+"Reads a date written year-month-day.",
+"ymd(\"2026-03-12\")"
+],
+"mdy": [
+"Reads a date written month-day-year.",
+"mdy(\"03/12/2026\")"
+],
+"dmy": [
+"Reads a date written day-month-year.",
+"dmy(\"12/03/2026\")"
+],
+"month": [
+"The month of a date.",
+"month(x, label = TRUE)"
+],
+"wday": [
+"The day of the week.",
+"wday(x, label = TRUE)"
+],
+"days": [
+"A number of days, to add to a date.",
+"x + days(7)"
+],
+"ggplot": [
+"Starts a graph.",
+"ggplot(survey, aes(x = gpa))"
+],
+"aes": [
+"Says which column goes where on the graph.",
+"aes(x = grade, y = gpa)"
+],
+"geom_point": [
+"Draws points.",
+"geom_point()"
+],
+"geom_jitter": [
+"Draws points, nudged apart so they don't overlap.",
+"geom_jitter(width = 0.2)"
+],
+"geom_histogram": [
+"Draws a histogram.",
+"geom_histogram(binwidth = 1)"
+],
+"geom_boxplot": [
+"Draws boxplots.",
+"geom_boxplot()"
+],
+"geom_bar": [
+"Counts rows and draws bars.",
+"geom_bar()"
+],
+"geom_col": [
+"Draws bars from numbers you already have.",
+"geom_col()"
+],
+"geom_line": [
+"Connects points with a line.",
+"geom_line()"
+],
+"geom_smooth": [
+"Adds a trend line.",
+"geom_smooth(method = \"lm\")"
+],
+"facet_wrap": [
+"One small graph per group.",
+"facet_wrap(~ grade)"
+],
+"labs": [
+"Titles and axis labels.",
+"labs(x = \"Sleep (hours)\")"
+],
+"theme": [
+"Small changes to the look.",
+"theme(legend.position = \"bottom\")"
+],
+"theme_minimal": [
+"A clean, plain look.",
+"theme_minimal()"
+],
+"scale_color_manual": [
+"Your own colors for points and lines.",
+"scale_color_manual(values = c(\"grey\", \"orange\"))"
+],
+"scale_y_continuous": [
+"Controls a number axis.",
+"scale_y_continuous(labels = scales::percent)"
+],
+"coord_cartesian": [
+"Zooms in or out without dropping data.",
+"coord_cartesian(ylim = c(0, 10))"
+],
+"fct_infreq": [
+"Orders categories by how common they are.",
+"fct_infreq(school)"
+],
+"fct_rev": [
+"Reverses the order of categories.",
+"fct_rev(x)"
+],
+"ggsave": [
+"Saves a graph as a file.",
+"ggsave(\"plot.png\")"
+],
+"t.test": [
+"Compares two averages.",
+"t.test(score ~ group)"
+],
+"map_dbl": [
+"Does something to each item and gives back numbers.",
+"map_dbl(results, \\(x) x$p.value)"
+],
+"source": [
+"Runs another script.",
+"source(\"scripts/apa_table.R\")"
+],
+"flextable": [
+"Turns a tibble into a table for Word.",
+"flextable(table1)"
+],
+"apa_table": [
+"This training's own function: a finished APA table.",
+"apa_table(number = 1, title = \"...\")"
+],
+"save_as_docx": [
+"Saves tables to a Word file.",
+"save_as_docx(t1, path = \"t1.docx\")"
+],
+"border_remove": [
+"Clears all lines from a table.",
+"border_remove()"
+],
+"hline_top": [
+"Adds a line across the top of a part.",
+"hline_top(part = \"header\")"
+],
+"hline_bottom": [
+"Adds a line across the bottom of a part.",
+"hline_bottom(part = \"body\")"
+],
+"italic": [
+"Makes cells italic.",
+"italic(j = 2, part = \"header\")"
+],
+"align": [
+"Lines up text left, center or right.",
+"align(j = 1, align = \"left\")"
+],
+"autofit": [
+"Sizes the columns to fit.",
+"autofit()"
+],
+"compose": [
+"Writes a cell piece by piece.",
+"compose(i = 1, j = 2, value = ...)"
+],
+"as_paragraph": [
+"Puts text pieces together for one cell.",
+"as_paragraph(\"Program \", as_i(\"M\"))"
+],
+"as_i": [
+"Makes a piece of text italic.",
+"as_i(\"SD\")"
+],
+"<-": [
+"Read it as \"gets.\" Stores what's on the right under the name on the left.",
+"x <- 5"
+],
+"|>": [
+"Read it as \"and then.\" Passes the result to the next function.",
+"x |> mean()"
+],
+"%>%": [
+"An older pipe. Read it as \"and then.\"",
+"x %>% mean()"
+],
+"%in%": [
+"Is it one of these?",
+"grade %in% c(7, 8)"
+],
+"==": [
+"Is it equal to? A question.",
+"grade == 7"
+],
+"!=": [
+"Is it different from?",
+"grade != 7"
+],
+"&": [
+"And: both have to be true.",
+"a & b"
+],
+"|": [
+"Or: at least one has to be true.",
+"a | b"
+],
+"!": [
+"Not: flips TRUE and FALSE.",
+"!is.na(x)"
+],
+"~": [
+"In case_when(): \"then use.\" In facets and t tests: \"by.\"",
+"x < 7 ~ \"Short\""
+],
+"$": [
+"Gets one column or piece by name.",
+"survey$gpa"
+],
+"%%": [
+"What's left over after dividing.",
+"7 %% 2"
+],
+"%/%": [
+"How many whole times it fits.",
+"7 %/% 2"
+]
+}

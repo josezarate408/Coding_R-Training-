@@ -20,8 +20,7 @@ challenges:
   - title: "Fix messy text"
     task: "<p>Clean <code>city</code> so that it holds only two different values, Salinas and Marina.</p>"
     starter: |
-      library(dplyr)
-      library(stringr)
+      library(tidyverse)
       d <- tibble(city = c("Salinas", " salinas", "MARINA", "Marina ", "SALINAS"))
 
       d <- d |>
@@ -29,8 +28,7 @@ challenges:
       d |> count(city)
     hint: "One function removes extra spaces, and the other Capitalizes Each Word."
     solution: |
-      library(dplyr)
-      library(stringr)
+      library(tidyverse)
       d <- tibble(city = c("Salinas", " salinas", "MARINA", "Marina ", "SALINAS"))
 
       d <- d |>
@@ -38,11 +36,10 @@ challenges:
       d |> count(city)
     check: "if (setequal(d$city, c('Salinas', 'Marina'))) TRUE else 'There are still extra spellings. Use str_squish() and str_to_title().'"
     win: "Five spellings became two cities."
-    pkgs: [dplyr, stringr]
   - title: "Recode with case_when()"
     task: "<p>Make a column <code>sleep_group</code>: \"Short\" for under 7 hours, \"Enough\" for 7 or more. Missing sleep should stay NA.</p>"
     starter: |
-      library(dplyr)
+      library(tidyverse)
       d <- tibble(sleep = c(5, 7, NA, 6.5, 9))
 
       d <- d |>
@@ -53,7 +50,7 @@ challenges:
       d
     hint: "Each line is a question about sleep: sleep < 7, then sleep >= 7. NA matches neither, so it stays NA."
     solution: |
-      library(dplyr)
+      library(tidyverse)
       d <- tibble(sleep = c(5, 7, NA, 6.5, 9))
 
       d <- d |>
@@ -64,12 +61,10 @@ challenges:
       d
     check: "if (identical(d$sleep_group, c('Short', 'Enough', NA, 'Short', 'Enough'))) TRUE else 'Check the values. 7 hours counts as Enough, and the missing one should stay NA.'"
     win: "And the missing value stayed missing."
-    pkgs: [dplyr]
   - title: "Numbers trapped in text"
     task: "<p>Turn <code>minutes</code> into numbers, change the impossible value (over 1440, the minutes in a day) to NA, and find the average.</p>"
     starter: |
-      library(dplyr)
-      library(readr)
+      library(tidyverse)
       d <- tibble(minutes = c("30 min", "45", "9999", "60 min"))
 
       d <- d |>
@@ -81,8 +76,7 @@ challenges:
       avg
     hint: "parse_number() first. Then remember na.rm = TRUE in mean()."
     solution: |
-      library(dplyr)
-      library(readr)
+      library(tidyverse)
       d <- tibble(minutes = c("30 min", "45", "9999", "60 min"))
 
       d <- d |>
@@ -94,4 +88,3 @@ challenges:
       avg
     check: "if (!is.numeric(d$minutes)) 'minutes is still text.' else if (isTRUE(all.equal(avg, 45))) TRUE else 'The average should be 45.'"
     win: "Convert, check the range, then calculate."
-    pkgs: [dplyr, readr]

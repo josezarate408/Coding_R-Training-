@@ -34,6 +34,10 @@ Click in the script editor, type this, and press **Ctrl + Enter** (Windows) or *
 2 + 3
 ```
 
+::: {.box .code}
+`+` adds. R works out the line and prints the answer underneath.
+:::
+
 The `[1]` means "the first value of the answer starts here." It matters only when an answer has many values, so ignore it for now.
 
 Write code in the script, not the console. The console forgets; a script is a file you can save.
@@ -46,6 +50,10 @@ Anything after `#` is a note for humans. R skips it.
 # minutes in a school week of sleep, at 8 hours a night
 8 * 60 * 5
 ```
+
+::: {.box .code}
+`*` multiplies: 8 hours × 60 minutes × 5 nights. The line starting with `#` is only a note, so R skips it.
+:::
 
 ::: {.box .plain}
 Write comments that say **why**, not what. `# multiply by 60` adds nothing. `# survey asked for hours, report needs minutes` saves you an hour next spring.
@@ -76,7 +84,13 @@ sleep <- sleep + 1
 sleep
 ```
 
+::: {.box .code}
+R does the right side first (7.5 + 1), then stores the answer back in `sleep`. The old value is replaced.
+:::
+
 The keyboard shortcut for `<-` is **Alt + -** on Windows and **Option + -** on a Mac.
+
+<div class="lab" data-lab="memory"></div>
 
 ### Naming rules
 
@@ -105,6 +119,11 @@ round(7.4567, digits = 2)
 sqrt(81)
 ```
 
+::: {.box .code}
+- `round(7.4567, digits = 2)`: take this number and keep 2 digits after the decimal point.
+- `sqrt(81)`: the square root of 81.
+:::
+
 The things inside the parentheses are **arguments**. `round()` takes a number and how many digits to keep. To see what any function takes, ask for its help page with a question mark: `?round`. Scroll to the **Examples** at the bottom first; they are usually the clearest part.
 
 ## Packages: extra functions
@@ -116,11 +135,47 @@ install.packages("tidyverse")   # once per computer
 library(tidyverse)              # every time you open R
 ```
 
+::: {.box .code}
+- `install.packages()` downloads the package. The name needs quotes.
+- `library()` switches it on for this session. No quotes needed.
+:::
+
 ::: {.box .analogy}
 Installing is buying a book and putting it on your shelf. `library()` is taking it down to read. You buy it once, but you take it down every time you need it.
 :::
 
 When you load the tidyverse, R prints some lines about "conflicts." That is information, not an error. It tells you that two packages share a function name and which one R will use.
+
+### The packages in this training
+
+| Package | What it's for | Part of the tidyverse? |
+|---|---|---|
+| readr | reading CSV files | Yes |
+| dplyr | filtering, sorting, summarising | Yes |
+| tidyr | reshaping tables | Yes |
+| stringr | fixing text | Yes |
+| lubridate | working with dates | Yes |
+| forcats | ordering categories | Yes |
+| ggplot2 | graphs | Yes |
+| readxl | reading Excel files | Installed with it, loaded separately |
+| janitor | cleaning names, finding duplicates | No |
+| skimr | a one-line overview of a dataset | No |
+| flextable | APA tables for Word | No |
+
+One line, `library(tidyverse)`, loads the ones marked Yes. To install everything at once:
+
+```{r, eval=FALSE}
+install.packages(c("tidyverse", "readxl", "janitor",
+                   "skimr", "flextable"))
+```
+
+::: {.box .code}
+`c()` holds several names together, so one command installs all five.
+:::
+
+::: {.box .plain}
+You'll also see **base R** in other people's code: what R can do with no packages. The tidyverse does the same jobs with names that read more like English. We use the tidyverse wherever there's a choice, and point out the base R version when you're likely to run into it.
+:::
 
 ## When it goes wrong
 

@@ -14,6 +14,10 @@ schools
 head(visits, 4)
 ```
 
+::: {.box .code}
+Three files, three tables. `schools` is small enough to print whole, and `head(visits, 4)` shows only the top of the other.
+:::
+
 ## Joining datasets
 
 A **join** combines two tables by matching a column they share, called the **key**. The survey and the schools table share `school`:
@@ -25,6 +29,12 @@ survey |>
   head(4)
 ```
 
+::: {.box .code}
+- `survey` comes in through the pipe, so it's the main (left) table.
+- `schools` is the table we look things up in.
+- `by = "school"` is the column to match on.
+:::
+
 Each student now has their school's city and number of counselors.
 
 ::: {.box .analogy}
@@ -32,6 +42,8 @@ It's like looking up each student's school in a phone book and writing what you 
 :::
 
 ### Which join?
+
+<div class="lab" data-lab="joins"></div>
 
 | Join | Keeps |
 |---|---|
@@ -48,6 +60,10 @@ survey |> left_join(schools, by = "school") |> nrow()
 survey |> inner_join(schools, by = "school") |> nrow()
 ```
 
+::: {.box .code}
+Each line counts rows: before any join, after a left join, and after an inner join.
+:::
+
 The inner join lost 7 students without a word. `anti_join()` tells you who:
 
 ```{r}
@@ -55,6 +71,10 @@ survey |>
   anti_join(schools, by = "school") |>
   count(school)
 ```
+
+::: {.box .code}
+Keep the students whose school is **not** in `schools`, then count them by school.
+:::
 
 Cedar Academy isn't in the schools file. With `left_join()`, its students stay and get `NA` for city.
 
@@ -71,6 +91,10 @@ survey |>
   left_join(visits, by = "student_id") |>
   nrow()
 ```
+
+::: {.box .code}
+Join the visits and count the rows. A student with three visits now takes up three rows.
+:::
 
 More rows than students! An average taken from this table would count frequent visitors several times. **Summarise first, then join:**
 
@@ -112,7 +136,13 @@ wide <- survey |>
 wide
 ```
 
+::: {.box .code}
+Keep the ID and the two stress columns, and only the first 3 students, so the next steps are easy to follow.
+:::
+
 **Long**: one row per student *per time*. ggplot2, and many statistical models, want this one.
+
+<div class="lab" data-lab="pivot"></div>
 
 ### `pivot_longer()`: wide to long
 
@@ -147,6 +177,11 @@ long |>
   pivot_wider(names_from = season, values_from = stress)
 ```
 
+::: {.box .code}
+- `names_from = season`: the values in `season` become column names.
+- `values_from = stress`: the numbers that fill them.
+:::
+
 Its best use is turning a summary into a table people can read:
 
 ```{r}
@@ -154,6 +189,11 @@ survey |>
   count(school, in_program) |>
   pivot_wider(names_from = in_program, values_from = n)
 ```
+
+::: {.box .code}
+- `count(school, in_program)` gives a row for each school and answer.
+- `pivot_wider()` then moves No and Yes into columns of their own, filled with the counts.
+:::
 
 ::: {.box .plain}
 Does a variable's **value** appear in the column names (fall, spring, 2025, 2026)? Go longer. Does one person fill several rows and you want them side by side? Go wider.
@@ -182,6 +222,12 @@ survey <- survey |>
 survey |> count(support)
 ```
 
+::: {.box .code}
+- `is.na(...) | is.na(...)`: if either answer is missing, we can't say.
+- `&` in the second rule needs both signs. `|` in the third needs only one.
+- `.default` catches everyone else.
+:::
+
 ::: {.box .mistake}
 Order matters, because the first match wins. If "Check in" came before "Reach out first," nobody would ever reach the second, since every student who meets both conditions also meets one of them. Put the strictest rule first, and deal with `NA` at the top.
 :::
@@ -202,6 +248,12 @@ survey |>
   head(4)
 ```
 
+::: {.box .code}
+- `group_by(school)` makes the piles.
+- `mean()` inside `mutate()` gives the average **of that student's school**, repeated on every row.
+- `vs_school` is how far the student is from it. Above 0 means more stressed than the school's average.
+:::
+
 `summarise()` gives one row per group; a grouped `mutate()` keeps all the rows. Always `ungroup()` when you're finished.
 
 ## Working with dates
@@ -215,6 +267,10 @@ mdy("March 12, 2026")
 dmy("12-03-2026")
 ```
 
+::: {.box .code}
+The letters are the order: **y**ear, **m**onth, **d**ay. Slashes, dashes and month names all work.
+:::
+
 All four are the same day. Pick the function that matches how the text is **written**, and R always stores it as year-month-day.
 
 ```{r}
@@ -222,6 +278,11 @@ visits <- visits |>
   mutate(visit_date = mdy(visit_date))
 class(visits$visit_date)
 ```
+
+::: {.box .code}
+- `mdy()` reads the text as month/day/year.
+- `class()` confirms that it's a `Date` now.
+:::
 
 Now you can take dates apart:
 
@@ -235,6 +296,11 @@ visits |> select(visit_date, month, weekday) |> head(3)
 visits |> count(month)
 ```
 
+::: {.box .code}
+- `month()` and `wday()` pull out the month and the day of the week.
+- `label = TRUE` gives names like Sep and Tue. Without it, you'd get numbers.
+:::
+
 And do math with them:
 
 ```{r}
@@ -245,6 +311,12 @@ visits |>
   filter(visit_date >= ymd("2026-02-01")) |>
   nrow()
 ```
+
+::: {.box .code}
+- Subtracting two dates gives the days between them, and `as.numeric()` keeps just the number.
+- `+ days(14)` moves the date two weeks later.
+- Dates work in `filter()` like numbers do: later is greater.
+:::
 
 ::: {.box .mistake}
 `03/12/2026` is March 12 in the United States and 3 December in much of the world. R can't know which you mean. If any "month" in the file is over 12, you picked the wrong order, and R warns you with `failed to parse`.
@@ -266,6 +338,11 @@ survey |>
   head(3)
 ```
 
+::: {.box .code}
+- `delim = ", "`: cut the text at the comma and space.
+- `names = c(...)`: what to call the two pieces, in order.
+:::
+
 `topic` works the same way:
 
 ```{r}
@@ -275,6 +352,10 @@ visits <- visits |>
 visits |> count(area, sort = TRUE)
 ```
 
+::: {.box .code}
+The same tool with a different place to cut. `"Stress - exams"` becomes `Stress` and `exams`. `sort = TRUE` puts the biggest count first.
+:::
+
 ### Join text together
 
 ```{r}
@@ -283,6 +364,10 @@ survey |>
   select(student_id, label) |>
   head(3)
 ```
+
+::: {.box .code}
+`str_c()` glues its pieces together in order. Text in quotes is used as it is, and `grade` and `school` are filled in for each student.
+:::
 
 ### Find and pull out patterns
 
@@ -340,6 +425,14 @@ survey_plus |>
   ) |>
   arrange(desc(pct_visited))
 ```
+
+**The code:**
+
+- `left_join()` brings in the city.
+- `filter(!is.na(city))` drops the school with no city on file.
+- `visited = n_visits > 0` is `TRUE` for anyone with at least one visit.
+- `summarise(..., .by = city)` gives one row per city.
+- `arrange(desc(...))` puts the highest share first.
 
 **Answer:** three tables, one small result. The mean of a `TRUE`/`FALSE` column is the share that are `TRUE`, so times 100 it's a percentage.
 :::

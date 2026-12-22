@@ -68,8 +68,7 @@
     const C = JSON.parse(cd.textContent), wrap = $('challenges'), key = 'rt-cx-' + chNum, solved = store.get(key, {});
     wrap.innerHTML = C.map((c, k) => `<div class="cx${solved[k] ? ' solved' : ''}" id="cx${k}"><h4>${solved[k] ? '✓ ' : ''}Challenge ${k + 1}: ${c.title}</h4>${c.ask ? `<p>${c.ask}</p>` : ''}${c.task || ''}<label class="vh" for="cxt${k}">Your R code</label><textarea id="cxt${k}" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div class="btns"><button class="run" data-a="run" data-k="${k}">Run and check</button><button data-a="hint" data-k="${k}">Hint</button><button data-a="sol" data-k="${k}">Show a solution</button><button data-a="reset" data-k="${k}">Reset</button></div><pre class="out" id="cxo${k}" aria-live="polite">Output appears here.</pre><p class="fb" id="cxf${k}" aria-live="polite"></p><div id="cxh${k}"></div></div>`).join('');
     C.forEach((c, k) => { $('cxt' + k).value = store.get(key + '-' + k, null) || c.starter.trim(); $('cxt' + k).rows = c.starter.trim().split('\n').length + 3; $('cxt' + k).addEventListener('input', e => store.set(key + '-' + k, e.target.value)); });
-    let R = null; const pk = {};
-    const getR = () => { if (!R) R = (async () => { const m = await import('https://webr.r-wasm.org/latest/webr.mjs'); const r = new m.WebR(); await r.init(); return r; })(); return Promise.race([R, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 90000))]); };
+    const L = window.LiveR;
     wrap.addEventListener('click', async e => {
       const b = e.target.closest('button[data-a]'); if (!b) return;
       const k = +b.dataset.k, c = C[k], ta = $('cxt' + k), out = $('cxo' + k), f = $('cxf' + k), h = $('cxh' + k);
@@ -77,23 +76,22 @@
       if (b.dataset.a === 'hint') { h.innerHTML = `<div class="hint"><b>Hint:</b> ${c.hint}</div>`; return; }
       if (b.dataset.a === 'sol') { h.innerHTML = `<div class="hint"><b>One solution:</b><pre class="out">${esc(c.solution.trim())}</pre><button class="use">Put it in the editor</button></div>`; h.querySelector('.use').onclick = () => { ta.value = c.solution.trim(); }; return; }
       if (/___/.test(ta.value)) { f.style.color = 'var(--bad)'; f.textContent = 'Fill in every ___ first.'; return; }
-      f.style.color = 'var(--ink)'; f.textContent = 'Running…'; out.textContent = 'Starting R in your browser (the first run takes 10–30 seconds)…';
-      try {
-        const r = await getR();
-        const need = (c.pkgs || []).filter(p => !pk[p]); if (need.length) { out.textContent = 'Installing ' + need.join(', ') + '…'; await r.installPackages(need, { quiet: true }); need.forEach(p => pk[p] = 1); }
-        for (const fl of [].concat(c.data === false ? [] : (c.data || []))) if (!pk['d:' + fl]) { const t = await (await fetch(rel + 'data/' + fl)).text(); if (!pk.dir) { await r.FS.mkdir('/home/web_user/data').catch(() => { }); pk.dir = 1; } await r.FS.writeFile('/home/web_user/data/' + fl, new TextEncoder().encode(t)); pk['d:' + fl] = 1; }
-        const sh = await new r.Shelter(), env = await sh.evalR('new.env(parent = globalenv())');
-        let res;
-        try { res = await sh.captureR(ta.value, { env, withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 640, height: 440 } }); }
-        catch (err) { sh.purge(); out.textContent = 'R stopped with an error:\n' + String(err.message || err).replace(/^Error:\s*/, ''); f.style.color = 'var(--bad)'; f.textContent = 'Read the error, fix that line, and run again.'; return; }
-        out.textContent = res.output.map(o => o.data).join('\n') || ((res.images || []).length ? '' : '(no output)');
-        (res.images || []).forEach(img => { const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; cv.style.cssText = 'max-width:100%;display:block;margin-top:10px;border-radius:8px;background:#fff'; cv.getContext('2d').drawImage(img, 0, 0); out.appendChild(cv); });
-        if (res.output.some(o => o.type === 'stderr' && /Error/.test(o.data))) { sh.purge(); f.style.color = 'var(--bad)'; f.textContent = 'R stopped with an error (see the output). Fix that line and run again.'; return; }
-        const chk = await sh.captureR(`.ck <- tryCatch({${c.check}}, error = function(e) paste("Something in your code didn't run:", conditionMessage(e))); if (isTRUE(.ck)) cat("__PASS__") else cat(paste(.ck, collapse = " "))`, { env, captureStreams: true, captureConditions: false });
-        const msg = chk.output.map(o => o.data).join('').trim(); sh.purge();
-        if (msg === '__PASS__') { f.style.color = 'var(--ok)'; f.innerHTML = '✓ ' + (c.win || 'Correct!'); solved[k] = 1; store.set(key, solved); $('cx' + k).classList.add('solved'); }
-        else { f.style.color = 'var(--bad)'; f.textContent = msg && msg !== 'FALSE' ? msg : 'Not quite yet. Check your code, or take a hint.'; }
-      } catch (err) { out.textContent = 'Live R could not start here. It works on the published website; you can also copy the code into RStudio.'; f.textContent = ''; }
+      f.textContent = ''; b.disabled = true;
+      L.lock(async () => {
+        try {
+          const r = await L.prepare(ta.value, t => { out.textContent = t; }), sh = await new r.Shelter();
+          try {
+            const env = await sh.evalR('new.env(parent = globalenv())'), res = await L.run(sh, ta.value, env);
+            L.show(out, res);
+            if (res.error) { f.style.color = 'var(--bad)'; f.textContent = 'R stopped with an error. Read it, fix that line, and run again.'; return; }
+            const chk = await sh.captureR(`.ck <- tryCatch({${c.check}}, error = function(e) paste("Something in your code didn't run:", conditionMessage(e))); if (isTRUE(.ck)) cat("__PASS__") else cat(paste(.ck, collapse = " "))`, { env, captureStreams: true, captureConditions: false });
+            const msg = chk.output.map(o => o.data).join('').trim();
+            if (msg === '__PASS__') { f.style.color = 'var(--ok)'; f.innerHTML = '✓ ' + (c.win || 'Correct!'); solved[k] = 1; store.set(key, solved); $('cx' + k).classList.add('solved'); }
+            else { f.style.color = 'var(--bad)'; f.textContent = msg && msg !== 'FALSE' ? msg : 'Not quite yet. Check your code, or take a hint.'; }
+          } finally { await sh.purge(); }
+        } catch (err) { console.warn(err); out.textContent = L.OFF; }
+        finally { b.disabled = false; }
+      });
     });
   }
 })();

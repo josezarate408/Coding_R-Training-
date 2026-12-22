@@ -23,7 +23,7 @@ sleep <- 5
 
 if (sleep < 7) {
   gap <- 7 - sleep
-  print(paste("Short by", gap, "hours"))
+  print(gap)
 }
 
 to_minutes <- function(h) {
@@ -111,6 +111,8 @@ x |>
   round(2)
 
 # |> or %>%? ------------------------------------------------------------
+
+library(tidyverse)     # %>% comes from here
 
 c(7, 6, 8) |> mean()
 c(7, 6, 8) %>% mean()

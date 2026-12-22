@@ -20,8 +20,8 @@ challenges:
   - title: "Filter, select, arrange"
     task: "<p>Find 6th graders whose GPA is above 3.5. Keep only <code>student_id</code> and <code>gpa</code>, with the highest GPA first.</p>"
     starter: |
-      library(dplyr)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       top <- survey |>
         filter(___, ___) |>
@@ -30,8 +30,8 @@ challenges:
       head(top)
     hint: "Two conditions with a comma between them: grade == 6, gpa > 3.5. Sort with desc()."
     solution: |
-      library(dplyr)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       top <- survey |>
         filter(grade == 6, gpa > 3.5) |>
@@ -40,13 +40,11 @@ challenges:
       head(top)
     check: "ok <- subset(survey, grade == 6 & gpa > 3.5); if (!identical(names(top), c('student_id', 'gpa'))) 'Keep only student_id and gpa.' else if (nrow(top) != nrow(ok)) 'Check your two conditions.' else if (is.unsorted(-top$gpa)) 'Sort from highest to lowest with desc().' else TRUE"
     win: "Three verbs, one clear answer."
-    pkgs: [dplyr]
-    data: clean_survey.csv
   - title: "Summarise by group"
     task: "<p>For each school, find the number of students (<code>students</code>) and the average sleep (<code>avg_sleep</code>). Put the school with the least sleep first.</p>"
     starter: |
-      library(dplyr)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       by_school <- survey |>
         group_by(___) |>
@@ -58,8 +56,8 @@ challenges:
       by_school
     hint: "n() counts rows. mean() needs na.rm = TRUE because some sleep values are missing."
     solution: |
-      library(dplyr)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       by_school <- survey |>
         group_by(school) |>
@@ -71,13 +69,11 @@ challenges:
       by_school
     check: "if (nrow(by_school) != 6) 'There should be one row per school.' else if (anyNA(by_school$avg_sleep)) 'You have NAs. Add na.rm = TRUE.' else if (is.unsorted(by_school$avg_sleep)) 'Sort by avg_sleep, lowest first.' else if (sum(by_school$students) == 240) TRUE else 'students should count the rows in each school.'"
     win: "This pattern, group then summarise, is the one you'll use most."
-    pkgs: [dplyr]
-    data: clean_survey.csv
   - title: "Many columns with across()"
     task: "<p>For each grade, get the average of every column whose name starts with <code>stress</code>.</p>"
     starter: |
-      library(dplyr)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       stress_means <- survey |>
         group_by(grade) |>
@@ -85,8 +81,8 @@ challenges:
       stress_means
     hint: "Columns: starts_with(\"stress\"). Function: mean(x, na.rm = TRUE)."
     solution: |
-      library(dplyr)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       stress_means <- survey |>
         group_by(grade) |>
@@ -94,5 +90,3 @@ challenges:
       stress_means
     check: "if (!setequal(names(stress_means), c('grade', 'stress_fall', 'stress_spring'))) 'You should have grade plus the two stress columns.' else if (anyNA(stress_means)) 'You have NAs. Add na.rm = TRUE.' else if (nrow(stress_means) == 3) TRUE else 'There should be one row per grade.'"
     win: "It would work the same with 2 columns or 200."
-    pkgs: [dplyr]
-    data: clean_survey.csv

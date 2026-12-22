@@ -10,12 +10,22 @@ library(tidyverse)
 survey <- read_csv("data/clean_survey.csv")
 ```
 
+::: {.box .code}
+Load the tidyverse, which includes ggplot2, and read the clean data.
+:::
+
 ## The pattern
 
 ```{r first, fig.cap="A first scatterplot: data, mapping and a layer of points.", warning=FALSE}
 ggplot(survey, aes(x = screen_hours, y = sleep_hours)) +
   geom_point()
 ```
+
+::: {.box .code}
+- `ggplot(survey, ...)`: use this table.
+- `aes(x = ..., y = ...)`: screen time goes across, and sleep goes up.
+- `+ geom_point()`: draw a point for each student.
+:::
 
 Every graph has these three parts:
 
@@ -36,7 +46,13 @@ survey |>
   geom_point()
 ```
 
+::: {.box .code}
+The pipe hands the filtered table to `ggplot()`, so you don't write the data's name inside it.
+:::
+
 When a graph is drawn, R may warn that it `Removed` some rows. Those are the missing values. It's worth knowing how many there are; the rest of this chapter hides that warning.
+
+<div class="lab" data-lab="graph"></div>
 
 ## Aesthetic mappings
 
@@ -47,6 +63,11 @@ ggplot(survey, aes(x = screen_hours, y = sleep_hours,
                    color = in_program)) +
   geom_point(size = 2)
 ```
+
+::: {.box .code}
+- `color = in_program` is inside `aes()`, so the color depends on that column.
+- `size = 2` is outside, so every point is the same size.
+:::
 
 | Aesthetic | Controls |
 |---|---|
@@ -68,6 +89,10 @@ This trips up everyone once:
 ggplot(survey, aes(x = screen_hours, y = sleep_hours)) +
   geom_point(aes(color = "steelblue"))
 ```
+
+::: {.box .code}
+Inside `aes()`, R looks for something in the data that varies. It treats the word "steelblue" as a category with one value and gives it the first default color.
+:::
 
 If you ever see a legend with a color's name in it, move that color outside `aes()`.
 
@@ -96,6 +121,10 @@ ggplot(survey, aes(x = sleep_hours)) +
   geom_histogram(binwidth = 2, fill = "steelblue", color = "white")
 ```
 
+::: {.box .code}
+Only one number changed: `binwidth = 2` makes each bar cover two hours.
+:::
+
 ## Boxplots: a number across groups
 
 ```{r box, fig.cap="Spring stress by program membership. The members' box sits lower.", warning=FALSE}
@@ -103,6 +132,11 @@ ggplot(survey, aes(x = in_program, y = stress_spring,
                    fill = in_program)) +
   geom_boxplot(show.legend = FALSE)
 ```
+
+::: {.box .code}
+- `x` is the group, `y` is the number, and `fill` colors the inside of the boxes.
+- `show.legend = FALSE` hides the legend, because the x axis already says which is which.
+:::
 
 How to read one:
 
@@ -119,6 +153,12 @@ ggplot(survey, aes(x = in_program, y = stress_spring)) +
   geom_jitter(width = 0.2, height = 0.1, alpha = 0.4,
               color = "steelblue")
 ```
+
+::: {.box .code}
+- `geom_boxplot()` comes first, so it's drawn underneath.
+- `geom_jitter()` adds the students on top. `width` and `height` set how far a point can move.
+- `alpha = 0.4` makes the points see-through.
+:::
 
 `geom_jitter()` nudges points a little so they don't sit on top of each other.
 
@@ -159,6 +199,10 @@ ggplot(survey, aes(y = school)) +
   geom_bar(fill = "steelblue")
 ```
 
+::: {.box .code}
+Only `y` is mapped. `geom_bar()` counts the students at each school and uses that as the bar's length.
+:::
+
 Long names go on the `y` axis, where people can read them without tilting their head. Alphabetical order is rarely useful, so sort by count with `fct_infreq()`. `fct_rev()` flips it, to put the biggest on top:
 
 ```{r barsort, fig.cap="The same chart sorted by size. The answer now jumps out."}
@@ -166,6 +210,11 @@ ggplot(survey, aes(y = fct_rev(fct_infreq(school)))) +
   geom_bar(fill = "steelblue") +
   labs(y = NULL)
 ```
+
+::: {.box .code}
+- Read `fct_rev(fct_infreq(school))` from the inside: put the schools in order of size, then flip it.
+- `labs(y = NULL)` removes the axis title. The school names speak for themselves.
+:::
 
 ### `geom_bar()` or `geom_col()`?
 
@@ -180,6 +229,12 @@ survey |>
   geom_col(fill = "steelblue", width = 0.6)
 ```
 
+::: {.box .code}
+- `summarise()` works out one average for each group.
+- The pipe sends that two-row table to `ggplot()`.
+- `geom_col()` uses `avg` as the height, and `width = 0.6` makes the bars narrower.
+:::
+
 ### Two categories
 
 ```{r barfill, fig.cap="position = 'fill' stretches every bar to 100%, so you can compare shares."}
@@ -187,6 +242,12 @@ ggplot(survey, aes(x = factor(grade), fill = in_program)) +
   geom_bar(position = "fill") +
   scale_y_continuous(labels = scales::percent)
 ```
+
+::: {.box .code}
+- `fill = in_program` splits each bar into colors.
+- `position = "fill"` makes every bar the same height.
+- `scales::percent` writes 0.5 as 50%.
+:::
 
 `position = "dodge"` puts bars side by side to compare counts. The default stacks them.
 
@@ -204,6 +265,10 @@ ggplot(survey, aes(x = screen_hours, y = sleep_hours)) +
   geom_smooth(method = "lm", color = "darkorange") +
   facet_wrap(~ grade, labeller = label_both)
 ```
+
+::: {.box .code}
+The first three lines are the scatterplot you already know. The last one splits it by grade, and `label_both` writes "grade: 6" on top, not just "6."
+:::
 
 - `facet_wrap(~ grade)`: one variable, and the panels wrap onto new lines if needed.
 - `facet_grid(in_program ~ grade)`: two variables, rows by columns.
@@ -224,6 +289,12 @@ survey |>
   geom_boxplot(fill = "steelblue", alpha = 0.5) +
   facet_wrap(~ in_program, labeller = label_both)
 ```
+
+**The code:**
+
+- `pivot_longer()` stacks the two stress columns, with the season beside each score.
+- `ggplot()` can then use `season` for x and `stress` for y.
+- `facet_wrap(~ in_program)` makes one panel for each group.
 
 **Answer:** if ggplot2 can't seem to draw what you want, the data is often in the wrong shape. Reshape first, then plot.
 :::
@@ -251,6 +322,15 @@ p <- ggplot(survey, aes(x = screen_hours, y = sleep_hours,
 p
 ```
 
+::: {.box .code}
+- `p <-` stores the graph, and `p` at the end shows it.
+- `se = FALSE` hides the grey band around each line.
+- `scale_color_manual(values = c(No = ..., Yes = ...))` gives each group its color.
+- Each line in `labs()` names one part of the graph.
+- `base_size = 15` makes all the text bigger.
+- `legend.position = "bottom"` leaves more room for the graph.
+:::
+
 | Layer | Changes |
 |---|---|
 | `labs()` | title, axis names, legend name, caption |
@@ -272,6 +352,10 @@ Use the right one of the pair: `color` settings go with `scale_color_...`, and `
 ggsave("sleep_plot.png", plot = p,
        width = 6.5, height = 4.5, dpi = 300)
 ```
+
+::: {.box .code}
+The file name first, then which graph to save, then its size.
+:::
 
 - `width` and `height` are in inches.
 - `dpi = 300` is sharp enough for print.

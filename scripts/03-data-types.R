@@ -4,6 +4,8 @@
 
 library(tidyverse)
 
+library(tidyverse)
+
 # Numeric, character, and logical data ----------------------------------
 
 class(7.5)
@@ -43,13 +45,18 @@ stress == NA
 
 # Factors ---------------------------------------------------------------
 
-answer <- c("Often", "Never", "Sometimes", "Often", "Never")
+answers <- tibble(
+  reply = c("Often", "Never", "Sometimes", "Often", "Never")
+)
 
-table(answer)
+answers |> count(reply)
 
-answer_f <- factor(answer, levels = c("Never", "Sometimes", "Often"))
-table(answer_f)
-levels(answer_f)
+answers <- answers |>
+  mutate(reply = factor(reply,
+                        levels = c("Never", "Sometimes", "Often")))
+
+answers |> count(reply)
+levels(answers$reply)
 
 grade_f <- factor(c("6", "8", "7", "8"), levels = c("8", "7", "6"))
 as.numeric(grade_f)
@@ -79,35 +86,40 @@ mean(student$sleep)
 
 # Data frames and tibbles -----------------------------------------------
 
-df <- data.frame(
+students <- tibble(
   name  = c("Ana", "Luis", "Mei", "Omar"),
   grade = c(7, 8, 6, 7),
   sleep = c(7, 5.5, 8, 6)
 )
-df
+students
 
-tb <- tibble(
-  name  = c("Ana", "Luis", "Mei", "Omar"),
-  grade = c(7, 8, 6, 7),
-  sleep = c(7, 5.5, 8, 6)
+tribble(
+  ~name,  ~visits,
+  "Ana",  3,
+  "Luis", 0
 )
-tb
 
 # Indexing and subsetting -----------------------------------------------
 
-# From a vector ---------------------------------------------------------
+# With the tidyverse ----------------------------------------------------
+
+students |> pull(sleep)              # one column, as a vector
+students |> slice(2)                 # rows by position
+students |> filter(sleep < 7)        # rows by a condition
+students |> select(name, sleep)      # columns by name
+
+# With brackets ---------------------------------------------------------
 
 sleep
 sleep[2]            # by position
 sleep[-1]           # everything except the first
 sleep[sleep < 7]    # by a condition
 
-# From a data frame -----------------------------------------------------
+students |>
+  filter(grade == 7) |>
+  select(name, sleep)
 
-df$sleep
-df[2, ]
-df[df$sleep < 7, ]
-df[df$grade == 7, c("name", "sleep")]
+students[students$grade == 7, c("name", "sleep")]
 
 # [ ] and [[ ]] ---------------------------------------------------------
 
@@ -116,27 +128,33 @@ class(student[["sleep"]])
 
 # Which structure is it? ------------------------------------------------
 
-str(df)
+glimpse(students)
 
 # Your turn -------------------------------------------------------------
 
 # Remove the # signs, fill in each ___, and run it. Solutions are on the website.
 
-# 1. Build a table: Make a data frame called club with two columns: name (Kai, Nina, Samir) and visits (4, 0, 2). Then get the average of visits.
-# club <- data.frame(
+# 1. Build a table: Make a tibble called club with two columns: name (Kai, Nina, Samir) and visits (4, 0, 2). Then get the average of visits.
+# library(tidyverse)
+#
+# club <- tibble(
 #   name   = ___,
 #   visits = ___
 # )
 # avg <- mean(club___visits)
 # avg
 
-# 2. Pick the right rows: From df, keep the rows where stress is above 6, with only the columns name and stress.
-# df <- data.frame(
+# 2. Pick the right rows: From students, keep the rows where stress is above 6, with only the columns name and stress.
+# library(tidyverse)
+#
+# students <- tibble(
 #   name   = c("Ana", "Luis", "Mei", "Omar"),
 #   grade  = c(7, 8, 6, 7),
 #   stress = c(4, 9, 7, 5)
 # )
-# high <- df[___, ___]
+# high <- students |>
+#   ___(stress > 6) |>
+#   ___(name, stress)
 # high
 
 # 3. Put categories in order: Turn size into a factor called size_f with the order small, medium, large. Then count it.

@@ -115,8 +115,8 @@ survey |>
 # Remove the # signs, fill in each ___, and run it. Solutions are on the website.
 
 # 1. Filter, select, arrange: Find 6th graders whose GPA is above 3.5. Keep only student_id and gpa, with the highest GPA first.
-# library(dplyr)
-# survey <- read.csv("data/clean_survey.csv")
+# library(tidyverse)
+# survey <- read_csv("data/clean_survey.csv")
 #
 # top <- survey |>
 #   filter(___, ___) |>
@@ -125,8 +125,8 @@ survey |>
 # head(top)
 
 # 2. Summarise by group: For each school, find the number of students (students) and the average sleep (avg_sleep). Put the school with the least sleep first.
-# library(dplyr)
-# survey <- read.csv("data/clean_survey.csv")
+# library(tidyverse)
+# survey <- read_csv("data/clean_survey.csv")
 #
 # by_school <- survey |>
 #   group_by(___) |>
@@ -138,8 +138,8 @@ survey |>
 # by_school
 
 # 3. Many columns with across(): For each grade, get the average of every column whose name starts with stress.
-# library(dplyr)
-# survey <- read.csv("data/clean_survey.csv")
+# library(tidyverse)
+# survey <- read_csv("data/clean_survey.csv")
 #
 # stress_means <- survey |>
 #   group_by(grade) |>

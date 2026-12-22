@@ -11,6 +11,10 @@ library(tidyverse)
 survey <- read_csv("data/clean_survey.csv")
 ```
 
+::: {.box .code}
+Load the tidyverse, read the clean file, store it as `survey`.
+:::
+
 | Verb | What it does | Works on |
 |---|---|---|
 | `select()` | picks columns | columns |
@@ -22,6 +26,8 @@ survey <- read_csv("data/clean_survey.csv")
 
 Every verb takes a table first and gives a table back. That's why they fit together with pipes. None of them changes `survey` unless you store the result.
 
+<div class="lab" data-lab="verbs"></div>
+
 ## `select()`: pick columns
 
 ```{r}
@@ -29,6 +35,10 @@ survey |>
   select(student_id, grade, sleep_hours) |>
   head(4)
 ```
+
+::: {.box .code}
+Take `survey`, and then keep three columns, and then show the first 4 rows. Nothing is stored, so `survey` still has all its columns.
+:::
 
 You can also leave columns out, or pick them by a pattern:
 
@@ -57,6 +67,11 @@ survey |>
   select(student_id, grade, sleep_hours, stress_fall)
 ```
 
+::: {.box .code}
+- `grade == 8, sleep_hours < 6`: both have to be true.
+- `select()` then keeps the columns you want to look at.
+:::
+
 A comma between conditions means **and**. For "or," use `|` or `%in%`:
 
 ```{r}
@@ -68,6 +83,12 @@ survey |>
   filter(between(gpa, 3.5, 4)) |>
   nrow()
 ```
+
+::: {.box .code}
+- `%in%` keeps students whose language is either of the two.
+- `between(gpa, 3.5, 4)` is short for `gpa >= 3.5 & gpa <= 4`.
+- `nrow()` counts the students who are left.
+:::
 
 ::: {.box .mistake}
 `filter()` drops rows where the answer is `NA`. A student with missing sleep is in neither `sleep_hours < 7` nor `sleep_hours >= 7`. To see them, ask for them: `filter(is.na(sleep_hours))`.
@@ -86,6 +107,12 @@ survey |>
   head(5)
 ```
 
+::: {.box .code}
+- `desc(stress_fall)`: highest stress first.
+- `sleep_hours`: among students with equal stress, least sleep first.
+- `head(5)`: the top five.
+:::
+
 Sorting goes from low to high unless you use `desc()`. With two columns, the second breaks ties in the first. `NA`s always go last.
 
 ## `mutate()`: make columns
@@ -101,6 +128,12 @@ survey |>
   head(4)
 ```
 
+::: {.box .code}
+- `stress_change` subtracts one column from the other, row by row.
+- `short_sleep` holds the answer to a question, so it's `TRUE` or `FALSE`.
+- S004 has no spring score, so the change is `NA` too.
+:::
+
 The new columns go on the end. You can use a new column right away, even in the next line of the same `mutate()`. If you give an existing name, it replaces that column.
 
 We'll need `stress_change` again, so let's store it this time:
@@ -109,6 +142,10 @@ We'll need `stress_change` again, so let's store it this time:
 survey <- survey |>
   mutate(stress_change = stress_spring - stress_fall)
 ```
+
+::: {.box .code}
+The same calculation, but `survey <-` at the start saves it.
+:::
 
 A negative change means stress went **down** from fall to spring.
 
@@ -125,6 +162,12 @@ survey |>
   )
 ```
 
+::: {.box .code}
+- `n()` counts rows. It needs nothing inside the parentheses.
+- `mean()` is the average, and `sd()` is the standard deviation, or how spread out the values are.
+- The names on the left are yours to choose.
+:::
+
 Put `group_by()` before it and you get one row **per group**:
 
 ```{r}
@@ -136,6 +179,10 @@ survey |>
     mean_stress = mean(stress_fall, na.rm = TRUE)
   )
 ```
+
+::: {.box .code}
+The only new line is `group_by(grade)`. Everything in `summarise()` is now worked out three times, once per grade.
+:::
 
 ::: {.box .analogy}
 `group_by()` sorts index cards into piles. `summarise()` writes one summary card for each pile. On its own, `group_by()` seems to do nothing, because all it does is make the piles.
@@ -150,6 +197,10 @@ survey |>
             .groups = "drop")
 ```
 
+::: {.box .code}
+3 grades × 2 program groups = 6 rows. Each number is the average change for one of those groups.
+:::
+
 `.groups = "drop"` takes the piles apart when you're done, so they don't surprise you in the next step.
 
 Two shortcuts: `count(school)` is `group_by()` plus `summarise(n = n())`, and `.by` does the grouping inside one verb:
@@ -158,6 +209,10 @@ Two shortcuts: `count(school)` is `group_by()` plus `summarise(n = n())`, and `.
 survey |>
   summarise(mean_gpa = mean(gpa, na.rm = TRUE), .by = grade)
 ```
+
+::: {.box .code}
+`.by = grade` groups for this one step only, so there's nothing to drop afterwards. (With `.by`, rows come out in the order the grades first appear.)
+:::
 
 ::: {.box .mistake}
 Forgot `na.rm = TRUE`? You'll get `NA` for every group with a missing value. Before you add it, ask how many values are missing, and report that too: `sum(is.na(sleep_hours))`.
@@ -192,6 +247,11 @@ survey |>
   head(3)
 ```
 
+::: {.box .code}
+- `c(starts_with("stress"), gpa)` picks the stress columns plus `gpa`.
+- `round` has no parentheses, because we're handing over the function itself, not running it yet.
+:::
+
 For more than one summary, hand it a named list:
 
 ```{r}
@@ -202,6 +262,12 @@ survey |>
          miss = \(x) sum(is.na(x)))
   ))
 ```
+
+::: {.box .code}
+- `list(mean = ..., miss = ...)` gives two jobs and a name for each.
+- `sum(is.na(x))` counts missing values.
+- 2 columns × 2 jobs = 4 results.
+:::
 
 The new names are the column name plus the summary name.
 
@@ -225,6 +291,13 @@ survey |>
   ) |>
   arrange(grade, in_program)
 ```
+
+**The code:**
+
+- `filter(stress_fall >= 7)` keeps the high-stress students.
+- `group_by(grade, in_program)` makes the six piles.
+- `summarise()` counts each pile and averages the change. `round(..., 2)` keeps two decimals.
+- `arrange()` puts the rows in reading order.
 
 **Answer:** in every grade, stress fell more among program members. Each line of the plan became one verb.
 :::

@@ -27,6 +27,7 @@ knit_hooks$set(
   message = function(x, options) paste0("\n\n```{.output .msg}\n", sub("\n+$", "", x), "\n```\n\n"),
   warning = function(x, options) paste0("\n\n```{.output .warn}\n", sub("\n+$", "", x), "\n```\n\n"),
   error = function(x, options) paste0("\n\n```{.output .err}\n", sub("\n+$", "", sub("^Error in eval\\(expr, envir, enclos\\): ", "Error: ", x)), "\n```\n\n"),
+  chunk = function(x, options) if (isTRUE(options$eval) && !isFALSE(options$echo) && !isFALSE(options$live)) paste0("\n\n::::: {.cell}\n", x, "\n\n:::::\n\n") else x,
   plot = function(x, options) { cap <- if (is.null(options$fig.cap)) "" else options$fig.cap; paste0("\n\n![", cap, "](", x, ")\n\n") }
 )
 opts_chunk$set(comment = "", fig.width = 6.4, fig.height = 4, dpi = 144, fig.align = "center", R.options = list(width = 58, pillar.width = 58), dev = "png")
@@ -127,7 +128,7 @@ def toc_html(toc):
 
 
 def sidebar(cur, rel):
-    s = [f'<a class="sb-home{" on" if cur is None else ""}" href="{rel}index.html">Welcome: how to use this book</a>']
+    s = [f'<a class="sb-home{" on" if cur is None else ""}" href="{rel}index.html">Welcome: how to use this book</a>', f'<a class="sb-home" href="{rel}dictionary.html">Function dictionary</a>']
     for p in TOC['parts']:
         s.append(f'<p class="sb-part">{html.escape(p["name"])}</p><ul>')
         for ch in p['chapters']:
@@ -182,7 +183,7 @@ def page(title, body, rel, cur=None, pagetoc='', prevnext=''):
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si">{ICON["search"]}</span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
-<script src="{rel}assets/book.js" defer></script>
+<script src="{rel}assets/live.js" defer></script><script src="{rel}assets/labs.js" defer></script><script src="{rel}assets/book.js" defer></script>
 </body></html>
 '''
 
@@ -227,6 +228,11 @@ def build_chapter(c, search):
     nxt = ready[i + 1] if i + 1 < len(ready) else None
     pn = '<nav class="prev-next-area">' + (f'<a class="left-prev" href="../{prv["href"]}"><span class="chev">‹</span><span><small>previous</small>{prv["n"]}. {html.escape(prv["title"])}</span></a>' if prv else '<span></span>') + (f'<a class="right-next" href="../{nxt["href"]}"><span><small>next</small>{nxt["n"]}. {html.escape(nxt["title"])}</span><span class="chev">›</span></a>' if nxt else '<span></span>') + '</nav>'
     head = f'<h1>{c["n"]}. {html.escape(c["title"])}<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1>'
+    steps = [('Import', [4]), ('Clean', [5]), ('Transform', [6, 7]), ('Graph', [8]), ('Report', [9])]
+    if any(c['n'] in s for _, s in steps):
+        head += '<ol class="path" aria-label="Where this chapter fits">' + ''.join(f'<li{" class=on aria-current=step" if c["n"] in s else ""}>{t}</li>' for t, s in steps) + '</ol>'
+    if c.get('goals'):
+        head += '<div class="goals"><p>By the end you can</p><ul>' + ''.join(f'<li>{g}</li>' for g in c['goals']) + '</ul></div>'
     full = head + body + em
     open(os.path.join(OUT, c['file'] + '.html'), 'w').write(page(f'{c["n"]}. {c["title"]}', full, '../', c, toc_html(toc), pn))
     # search entries, one per numbered section
@@ -255,20 +261,29 @@ def build_index():
     body = f'''<h1>{html.escape(TOC['title'])}</h1><p class="lead">{html.escape(TOC['subtitle'])}</p>
 <p>This training starts from zero: you don't need to have written a line of code before. Each idea is explained in plain English, shown in a short example with its real output, and then handed to you to try.</p>
 <h2 id="how-to-use">How to use this training</h2>
-<ul class="howto"><li><b>Go in order.</b> Each chapter uses only what came before it. Chapters 1 to 3 teach the language, 4 to 7 work on the data, and 8 turns it into graphs.</li>
+<ul class="howto"><li><b>Go in order.</b> Each chapter uses only what came before it. Chapters 1 to 3 teach the language, 4 to 7 work on the data, and 8 and 9 turn it into graphs and APA tables.</li>
 <li><b>Stop at each <span class="chip check">Quick check</span>.</b> Decide on your answer before you open it.</li>
-<li><b>Type the code yourself.</b> Copying is fine; typing teaches you more. Change one thing and see what happens.</li>
-<li><b>Finish with the quiz and Code it yourself.</b> The coding challenges run real R on this page, so you can practice on a phone or tablet with nothing installed.</li></ul>
+<li><b>Play with the examples.</b> Tap <b>Try it</b> under any example to change the code and run it, right on the page. Nothing you do can break it.</li>
+<li><b>Read the code explanations.</b> After an example, a box walks through the code in plain English. You can also tap any <span style="text-decoration:underline dotted;text-underline-offset:4px">dotted</span> function or symbol to see what it means, or look it up in the <a href="dictionary.html">function dictionary</a>.</li>
+<li><b>Use the Explore boxes.</b> They let you tap your way through an idea before you write code for it.</li>
+<li><b>Finish with the quiz and Code it yourself.</b> They run real R too, so you can practice on a phone or tablet with nothing installed.</li></ul>
+<h2 id="packages">The packages</h2>
+<p>We use the <b>tidyverse</b> all the way through, the most widely used set of R packages for data, plus a few common helpers: <b>readxl</b> for Excel files, <b>janitor</b> for cleaning, <b>skimr</b> for a quick overview, and <b>flextable</b> for APA tables in Word.</p>
 <h2 id="data">The practice data</h2>
-<p>Chapters 4 to 9 share one invented dataset: a wellness survey of middle school students that was typed in by many hands. It has missing codes, duplicates, typos, mixed-up dates and impossible values, all planted on purpose. No real students are in it.</p>
+<p>Chapters 4 to 10 share one invented dataset: a wellness survey of middle school students that was typed in by many hands. It has missing codes, duplicates, typos, mixed-up dates and impossible values, all planted on purpose. No real students are in it.</p>
 <ul><li><a href="data/messy_survey.csv" download>messy_survey.csv</a> and <a href="data/messy_survey.xlsx" download>messy_survey.xlsx</a>: the mess</li>
 <li><a href="data/schools.csv" download>schools.csv</a> and <a href="data/counselor_visits.csv" download>counselor_visits.csv</a>: two more tables to join to it</li>
-<li><a href="data/clean_survey.csv" download>clean_survey.csv</a>: the answer key (use it for Chapters 6 to 8, or to check your own cleaning)</li></ul>
-<p>What every column means, and a list of cleaning missions, is in <a href="chapters/09-playground.html">Chapter 9</a>.</p>
+<li><a href="data/clean_survey.csv" download>clean_survey.csv</a>: the answer key (use it for Chapters 6 to 9, or to check your own cleaning)</li></ul>
+<p>What every column means, and a list of cleaning missions, is in <a href="chapters/10-playground.html">Chapter 10</a>.</p>
 <h2 id="rstudio">Working in RStudio</h2>
 <p><a href="https://github.com/josezarate408/Coding_R-Training-/archive/refs/heads/main.zip">Download everything as a zip</a>, unzip it, and open <code>R-Training.Rproj</code>. All the paths in this book, like <code>"data/messy_survey.csv"</code>, will then work as written. The <code>scripts</code> folder has the code from every chapter, ready to run.</p>
 <h2 id="contents">Contents</h2>{''.join(cards)}'''
     open(os.path.join(ROOT, 'index.html'), 'w').write(page('Welcome', body, '', None))
+    D = json.load(open(os.path.join(ROOT, 'assets', 'dictionary.json')))
+    e = html.escape
+    names = sorted(D, key=lambda k: (not re.match(r'\w', k), k.lower()))
+    rows = ''.join(f'<div><dt>{e(k)}{"()" if re.match(r"[A-Za-z]", k) else ""}</dt><dd>{e(D[k][0])}<br><code>{e(D[k][1])}</code></dd></div>' for k in names)
+    open(os.path.join(ROOT, 'dictionary.html'), 'w').write(page('Function dictionary', '<h1>Function dictionary</h1><p class="lead">Every function and symbol in this training, in one line each.</p><label class="vh" for="dq">Filter the dictionary</label><input id="dq" type="search" placeholder="Type a word, such as date or missing"><dl class="terms dict">' + rows + '</dl>', '', None))
 
 
 if __name__ == '__main__':

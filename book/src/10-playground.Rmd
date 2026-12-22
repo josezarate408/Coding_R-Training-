@@ -43,7 +43,7 @@ Missing answers were typed as an empty cell, `N/A`, `-99` or `unknown`. If a stu
 
 ## Mission 1: Be a detective
 
-Don't fix anything yet. Load the messy file and write down every problem you can find. There are **at least 12 kinds**. Useful tools: `glimpse()`, `count()`, `summary()`, `n_distinct()`.
+Don't fix anything yet. Load the messy file and write down every problem you can find. There are **at least 12 kinds**. Useful tools: `glimpse()`, `count()`, `summarise()`, `get_dupes()`.
 
 <details class="recall"><summary>Show the list of planted problems</summary>
 
@@ -73,11 +73,12 @@ Turn `messy_survey.csv` into a table with 240 rows, one per student, using the c
 ```{r, eval=FALSE}
 key <- read_csv("data/clean_survey.csv")
 
-mine <- mine |> arrange(student_id)
-all.equal(as.data.frame(mine), as.data.frame(key))
+nrow(mine)    # should be 240
+
+mine |> anti_join(key, by = names(key))
 ```
 
-`TRUE` means a perfect match. If not, R tells you which columns differ, so you know where to look. To see the exact rows, use `anti_join(mine, key)`.
+**0 rows means a perfect match.** Any rows you see are students who differ from the key somewhere.
 
 ::: {.box .plain}
 Not matching isn't always wrong. If you changed 75 hours of sleep to 7.5 and can explain why, that's a decision, not a mistake. The key used `NA`.
@@ -87,15 +88,12 @@ Not matching isn't always wrong. If you changed 75 hours of sleep to 7.5 and can
 
 ```{r solution}
 library(tidyverse)
+library(janitor)
 
 mine <- read_csv("data/messy_survey.csv",
                  na = c("", "NA", "N/A", "-99", "unknown")) |>
-  set_names(c(
-    "student_id", "student_name", "school", "grade", "gender",
-    "home_language", "survey_date", "sleep_hours",
-    "screen_hours", "stress_fall", "stress_spring",
-    "help_seeking", "gpa", "in_program"
-  )) |>
+  clean_names() |>
+  rename(sleep_hours = sleep_hrs, screen_hours = screen_time) |>
   drop_na(student_id) |>
   filter(!str_detect(student_id, "TEST")) |>
   mutate(
@@ -127,8 +125,20 @@ mine <- read_csv("data/messy_survey.csv",
   distinct(student_id, .keep_all = TRUE)
 
 key <- read_csv("data/clean_survey.csv")
-all.equal(as.data.frame(mine), as.data.frame(key))
+mine |> anti_join(key, by = names(key))
 ```
+
+::: {.box .code}
+You've met every line of this in Chapter 5. What's different is that it's all one pipe, top to bottom:
+
+- **Read** the file with the missing codes, then fix the names.
+- **Drop** the blank row and the test rows.
+- **Fix** each column inside one `mutate()`: text, grade, gender, language, date, numbers, impossible values.
+- **Keep** one row per student, the most recent.
+- **Compare** with the key.
+
+`!is.na(gender) ~ "Nonbinary"` works because it comes last. Anyone who gets that far isn't a girl or a boy, and did answer.
+:::
 
 </details>
 
@@ -180,6 +190,14 @@ visits |>
   head(2)
 ```
 
+::: {.box .code}
+1. Average by school, sort from high to low, show the top two.
+2. Count each language within each grade. `slice_max(n, by = grade)` keeps the largest in each.
+3. Filter on both conditions, then count the rows.
+4. `student_id %in% visits$student_id` asks if the student appears in the visits table. Then compare the two groups.
+5. Turn the text into dates, take the month, count.
+:::
+
 </details>
 
 ## Mission 4: Tell the story in one graph
@@ -207,11 +225,21 @@ mine |>
   theme(legend.position = "bottom")
 ```
 
+::: {.box .code}
+- `pivot_longer()` puts season in one column, and `summarise()` finds the average for each group and season.
+- `group = in_program` tells `geom_line()` which points to connect.
+- `coord_cartesian(ylim = c(1, 10))` shows the whole scale, so the change doesn't look bigger than it is.
+:::
+
 </details>
+
+## Mission 5: Make an APA table
+
+Use Chapter 9 to make a descriptives table of `sleep_hours`, `screen_hours` and `gpa` for each grade. Save it to Word. Then check it against the APA checklist: number, title, three lines, note.
 
 ## Where to go next
 
-You can now read R code, get data in, clean it, reshape it, summarise it and graph it. To keep going:
+You can now read R code, get data in, clean it, reshape it, summarise it, graph it and put it in an APA table. To keep going:
 
 - Clean one real file of your own, however small. Your own data teaches fastest.
 - Read *R for Data Science* by Hadley Wickham, Mine Çetinkaya-Rundel and Garrett Grolemund, free online at r4ds.hadley.nz.

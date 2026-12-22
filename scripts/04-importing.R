@@ -15,7 +15,8 @@ list.files("data")
 
 # Installing and loading packages ---------------------------------------
 
-# install.packages(c("tidyverse", "readxl"))   # once per computer
+# # once per computer
+# install.packages(c("tidyverse", "readxl", "janitor", "skimr"))
 
 library(tidyverse)
 library(readxl)
@@ -54,36 +55,48 @@ tail(raw, 3)
 glimpse(raw)
 
 raw |>
-  filter(is.na(as.numeric(`Sleep (hrs)`))) |>
-  count(`Sleep (hrs)`)
+  count(`Sleep (hrs)`) |>
+  filter(str_detect(`Sleep (hrs)`, "[A-Za-z]"))
 
 # Understanding dataset structure ---------------------------------------
 
-summary(raw$`Stress Fall`)
+raw |>
+  summarise(
+    lowest  = min(`Stress Fall`, na.rm = TRUE),
+    average = mean(`Stress Fall`, na.rm = TRUE),
+    highest = max(`Stress Fall`, na.rm = TRUE)
+  )
 
 raw |> count(School)
 
-colSums(is.na(raw))
+raw |>
+  summarise(across(everything(), \(x) sum(is.na(x)))) |>
+  glimpse()
+
+# Everything at once with skimr -----------------------------------------
+
+# library(skimr)
+# skim(raw)
 
 # What is one row? ------------------------------------------------------
 
-nrow(raw)
-n_distinct(raw$`Student ID`)
+raw |>
+  summarise(rows     = n(),
+            students = n_distinct(`Student ID`))
 
 # Your turn -------------------------------------------------------------
 
 # Remove the # signs, fill in each ___, and run it. Solutions are on the website.
 
 # 1. Import and measure: Read data/counselor_visits.csv into visits. Store its number of rows in n_visits.
-# library(readr)
+# library(tidyverse)
 # visits <- ___("data/counselor_visits.csv")
 # n_visits <- ___(visits)
 # n_visits
 
 # 2. Hunt for spellings: How many different ways was gender written in the messy survey? Count each one and store the table in g.
-# library(readr)
-# library(dplyr)
-# raw <- read_csv("data/messy_survey.csv", show_col_types = FALSE)
+# library(tidyverse)
+# raw <- read_csv("data/messy_survey.csv")
 #
 # g <- raw |> ___(gender)
 # g

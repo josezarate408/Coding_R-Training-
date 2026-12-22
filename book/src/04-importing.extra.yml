@@ -7,7 +7,7 @@ terms:
 recall:
   - ["Why use a relative path?", "It still works when the project moves to another computer or person."]
   - ["Which argument skips rows above the header in Excel?", "<code>skip</code>"]
-  - ["Name four functions for a first look at a dataset.", "dim(), glimpse(), summary(), count(). Also names(), head() and tail()."]
+  - ["Name four functions for a first look at a dataset.", "dim(), glimpse(), count(), summarise(). Also names(), head(), tail() and skim()."]
   - ["Why would a column of numbers be read as text?", "At least one value isn't a clean number, such as '7 hrs' or 'N/A'."]
 quiz:
   - {q: "R says the file <i>does not exist in current working directory</i>. What is the likely cause?", o: ["The file is too big", "Wrong folder or a typo in the name", "The file has missing values"], a: 1, w: "Check getwd() and list.files()."}
@@ -18,38 +18,32 @@ challenges:
   - title: "Import and measure"
     task: "<p>Read <code>data/counselor_visits.csv</code> into <code>visits</code>. Store its number of rows in <code>n_visits</code>.</p>"
     starter: |
-      library(readr)
+      library(tidyverse)
       visits <- ___("data/counselor_visits.csv")
       n_visits <- ___(visits)
       n_visits
     hint: "read_csv() reads it, and nrow() counts rows."
     solution: |
-      library(readr)
-      visits <- read_csv("data/counselor_visits.csv", show_col_types = FALSE)
+      library(tidyverse)
+      visits <- read_csv("data/counselor_visits.csv")
       n_visits <- nrow(visits)
       n_visits
     check: "if (!is.data.frame(visits)) 'visits should be a table.' else if (isTRUE(n_visits == 150)) TRUE else 'n_visits should be the number of rows.'"
     win: "150 visits, ready to explore."
-    pkgs: [readr]
-    data: counselor_visits.csv
   - title: "Hunt for spellings"
     task: "<p>How many different ways was <code>gender</code> written in the messy survey? Count each one and store the table in <code>g</code>.</p>"
     starter: |
-      library(readr)
-      library(dplyr)
-      raw <- read_csv("data/messy_survey.csv", show_col_types = FALSE)
+      library(tidyverse)
+      raw <- read_csv("data/messy_survey.csv")
 
       g <- raw |> ___(gender)
       g
     hint: "It's the function that lists each value with how often it appears."
     solution: |
-      library(readr)
-      library(dplyr)
-      raw <- read_csv("data/messy_survey.csv", show_col_types = FALSE)
+      library(tidyverse)
+      raw <- read_csv("data/messy_survey.csv")
 
       g <- raw |> count(gender)
       g
     check: "if (!is.data.frame(g) || !'n' %in% names(g)) 'Use count().' else if (nrow(g) == length(unique(raw$gender))) TRUE else 'g should have one row for each spelling.'"
     win: "All of those are meant to be three categories. You'll fix them next."
-    pkgs: [readr, dplyr]
-    data: messy_survey.csv

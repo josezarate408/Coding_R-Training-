@@ -1,4 +1,4 @@
-# Chapter 9: Playground: the messy dataset
+# Chapter 10: Playground: the messy dataset
 # Open R-Training.Rproj first, so the paths to the data folder work.
 # Run one line at a time with Ctrl + Enter (Mac: Cmd + Return).
 
@@ -14,19 +14,17 @@ library(tidyverse)
 
 # key <- read_csv("data/clean_survey.csv")
 #
-# mine <- mine |> arrange(student_id)
-# all.equal(as.data.frame(mine), as.data.frame(key))
+# nrow(mine)    # should be 240
+#
+# mine |> anti_join(key, by = names(key))
 
 library(tidyverse)
+library(janitor)
 
 mine <- read_csv("data/messy_survey.csv",
                  na = c("", "NA", "N/A", "-99", "unknown")) |>
-  set_names(c(
-    "student_id", "student_name", "school", "grade", "gender",
-    "home_language", "survey_date", "sleep_hours",
-    "screen_hours", "stress_fall", "stress_spring",
-    "help_seeking", "gpa", "in_program"
-  )) |>
+  clean_names() |>
+  rename(sleep_hours = sleep_hrs, screen_hours = screen_time) |>
   drop_na(student_id) |>
   filter(!str_detect(student_id, "TEST")) |>
   mutate(
@@ -58,7 +56,7 @@ mine <- read_csv("data/messy_survey.csv",
   distinct(student_id, .keep_all = TRUE)
 
 key <- read_csv("data/clean_survey.csv")
-all.equal(as.data.frame(mine), as.data.frame(key))
+mine |> anti_join(key, by = names(key))
 
 # Mission 3: Answer questions -------------------------------------------
 
@@ -110,5 +108,7 @@ mine |>
        x = NULL, y = "Average stress (1 to 10)",
        color = "In program?") +
   theme(legend.position = "bottom")
+
+# Mission 5: Make an APA table ------------------------------------------
 
 # Where to go next ------------------------------------------------------

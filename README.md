@@ -14,14 +14,15 @@ A hands-on introduction to R, from the first line of code to a finished graph, b
 | 6. Data manipulation with dplyr | `select()` `filter()` `arrange()` `mutate()` `group_by()` `summarise()` `across()` |
 | 7. Advanced data wrangling | Joins, pivots, conditional changes, dates, strings |
 | 8. Data visualization with ggplot2 | Mappings, histograms, boxplots, scatterplots, bar charts, facets, exporting |
-| 9. Playground | Codebook, cleaning missions and an open sandbox |
+| 9. Making APA tables | Descriptives, participants and group comparisons, styled in APA 7 and saved to Word |
+| 10. Playground | Codebook, missions and an open sandbox |
 
 ## Use it in RStudio
 
 1. Download the repo (**Code → Download ZIP**) and unzip it.
 2. Open `R-Training.Rproj`.
-3. Run `install.packages(c("tidyverse", "readxl"))` once.
-4. Open a file in `scripts/` and run it line by line.
+3. Run `install.packages(c("tidyverse", "readxl", "janitor", "skimr", "flextable"))` once.
+4. Open a file in `scripts/` and run it line by line. `scripts/apa_table.R` is a reusable APA table function.
 
 ## The data
 
@@ -33,10 +34,11 @@ All of it is invented. No real students or schools.
 
 ## Changing the book
 
-Chapters are in `book/src/` (`.Rmd` for the text, `.extra.yml` for quizzes and challenges). To rebuild, you need R, pandoc and Python with PyYAML and openpyxl:
+Chapters are in `book/src/` (`.Rmd` for the text, `.extra.yml` for quizzes and challenges). To rebuild, you need R, pandoc, the packages above, and Python with PyYAML and openpyxl:
 
 ```
 Rscript book/make_data.R && python3 book/make_xlsx.py   # only to regenerate the data
 python3 book/build.py                                   # all chapters, or add numbers: 5 8
+Rscript book/make_graphs.R                               # images for the Graph builder
 python3 book/make_scripts.py
 ```

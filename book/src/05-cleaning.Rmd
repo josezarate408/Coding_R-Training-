@@ -11,39 +11,50 @@ Three rules before we start:
 2. **Look, fix, look again.** After every step, check that it did what you meant.
 3. **Write down your decisions.** Your script is the record.
 
+<div class="lab" data-lab="clean"></div>
+
+Now the real thing:
+
 ```{r}
 library(tidyverse)
+library(janitor)
 raw <- read_csv("data/messy_survey.csv")
 ```
 
+::: {.box .code}
+Load the two packages, then read the file and store it as `raw`, the copy we never change.
+:::
+
 ## Renaming variables
 
-We start here because every later step gets easier to type. Good names are lowercase, with underscores and no spaces. `rename()` takes **new name = old name**:
+We start here because every later step gets easier to type. Good names are lowercase, with underscores and no spaces. `clean_names()` from **janitor** does that to the whole table at once:
 
 ```{r}
-survey <- raw |>
+survey <- raw |> clean_names()
+names(survey)
+```
+
+::: {.box .code}
+- `clean_names()` rewrites every column name. The data doesn't change.
+- We store the result as `survey`, so `raw` stays as it was.
+:::
+
+`Sleep (hrs)` became `sleep_hrs`, and `helpSeeking` became `help_seeking`. No more backticks.
+
+To pick a better name yourself, use `rename()`. It takes **new name = old name**:
+
+```{r}
+survey <- survey |>
   rename(
-    student_id    = `Student ID`,
-    student_name  = `Student Name`,
-    school        = School,
-    grade         = GRADE,
-    home_language = `Home Language`,
-    survey_date   = `Survey Date`,
-    sleep_hours   = `Sleep (hrs)`,
-    screen_hours  = `screen time`,
-    stress_fall   = `Stress Fall`,
-    stress_spring = `Stress Spring`,
-    help_seeking  = helpSeeking,
-    gpa           = GPA,
-    in_program    = `In Program?`
+    sleep_hours  = sleep_hrs,
+    screen_hours = screen_time
   )
 names(survey)
 ```
 
-`gender` was already fine, so we left it alone. Names with spaces or symbols need backticks, the key at the top left of most keyboards.
-
-::: {.box .plain}
-In a hurry? The **janitor** package has `clean_names()`, which does this to a whole table in one line. Doing it by hand lets you pick better names.
+::: {.box .code}
+- `survey <- survey |>` means "take survey, change it, and save it under the same name." You'll see this first line all through the chapter.
+- In `rename()`, the new name is on the left.
 :::
 
 ## Missing values
@@ -56,6 +67,10 @@ People write "no answer" in many ways. In this file it's an empty cell, `N/A`, `
 mean(c(3, 4, -99))
 ```
 
+::: {.box .code}
+The average of 3, 4 and -99. R has no idea that -99 is a code.
+:::
+
 An average stress of about -31 is easy to catch. One `-99` among 250 good values shifts the average by less than half a point, and you'd never notice.
 
 ### Tell R what counts as missing
@@ -67,20 +82,38 @@ raw <- read_csv("data/messy_survey.csv",
                 na = c("", "NA", "N/A", "-99", "unknown"))
 ```
 
+::: {.box .code}
+`na = c(...)` lists every way "no answer" was written. The first one, `""`, is an empty cell.
+:::
+
 If the data is already loaded, `na_if()` does it one code at a time:
 
 ```{r}
 na_if(c(3, 4, -99), -99)
 ```
 
-We read the file again, so we apply the same names. This is the last time, and it shows why saved code beats clicking:
+::: {.box .code}
+`na_if(values, code)`: wherever a value equals the code, put `NA`.
+:::
+
+We read the file again, so we clean the names again. It's the same code as before, now in one pipe:
 
 ```{r}
-new_names <- names(survey)
-survey <- raw |> set_names(new_names)
+survey <- raw |>
+  clean_names() |>
+  rename(sleep_hours = sleep_hrs, screen_hours = screen_time)
 
-colSums(is.na(survey))
+survey |>
+  summarise(across(everything(), \(x) sum(is.na(x)))) |>
+  glimpse()
 ```
+
+::: {.box .code}
+- The first pipe cleans the names, renames two of them, and stores the result.
+- The second counts the missing values in each column, with the recipe from Chapter 4.
+:::
+
+Compare that with Chapter 4: many more missing values, because now R can see them.
 
 ### Decide what to do
 
@@ -140,6 +173,13 @@ survey <- survey |>
 survey |> count(school)
 ```
 
+::: {.box .code}
+- Each line in `mutate()` says "this column becomes…".
+- `str_to_upper()` turns `s040` into `S040`.
+- `str_squish()` removes extra spaces, and then `str_to_title()` fixes the capitals.
+- `count(school)` at the end checks the result.
+:::
+
 Better. Two problems are left: "Ms" for "Middle," and "Oceanview" as one word.
 
 ```{r}
@@ -152,6 +192,11 @@ survey <- survey |>
 
 survey |> count(school)
 ```
+
+::: {.box .code}
+- `str_replace(" Ms$", " Middle")`: find this, put that. The school name arrives through the pipe.
+- The second `str_replace()` works on the result of the first.
+:::
 
 Six schools, as there should be. The `$` in `" Ms$"` means "at the end of the text," so a school called "Ms Rivera Academy" would be left alone.
 
@@ -201,8 +246,27 @@ survey <- survey |>
   )
 
 survey |> count(home_language)
-survey |> count(in_program)
 ```
+
+::: {.box .code}
+- `home_language` is changed twice. The second change starts from the result of the first.
+- `home_language == "Spansh" ~ "Spanish"`: if it says this, use that.
+- `.default = home_language` leaves every other language as it is.
+- For `in_program`, making it lowercase first means `"yes"` also catches `Yes` and `YES`.
+:::
+
+`tabyl()` from janitor is `count()` with percentages:
+
+```{r}
+survey |>
+  tabyl(in_program) |>
+  adorn_pct_formatting()
+```
+
+::: {.box .code}
+- `tabyl()` counts each answer and works out its share of the total.
+- `adorn_pct_formatting()` turns 0.542 into 54.2%.
+:::
 
 ::: {.box .mistake}
 After every recode, count again and compare the number of `NA`s with before. If it went up, a spelling slipped past your list.
@@ -215,6 +279,10 @@ After every recode, count again and compare the number of `NA`s with before. If 
 ```{r}
 parse_number(c("7 hrs", "6.5 hours", "Grade 8", "7th"))
 ```
+
+::: {.box .code}
+From each piece of text, `parse_number()` keeps the number and drops the rest.
+:::
 
 It can't read words. "seven" becomes `NA`, with a warning. So we handle that one first:
 
@@ -231,18 +299,33 @@ survey <- survey |>
 survey |> count(grade)
 ```
 
+::: {.box .code}
+- The first `count()` shows the problem, and the last one shows that it's fixed.
+- `str_replace(grade, "seven", "7")`: in the `grade` column, swap the word for the digit.
+- `parse_number()` then turns the text into real numbers. The type in the last table is `<dbl>`.
+:::
+
 Dates came in three styles. `parse_date_time()` from **lubridate** (part of the tidyverse) tries the orders you list: `"ymd"` is year-month-day, `"mdy"` is month-day-year.
 
 ```{r}
-raw$`Survey Date`[c(1, 2, 7)]
+raw |> slice(1, 2, 7) |> select(`Survey Date`)
 
 survey <- survey |>
   mutate(
     survey_date = parse_date_time(survey_date, orders = c("ymd", "mdy")),
     survey_date = as_date(survey_date)
   )
-range(survey$survey_date)
+
+survey |>
+  summarise(first = min(survey_date), last = max(survey_date))
 ```
+
+::: {.box .code}
+- `slice(1, 2, 7)` picks three rows that show the three styles.
+- `orders = c("ymd", "mdy")`: try year-month-day, then month-day-year.
+- `as_date()` drops the time of day, which `parse_date_time()` adds.
+- `min()` and `max()` of a date column are the earliest and latest days.
+:::
 
 All in March 2026, as they should be. Chapter 7 says more about dates.
 
@@ -251,6 +334,10 @@ Check the types now:
 ```{r}
 glimpse(survey)
 ```
+
+::: {.box .code}
+Check the type in the middle of each line: `<dbl>` for numbers, `<date>` for the date, `<chr>` for text.
+:::
 
 `screen_hours`, `gpa` and the others turned into numbers on their own once `-99` and `N/A` were read as missing. Many type problems are missing-value problems in disguise.
 
@@ -266,17 +353,24 @@ survey <- survey |> distinct()
 nrow(survey)
 ```
 
-**The same student with different answers.** Find them by counting IDs:
+::: {.box .code}
+Count the rows, drop the exact copies, count again. The difference is how many were dropped: 6.
+:::
+
+**The same student with different answers.** `get_dupes()` from janitor finds every ID that appears more than once:
 
 ```{r}
-twice <- survey |> count(student_id) |> filter(n > 1)
-twice
-
 survey |>
-  filter(student_id %in% twice$student_id) |>
-  arrange(student_id, survey_date) |>
-  select(student_id, survey_date, stress_spring, help_seeking)
+  get_dupes(student_id) |>
+  select(student_id, survey_date, stress_spring, help_seeking) |>
+  arrange(student_id, survey_date)
 ```
+
+::: {.box .code}
+- `get_dupes(student_id)` keeps only the students who appear more than once.
+- `select()` keeps the columns worth comparing.
+- `arrange()` puts each student's rows together, earliest first.
+:::
 
 These students took the survey twice, a week apart. R can't tell you which one to keep. You need a rule, decided before you look at the results. Ours: **keep the most recent**.
 
@@ -285,8 +379,8 @@ survey <- survey |>
   arrange(student_id, desc(survey_date)) |>
   distinct(student_id, .keep_all = TRUE)
 
-nrow(survey)
-n_distinct(survey$student_id)
+survey |>
+  summarise(rows = n(), students = n_distinct(student_id))
 ```
 
 ::: {.box .code}
@@ -312,13 +406,20 @@ An **outlier** is a value far from the rest. There are two kinds, and mixing the
 
 ### Find them
 
-A summary shows the ends; a boxplot shows the points:
+Look at the largest value in each number column, then draw one:
 
 ```{r}
 survey |>
-  select(sleep_hours, screen_hours, stress_fall, gpa) |>
-  summary()
+  summarise(across(c(sleep_hours, screen_hours, stress_fall, gpa),
+                   \(x) max(x, na.rm = TRUE)))
 ```
+
+::: {.box .code}
+- `across(c(...), ...)` does the same job to each of the four columns.
+- `\(x) max(x, na.rm = TRUE)` is the job: find the largest value and ignore the missing ones.
+:::
+
+Every one of those is impossible. A boxplot shows how far out they are:
 
 ```{r box-raw, fig.height=3, fig.cap="Sleep hours before the fix. Three points sit far from everyone else."}
 ggplot(survey, aes(x = sleep_hours)) +
@@ -326,6 +427,14 @@ ggplot(survey, aes(x = sleep_hours)) +
   labs(x = "Hours of sleep per night", y = NULL) +
   theme(axis.text.y = element_blank())
 ```
+
+::: {.box .code}
+- `aes(x = sleep_hours)` puts sleep on the horizontal axis.
+- `geom_boxplot()` draws the box. `fill` is its color, and `alpha` makes it see-through.
+- `labs()` writes the axis label, and `theme()` hides the numbers on the side, which mean nothing here.
+
+Chapter 8 covers all of this.
+:::
 
 (The warning about removed rows is ggplot2 telling you it left out the missing values. That's expected.)
 
@@ -340,6 +449,10 @@ survey |>
   select(student_id, sleep_hours, screen_hours, stress_fall, gpa)
 ```
 
+::: {.box .code}
+`|` means "or." A row is kept if **any** of the four values is impossible. Then `select()` shows only the columns in question.
+:::
+
 Was 75 meant to be 7.5? Probably. But that's a guess, and unless you can check the paper form, the honest choice is `NA`:
 
 ```{r}
@@ -350,8 +463,16 @@ survey <- survey |>
     stress_fall  = if_else(stress_fall > 10, NA, stress_fall),
     gpa          = if_else(gpa > 4, NA, gpa)
   )
-summary(survey$sleep_hours)
+
+survey |>
+  summarise(lowest  = min(sleep_hours, na.rm = TRUE),
+            highest = max(sleep_hours, na.rm = TRUE))
 ```
+
+::: {.box .code}
+- Each line asks a question about one column. If the answer is yes, the value becomes `NA`. If not, it stays the same.
+- The last part checks the smallest and largest values that are left.
+:::
 
 `if_else(question, value if yes, value if no)`: when sleep is over 24, use `NA`; otherwise keep it.
 
@@ -360,15 +481,25 @@ summary(survey$sleep_hours)
 A common rule: a value is unusual if it's more than 1.5 × IQR beyond the middle half of the data. The **IQR** is the distance between the 25th and 75th percentiles. It's the same rule a boxplot uses to draw its dots.
 
 ```{r}
-q1  <- quantile(survey$sleep_hours, 0.25, na.rm = TRUE)
-q3  <- quantile(survey$sleep_hours, 0.75, na.rm = TRUE)
-iqr <- q3 - q1
+fences <- survey |>
+  summarise(
+    q1   = quantile(sleep_hours, 0.25, na.rm = TRUE),
+    q3   = quantile(sleep_hours, 0.75, na.rm = TRUE),
+    low  = q1 - 1.5 * (q3 - q1),
+    high = q3 + 1.5 * (q3 - q1)
+  )
+fences
 
 survey |>
-  filter(sleep_hours < q1 - 1.5 * iqr |
-           sleep_hours > q3 + 1.5 * iqr) |>
+  filter(sleep_hours < fences$low | sleep_hours > fences$high) |>
   select(student_id, sleep_hours, stress_fall)
 ```
+
+::: {.box .code}
+- `quantile(x, 0.25)` is the value that a quarter of the students fall below, and `0.75` is the same for three quarters.
+- `low` and `high` are the limits. You can use `q1` and `q3` right after making them.
+- `fences$low` gets that number out of the small table.
+:::
 
 ::: {.box .mistake}
 The rule says "look here," not "delete this." These are possible amounts of sleep, so the students stay in. Removing real people because they're unusual changes your results and can hide the very students you care about most.
@@ -380,34 +511,52 @@ The rule says "look here," not "delete this." These are possible amounts of slee
 write_csv(survey, "data/my_clean_survey.csv")
 ```
 
-Is it right? The answer key is in `clean_survey.csv`. Compare:
+::: {.box .code}
+First the table to save, then the file to create. The new name keeps the original safe.
+:::
+
+Is it right? The answer key is in `clean_survey.csv`. `anti_join()` shows rows in your table that have **no exact match** in the key:
 
 ```{r}
 key <- read_csv("data/clean_survey.csv")
-all.equal(as.data.frame(survey), as.data.frame(key))
+survey |> anti_join(key, by = names(key))
 ```
+
+::: {.box .code}
+- `names(key)` lists all the columns, so a row has to match on **every** one.
+- `anti_join()` keeps the rows of `survey` that don't match. An empty table is what we want.
+:::
 
 ```{r keycheck, include=FALSE}
 stopifnot(isTRUE(all.equal(as.data.frame(survey), as.data.frame(key))))
 ```
 
-`TRUE`: every value matches. With real data there's no key, so finish with checks like these. Each stays silent if it's true and stops with an error if it isn't:
+0 rows: every value of every student matches. With real data there's no key, so finish with checks of your own. You want `TRUE` all the way down:
 
 ```{r}
-stopifnot(
-  n_distinct(survey$student_id) == nrow(survey),
-  all(survey$grade %in% 6:8),
-  all(survey$sleep_hours <= 24, na.rm = TRUE),
-  n_distinct(survey$school) == 6
-)
+survey |>
+  summarise(
+    one_row_each = n_distinct(student_id) == n(),
+    grades_ok    = all(grade %in% 6:8),
+    sleep_ok     = all(sleep_hours <= 24, na.rm = TRUE),
+    six_schools  = n_distinct(school) == 6
+  ) |>
+  glimpse()
 ```
+
+::: {.box .code}
+Each line is a yes-or-no question about the whole table. 
+
+- `n_distinct(student_id) == n()`: are there as many different IDs as rows?
+- `all(...)`: is it true for every student?
+:::
 
 | Problem | Tool |
 |---|---|
-| Bad names | `rename()` |
+| Bad names | `clean_names()`, `rename()` |
 | Missing codes | `na =` in `read_csv()`, `na_if()` |
 | Messy text | `str_squish()`, `str_to_title()`, `str_replace()` |
 | Recoding | `case_when()`, `if_else()` |
 | Wrong type | `parse_number()`, `parse_date_time()` |
-| Duplicates | `distinct()` |
+| Duplicates | `get_dupes()` to find, `distinct()` to fix |
 | Impossible values | `filter()` to find, `if_else()` to fix |

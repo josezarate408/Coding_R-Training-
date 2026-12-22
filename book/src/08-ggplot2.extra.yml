@@ -19,50 +19,46 @@ challenges:
   - title: "Draw a histogram"
     task: "<p>Make a histogram of <code>gpa</code> with a bin width of 0.25. Store it in <code>p</code>.</p>"
     starter: |
-      library(ggplot2)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       p <- ggplot(survey, aes(x = ___)) +
         ___(binwidth = ___, fill = "steelblue", color = "white")
       p
     hint: "The geom is geom_histogram()."
     solution: |
-      library(ggplot2)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       p <- ggplot(survey, aes(x = gpa)) +
         geom_histogram(binwidth = 0.25, fill = "steelblue", color = "white")
       p
     check: "if (!inherits(p, 'ggplot')) 'p should be a graph.' else if (!inherits(p$layers[[1]]$geom, 'GeomBar')) 'Use geom_histogram().' else { w <- suppressWarnings(layer_data(p)); if (isTRUE(all.equal(w$xmax[1] - w$xmin[1], 0.25))) TRUE else 'Set binwidth to 0.25.' }"
     win: "Try 0.1 and 1 to see how the story changes."
-    pkgs: [ggplot2]
-    data: clean_survey.csv
   - title: "Boxplot by grade"
     task: "<p>Compare <code>screen_hours</code> across grades with a boxplot, one box per grade.</p>"
     starter: |
-      library(ggplot2)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       p <- ggplot(survey, aes(x = ___, y = ___)) +
         ___()
       p
     hint: "grade is a number, so wrap it: factor(grade)."
     solution: |
-      library(ggplot2)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       p <- ggplot(survey, aes(x = factor(grade), y = screen_hours)) +
         geom_boxplot()
       p
     check: "if (!inherits(p$layers[[1]]$geom, 'GeomBoxplot')) 'Use geom_boxplot().' else if (nrow(suppressWarnings(layer_data(p))) == 3) TRUE else 'You should see 3 boxes. Try factor(grade).'"
     win: "Three boxes. Screen time creeps up with grade."
-    pkgs: [ggplot2]
-    data: clean_survey.csv
   - title: "Finish a graph"
     task: "<p>Make a scatterplot of <code>sleep_hours</code> (x) and <code>stress_fall</code> (y), with one panel per <code>in_program</code> and a title.</p>"
     starter: |
-      library(ggplot2)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       p <- ggplot(survey, aes(x = sleep_hours, y = stress_fall)) +
         geom_jitter(alpha = 0.5) +
@@ -72,8 +68,8 @@ challenges:
       p
     hint: "facet_wrap(~ in_program). The title goes in quotes, and should say what you see."
     solution: |
-      library(ggplot2)
-      survey <- read.csv("data/clean_survey.csv")
+      library(tidyverse)
+      survey <- read_csv("data/clean_survey.csv")
 
       p <- ggplot(survey, aes(x = sleep_hours, y = stress_fall)) +
         geom_jitter(alpha = 0.5) +
@@ -83,5 +79,3 @@ challenges:
       p
     check: "if (length(unique(suppressWarnings(layer_data(p))$PANEL)) != 2) 'You should have 2 panels. Use facet_wrap(~ in_program).' else if (is.null(p$labels$title) || !nzchar(p$labels$title)) 'Add a title.' else TRUE"
     win: "Data, mapping, geom, facets, labels: that's a complete graph."
-    pkgs: [ggplot2]
-    data: clean_survey.csv

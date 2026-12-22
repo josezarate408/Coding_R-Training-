@@ -4,6 +4,14 @@ suppressPackageStartupMessages(library(tidyverse))
 
 Everything in R has a **type** (what kind of value is it?) and a **structure** (how are the values arranged?). Many confusing results come down to one question: "What type does R think this is?"
 
+```{r}
+library(tidyverse)
+```
+
+::: {.box .code}
+This loads the tidyverse. It goes at the top of nearly every script you'll write.
+:::
+
 ## Numeric, character, and logical data
 
 | Type | Holds | Example |
@@ -21,6 +29,10 @@ class(TRUE)
 class("7.5")
 ```
 
+::: {.box .code}
+`class()` answers "what type is this?" Compare the first and last lines: only the quotes differ, and so does the type.
+:::
+
 The last one is the trap. The quotes make `"7.5"` text, so math on it fails. This happens in real data whenever one person types "7 hrs" in a column of numbers.
 
 ### Converting between types
@@ -30,6 +42,10 @@ as.numeric("7.5")
 as.character(7.5)
 as.numeric(TRUE)
 ```
+
+::: {.box .code}
+`as.numeric()` and `as.character()` mean "turn this into a number" and "turn this into text." `TRUE` becomes 1, and `FALSE` would become 0.
+:::
 
 When R can't convert, it gives `NA` and a warning:
 
@@ -50,6 +66,12 @@ length(sleep)
 mean(sleep)
 ```
 
+::: {.box .code}
+- Line 1 combines five numbers and stores them.
+- `length()` counts how many there are.
+- `mean()` averages them.
+:::
+
 Even a single number is a vector, of length 1. That's why R prints `[1]`.
 
 Some shortcuts for making vectors:
@@ -59,6 +81,12 @@ Some shortcuts for making vectors:
 seq(0, 10, by = 2.5)
 rep("Yes", times = 3)
 ```
+
+::: {.box .code}
+- `1:6`: every whole number from 1 to 6.
+- `seq(0, 10, by = 2.5)`: from 0 to 10 in steps of 2.5.
+- `rep("Yes", times = 3)`: repeat it 3 times.
+:::
 
 ::: {.box .mistake}
 A vector holds **one type only**. Mix types and R quietly converts everything to the most flexible one, which is text:
@@ -78,12 +106,23 @@ mean(stress)
 mean(stress, na.rm = TRUE)
 ```
 
+::: {.box .code}
+- `NA` in line 1 marks one missing answer.
+- `mean(stress)` gives `NA`, because one value is unknown.
+- `na.rm = TRUE` is short for "NA remove: yes." R averages the three it has.
+:::
+
 The average of four numbers, one of them unknown, is unknown. `na.rm = TRUE` says "remove the NAs first." To find missing values, use `is.na()`, not `== NA`:
 
 ```{r}
 is.na(stress)
 stress == NA
 ```
+
+::: {.box .code}
+- `is.na(stress)` checks each value: is it missing? The third one is.
+- `stress == NA` can't be answered, so every result is `NA`.
+:::
 
 `stress == NA` asks "is this equal to something unknown?" and the honest answer is always "unknown."
 
@@ -92,18 +131,34 @@ stress == NA
 A **factor** is for categories: a fixed set of allowed values, called **levels**, in an order you choose.
 
 ```{r}
-answer <- c("Often", "Never", "Sometimes", "Often", "Never")
+answers <- tibble(
+  reply = c("Often", "Never", "Sometimes", "Often", "Never")
+)
 
-table(answer)
+answers |> count(reply)
 ```
+
+::: {.box .code}
+- `tibble(reply = ...)` makes a table with one column called `reply`.
+- `count(reply)` lists each different answer, with how many times it appears in a column called `n`.
+:::
 
 R put them in alphabetical order, which makes no sense here. A factor lets you set the order:
 
 ```{r}
-answer_f <- factor(answer, levels = c("Never", "Sometimes", "Often"))
-table(answer_f)
-levels(answer_f)
+answers <- answers |>
+  mutate(reply = factor(reply,
+                        levels = c("Never", "Sometimes", "Often")))
+
+answers |> count(reply)
+levels(answers$reply)
 ```
+
+::: {.box .code}
+- `mutate()` changes a column in the table.
+- `factor(reply, levels = ...)` turns the text into categories in the order you typed.
+- `levels()` shows that order.
+:::
 
 Tables and graphs now use your order. Anything you didn't list as a level becomes `NA`, so check your spelling.
 
@@ -115,11 +170,15 @@ grade_f <- factor(c("6", "8", "7", "8"), levels = c("8", "7", "6"))
 as.numeric(grade_f)
 ```
 
+**The code:** `levels = c("8", "7", "6")` makes "8" the first level, "7" the second and "6" the third. `as.numeric()` then returns those positions (3, 1, 2, 1), not the grades.
+
 That's wrong! Inside, a factor stores **level numbers**: "8" is level 1, "7" is level 2. Go through text first:
 
 ```{r}
 as.numeric(as.character(grade_f))
 ```
+
+**The code:** `as.character()` turns the factor back into the text you see, and then `as.numeric()` turns that text into numbers.
 
 **Answer:** use `as.numeric(as.character(x))` for a factor that holds numbers.
 :::
@@ -138,6 +197,13 @@ m["Luis", "spring"]
 rowMeans(m)
 ```
 
+::: {.box .code}
+- `nrow = 3` arranges the six numbers in 3 rows.
+- `dimnames` names the rows first, then the columns.
+- `m["Luis", "spring"]` means row Luis, column spring.
+- `rowMeans(m)` averages across each row.
+:::
+
 R fills matrices down the columns, not across the rows. You'll meet matrices mostly as output, like a correlation table.
 
 ### Lists
@@ -155,6 +221,12 @@ student$sleep
 mean(student$sleep)
 ```
 
+::: {.box .code}
+- `list()` stores three pieces with names. They have different types and lengths, and that's fine.
+- `student$name` means "from `student`, get the piece called `name`."
+- `mean(student$sleep)` gets the three numbers, then averages them.
+:::
+
 `$` gets a piece by name. Lists matter because most statistical results in R are lists. When you run a t-test, `result$p.value` is this same `$`.
 
 ::: {.box .analogy}
@@ -165,39 +237,76 @@ A vector is an egg carton: every slot holds the same kind of thing. A list is a 
 
 A **data frame** is a table. Each column is a vector, so each column has one type, but different columns can have different types. This is the structure you'll use nearly all the time.
 
+A **tibble** is the tidyverse's data frame. Make one by naming each column:
+
 ```{r}
-df <- data.frame(
+students <- tibble(
   name  = c("Ana", "Luis", "Mei", "Omar"),
   grade = c(7, 8, 6, 7),
   sleep = c(7, 5.5, 8, 6)
 )
-df
+students
 ```
 
-A **tibble** is the tidyverse's version of a data frame. Same idea, tidier printing:
-
-```{r}
-tb <- tibble(
-  name  = c("Ana", "Luis", "Mei", "Omar"),
-  grade = c(7, 8, 6, 7),
-  sleep = c(7, 5.5, 8, 6)
-)
-tb
-```
+::: {.box .code}
+- Each line inside `tibble()` makes one column: the name, `=`, and its values.
+- Every column needs the same number of values. The first value in each one belongs to Ana.
+:::
 
 The first line gives the size: 4 rows by 3 columns. Under each name is the type: `<chr>` is character, `<dbl>` is a number ("double"). A tibble shows only the first 10 rows, so a big dataset won't flood your screen.
 
-Turn one into the other with `as_tibble(df)` and `as.data.frame(tb)`. `read_csv()` in the next chapter gives you a tibble.
+For a tiny table, `tribble()` lets you type it the way it looks:
+
+```{r}
+tribble(
+  ~name,  ~visits,
+  "Ana",  3,
+  "Luis", 0
+)
+```
+
+::: {.box .code}
+- `~` marks the column names in the first row.
+- After that, type the values row by row. The commas do the separating, and the extra spaces are only for looks.
+:::
+
+::: {.box .plain}
+In other people's code you'll see `data.frame()`. It's the base R version, and everything in this training works on it too. To convert one, use `as_tibble()`.
+:::
 
 ::: {.box .remember}
-Rows are observations (one student). Columns are variables (one thing you measured). Data arranged this way is called **tidy**, and nearly every tool in this training expects it.
+Rows are observations (one student). Columns are variables (one thing you measured). Data arranged this way is called **tidy**. That's where the tidyverse gets its name.
 :::
 
 ## Indexing and subsetting
 
-**Indexing** means pulling out the part you want.
+**Indexing** means pulling out the part you want. There are two ways to do it, and you'll need to read both.
 
-### From a vector
+<div class="lab" data-lab="subset"></div>
+
+### With the tidyverse
+
+Each job has a function named for what it does:
+
+```{r}
+students |> pull(sleep)              # one column, as a vector
+students |> slice(2)                 # rows by position
+students |> filter(sleep < 7)        # rows by a condition
+students |> select(name, sleep)      # columns by name
+```
+
+::: {.box .code}
+Every line starts with "take `students`, and then." 
+
+- `pull(sleep)` takes the column out of the table, as plain values.
+- `slice(2)` keeps the 2nd row.
+- `filter(sleep < 7)` keeps the rows where that's true.
+- `select(name, sleep)` keeps those two columns.
+:::
+
+### With brackets
+
+Base R does the same with `[ ]`. On a vector, you give one thing:
 
 ```{r}
 sleep
@@ -206,37 +315,41 @@ sleep[-1]           # everything except the first
 sleep[sleep < 7]    # by a condition
 ```
 
-The last one is the most useful. `sleep < 7` makes a row of `TRUE` and `FALSE`, and the brackets keep the `TRUE`s.
+::: {.box .code}
+- `sleep[2]` keeps position 2.
+- `sleep[-1]`: the minus sign means "all but."
+- `sleep[sleep < 7]` reads as "sleep, where sleep is under 7."
+:::
 
-### From a data frame
+The last one works because `sleep < 7` makes a row of `TRUE` and `FALSE`, and the brackets keep the `TRUE`s.
 
 A table has two directions, so you give two things: **[rows, columns]**.
 
-| Code | Gives you |
-|---|---|
-| `df[2, 3]` | row 2, column 3 |
-| `df[2, ]` | all of row 2 |
-| `df[, 3]` | all of column 3 |
-| `df$sleep` | the column called sleep |
-| `df[df$sleep < 7, ]` | the rows where sleep is under 7 |
+| You want | Tidyverse | Brackets |
+|---|---|---|
+| Row 2 | `slice(students, 2)` | `students[2, ]` |
+| The sleep column | `pull(students, sleep)` | `students$sleep` |
+| Two columns | `select(students, name, sleep)` | `students[, c("name", "sleep")]` |
+| Rows under 7 hours | `filter(students, sleep < 7)` | `students[students$sleep < 7, ]` |
+
+::: {.box .worked}
+**Problem.** Get the names of the 7th graders and their sleep, both ways.
 
 ```{r}
-df$sleep
-df[2, ]
-df[df$sleep < 7, ]
-df[df$grade == 7, c("name", "sleep")]
+students |>
+  filter(grade == 7) |>
+  select(name, sleep)
+
+students[students$grade == 7, c("name", "sleep")]
 ```
 
-::: {.box .code}
-Reading the last line:
+**The code:** the first version filters rows, then selects columns. In the second, everything before the comma chooses rows and everything after it chooses columns.
 
-- Before the comma: which rows? Those where `grade` is 7.
-- After the comma: which columns? `name` and `sleep`.
-- Say it as "from `df`, rows where grade is 7, columns name and sleep."
+**Answer:** same result. The first one reads like a sentence, which is why we use it. `$` is the one piece of base R you'll use every day.
 :::
 
 ::: {.box .mistake}
-Don't forget the comma. `df[df$sleep < 7, ]` keeps rows. Without the comma, R thinks you're choosing **columns**, and you get an "undefined columns" error or the wrong thing.
+With brackets, don't forget the comma. `students[2, ]` is row 2, and `students[2]` is **column** 2.
 :::
 
 ### `[ ]` and `[[ ]]`
@@ -248,11 +361,16 @@ class(student["sleep"])
 class(student[["sleep"]])
 ```
 
+::: {.box .code}
+- Single brackets hand back a small list that still has `sleep` inside.
+- Double brackets open it and hand back the numbers.
+:::
+
 `student[["sleep"]]` and `student$sleep` are the same.
 
-<details class="check"><summary>How would you get the names of the students in `df` who are in grade 8?</summary>
+<details class="check"><summary>How would you get the names of the people in `students` who are in grade 8?</summary>
 
-`df$name[df$grade == 8]` or `df[df$grade == 8, "name"]`. Both give "Luis".
+`students |> filter(grade == 8) |> pull(name)`. It gives "Luis".
 
 </details>
 
@@ -264,10 +382,14 @@ class(student[["sleep"]])
 | Factor | one row of categories | fixed levels | `factor()` |
 | Matrix | grid | one | `matrix()` |
 | List | a collection | any | `list()` |
-| Data frame / tibble | table | one per column | `data.frame()`, `tibble()` |
+| Data frame / tibble | table | one per column | `tibble()` |
 
-When something behaves strangely, run `str()` on it. It shows the structure and the type of every piece:
+When something behaves strangely, run `glimpse()` on it. It shows the type of every piece. (`str()` is the base R version.)
 
 ```{r}
-str(df)
+glimpse(students)
 ```
+
+::: {.box .code}
+`glimpse()` prints one line per column: its name, its type in `< >`, and the first few values.
+:::

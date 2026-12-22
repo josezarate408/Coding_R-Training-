@@ -21,56 +21,51 @@ challenges:
   - title: "Join two tables"
     task: "<p>Add the school details to every student without losing anyone. Then store the number of students who have no <code>city</code> in <code>no_city</code>.</p>"
     starter: |
-      library(dplyr)
-      survey  <- read.csv("data/clean_survey.csv")
-      schools <- read.csv("data/schools.csv")
+      library(tidyverse)
+      survey  <- read_csv("data/clean_survey.csv")
+      schools <- read_csv("data/schools.csv")
 
       joined <- survey |> ___(schools, by = ___)
       no_city <- sum(is.na(joined$___))
       no_city
     hint: "Keep all students: left_join(). The shared column is \"school\", in quotes."
     solution: |
-      library(dplyr)
-      survey  <- read.csv("data/clean_survey.csv")
-      schools <- read.csv("data/schools.csv")
+      library(tidyverse)
+      survey  <- read_csv("data/clean_survey.csv")
+      schools <- read_csv("data/schools.csv")
 
       joined <- survey |> left_join(schools, by = "school")
       no_city <- sum(is.na(joined$city))
       no_city
     check: "if (nrow(joined) != 240) 'You should still have 240 rows. Which join keeps every student?' else if (isTRUE(no_city == 7)) TRUE else 'Count the missing values in city.'"
     win: "The 7 students are from Cedar Academy, which isn't in the schools file."
-    pkgs: [dplyr]
-    data: [clean_survey.csv, schools.csv]
   - title: "Make it long"
     task: "<p>Reshape <code>w</code> so there is one row per student per quiz, with columns <code>name</code>, <code>quiz</code> and <code>score</code>.</p>"
     starter: |
-      library(tidyr)
-      w <- data.frame(name  = c("Ana", "Luis"),
-                      quiz1 = c(8, 6),
-                      quiz2 = c(9, 7))
+      library(tidyverse)
+      w <- tibble(name  = c("Ana", "Luis"),
+                  quiz1 = c(8, 6),
+                  quiz2 = c(9, 7))
 
       l <- w |>
         pivot_longer(cols = ___, names_to = ___, values_to = ___)
       l
     hint: "cols = c(quiz1, quiz2). The two new column names go in quotes."
     solution: |
-      library(tidyr)
-      w <- data.frame(name  = c("Ana", "Luis"),
-                      quiz1 = c(8, 6),
-                      quiz2 = c(9, 7))
+      library(tidyverse)
+      w <- tibble(name  = c("Ana", "Luis"),
+                  quiz1 = c(8, 6),
+                  quiz2 = c(9, 7))
 
       l <- w |>
         pivot_longer(cols = c(quiz1, quiz2), names_to = "quiz", values_to = "score")
       l
     check: "if (!setequal(names(l), c('name', 'quiz', 'score'))) 'The columns should be name, quiz and score.' else if (nrow(l) == 4 && sum(l$score) == 30) TRUE else 'There should be 4 rows.'"
     win: "Two rows became four, and nothing was lost."
-    pkgs: [tidyr]
   - title: "Dates and strings"
     task: "<p>Turn <code>when</code> into a real date, then pull the room number out of <code>note</code> as a number.</p>"
     starter: |
-      library(dplyr)
-      library(lubridate)
-      library(stringr)
+      library(tidyverse)
       v <- tibble(when = c("10/05/2025", "11/20/2025"),
                   note = c("Met in room 12", "Room 204, walk-in"))
 
@@ -80,9 +75,7 @@ challenges:
       v
     hint: "The dates are month/day/year. The pattern for one or more digits is \"\\\\d+\"."
     solution: |
-      library(dplyr)
-      library(lubridate)
-      library(stringr)
+      library(tidyverse)
       v <- tibble(when = c("10/05/2025", "11/20/2025"),
                   note = c("Met in room 12", "Room 204, walk-in"))
 
@@ -92,4 +85,3 @@ challenges:
       v
     check: "if (!inherits(v$when, 'Date')) 'when should be a date. Use mdy().' else if (!identical(format(v$when), c('2025-10-05', '2025-11-20'))) 'Check the order of month and day.' else if (isTRUE(all.equal(v$room, c(12, 204)))) TRUE else 'room should be 12 and 204.'"
     win: "Free text became something you can sort and count."
-    pkgs: [dplyr, lubridate, stringr]

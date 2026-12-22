@@ -1,5 +1,5 @@
 ```{r setup, include=FALSE}
-suppressPackageStartupMessages(library(dplyr))
+suppressPackageStartupMessages(library(tidyverse))
 ```
 
 Syntax is R's grammar: which symbols go where. Most beginner errors aren't about statistics or logic. They're a missing comma or the wrong kind of bracket. Learn what each symbol is for and you can read almost any R code, even code you couldn't write yet.
@@ -22,6 +22,12 @@ mean(hours)
 (2 + 3) * 4
 ```
 
+::: {.box .code}
+- `c(7, 6, 8, 5)` combines four numbers, and `<-` stores them as `hours`.
+- `mean(hours)` runs the function `mean` on them.
+- In the last line there's no function name before the `(`, so the parentheses only say "add first."
+:::
+
 Right after a name, parentheses mean "run this function." On their own, they group math, the way they did in school.
 
 ### Brackets: pick these
@@ -30,6 +36,11 @@ Right after a name, parentheses mean "run this function." On their own, they gro
 hours[2]
 hours[c(1, 3)]
 ```
+
+::: {.box .code}
+- `hours[2]`: the 2nd value.
+- `hours[c(1, 3)]`: the 1st and 3rd. To ask for more than one, put the positions in `c()`.
+:::
 
 `hours[2]` is the second value. R counts from 1, unlike many other languages, which count from 0.
 
@@ -42,7 +53,7 @@ sleep <- 5
 
 if (sleep < 7) {
   gap <- 7 - sleep
-  print(paste("Short by", gap, "hours"))
+  print(gap)
 }
 ```
 
@@ -51,7 +62,7 @@ What each part does:
 
 - `( )` after `if` holds the question: is `sleep` less than 7?
 - `{` opens the block. Everything up to `}` runs only when the answer is `TRUE`.
-- `paste()` glues text and numbers into one piece of text.
+- `gap` is the number of hours short of 7, and `print()` shows it.
 :::
 
 Here's a small function of your own. The braces hold its instructions:
@@ -63,6 +74,12 @@ to_minutes <- function(h) {
 
 to_minutes(7.5)
 ```
+
+::: {.box .code}
+- `function(h)` says "make a function that takes one thing, and call it `h` inside."
+- `h * 60` is what it does. A function gives back its last line.
+- `to_minutes(7.5)` runs it with 7.5 in place of `h`.
+:::
 
 ::: {.box .mistake}
 Swapping them gives errors that sound stranger than they are. `mean[hours]` says `object of type 'closure' is not subsettable`. A "closure" is a function, so R is saying: you used pick-out brackets on a function. Use `mean(hours)`.
@@ -81,6 +98,12 @@ city <- "Salinas"
 city
 "city"
 ```
+
+::: {.box .code}
+- Line 1 stores the text `"Salinas"` under the name `city`.
+- `city` prints what's stored.
+- `"city"` prints the word itself, because quotes mean plain text.
+:::
 
 `city` without quotes looks up the object. `"city"` is only a four-letter word.
 
@@ -102,6 +125,11 @@ Commas separate items in a list and arguments in a function:
 grades <- c(6, 7, 8)
 round(3.14159, digits = 3)
 ```
+
+::: {.box .code}
+- In `c(6, 7, 8)`, commas separate the values.
+- In `round(3.14159, digits = 3)`, a comma separates two arguments: the number, and how many digits to keep.
+:::
 
 Leave one out and R complains about the thing that comes *after* the gap:
 
@@ -130,6 +158,12 @@ student <- c(
 student
 ```
 
+::: {.box .code}
+Each line inside `c()` gives one value a name: `name = "Ana"` means "the piece called name is Ana." There's a comma after every line except the last.
+:::
+
+<div class="lab" data-lab="bugs"></div>
+
 ## Arithmetic operators
 
 | Operator | Does | Example | Result |
@@ -147,6 +181,11 @@ The last two look odd but are useful. 200 minutes is how many hours and minutes?
 200 %% 60
 ```
 
+::: {.box .code}
+- `200 %/% 60`: how many whole 60s fit in 200? 3.
+- `200 %% 60`: what's left over? 20.
+:::
+
 3 hours and 20 minutes.
 
 R does powers first, then `*` and `/`, then `+` and `-`. When in doubt, add parentheses:
@@ -156,11 +195,20 @@ R does powers first, then `*` and `/`, then `+` and `-`. When in doubt, add pare
 (6 + 8) / 2
 ```
 
+::: {.box .code}
+- Line 1: division goes first (8 / 2 = 4), then 6 + 4 = 10.
+- Line 2: the parentheses go first (6 + 8 = 14), then 14 / 2 = 7.
+:::
+
 Math works on many values at once, with no loop needed:
 
 ```{r}
 hours * 60
 ```
+
+::: {.box .code}
+R multiplies each of the four values in `hours` by 60 and gives back four answers.
+:::
 
 ## Comparison operators
 
@@ -194,6 +242,10 @@ langs <- c("Spanish", "Arabic", "English", "Tagalog")
 langs %in% c("Spanish", "Tagalog")
 ```
 
+::: {.box .code}
+R takes each language in `langs` and asks "is it one of these two?" You get one `TRUE` or `FALSE` for each.
+:::
+
 ::: {.box .mistake}
 One equals sign **stores** or **names an argument**. Two equals signs **ask**. `x = 5` sets x to 5; `x == 5` asks whether x is 5.
 :::
@@ -217,6 +269,13 @@ sleep < 7 | stress > 7     # tired OR stressed (or both)
 !(sleep < 7)               # NOT tired
 ```
 
+::: {.box .code}
+- The first two lines store sleep and stress for four students, in the same order.
+- `&` needs both to be true. Only student 1 is tired and stressed.
+- `|` needs at least one. Students 1, 3 and 4 qualify.
+- `!` flips every answer.
+:::
+
 ::: {.box .worked}
 **Problem.** Four students. Which ones are in 7th or 8th grade?
 
@@ -233,6 +292,11 @@ All `TRUE`, even for 6th graders. R reads it as "(grade is 7) or (8)," and any n
 grade == 7 | grade == 8
 grade %in% c(7, 8)
 ```
+
+::: {.box .code}
+- Line 1 asks two complete questions and joins them with "or."
+- Line 2 asks once: is the grade in this list?
+:::
 
 **Answer:** students 2 and 3. For "one of several values," use `%in%`.
 :::
@@ -266,6 +330,10 @@ x <- c(4, 9, 16, 25)
 round(sqrt(sum(sort(x))), 2)
 ```
 
+::: {.box .code}
+Reading from the inside: `sort(x)` puts them in order, `sum()` adds them (54), `sqrt()` takes the square root, and `round(..., 2)` keeps two decimals.
+:::
+
 You have to start in the middle and read outward. There's a better way.
 
 ## The pipe operator
@@ -280,7 +348,13 @@ x |>
   round(2)
 ```
 
+::: {.box .code}
+Each `|>` passes the result on to the next line. The empty `()` means "nothing extra to add." In `round(2)`, the value arrives through the pipe, so you only write the number of digits.
+:::
+
 Take `x`, *and then* sort it, *and then* add it up, *and then* take the square root, *and then* round to 2 digits. Same answer, read top to bottom.
+
+<div class="lab" data-lab="pipe"></div>
 
 ::: {.box .plain}
 `x |> f(y)` is exactly the same as `f(x, y)`. The thing before the pipe slides into the first slot.
@@ -298,9 +372,15 @@ You'll see both.
 | Parentheses needed? | Yes: `x \|> sum()` | Optional |
 
 ```{r}
+library(tidyverse)     # %>% comes from here
+
 c(7, 6, 8) |> mean()
 c(7, 6, 8) %>% mean()
 ```
+
+::: {.box .code}
+Both lines send the three numbers into `mean()`. The only difference is which pipe does the carrying.
+:::
 
 For everything in this training they give the same result. We use `|>` because it needs no package. Older code and many tutorials use `%>%`; read it the same way.
 
@@ -316,6 +396,11 @@ A pipe doesn't save anything by itself. To keep the result, store it:
 answer <- x |> sum() |> sqrt()
 answer
 ```
+
+::: {.box .code}
+- Line 1 adds up `x`, takes the square root, and `<-` stores the final result.
+- Line 2 prints it.
+:::
 
 ## Reading code out loud
 

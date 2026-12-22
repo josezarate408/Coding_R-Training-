@@ -1,0 +1,390 @@
+```{r setup, include=FALSE}
+suppressPackageStartupMessages({library(tidyverse); library(flextable)})
+registerS3method("knit_print", "flextable", function(x, ...) knitr::asis_output(paste0("\n\n```{=html}\n", as.character(flextable::htmltools_value(x)), "\n```\n\n")), envir = asNamespace("knitr"))
+```
+
+An APA table is plain on purpose: no color, no grid, just numbers that are easy to compare. The good news is that the rules never change, so once your code follows them, every table you make will too.
+
+You'll work in two steps. The **tidyverse** calculates the numbers, and **flextable** makes them look right and sends them to Word.
+
+## The parts of an APA table
+
+<div class="lab" data-lab="apa"></div>
+
+From top to bottom:
+
+| Part | Rule | Example |
+|---|---|---|
+| Number | Bold, on its own line | **Table 1** |
+| Title | Italic, Title Case, on the line below | *Sleep and Stress by Grade* |
+| Column headings | Every column has one, centered, first word capitalized | Measure |
+| Body | Text in the first column on the left; numbers centered or lined up | |
+| Note | Under the table, starts with *Note.* in italics | *Note.* GPA = grade point average. |
+
+**Lines:** one at the top, one under the headings, one at the bottom. No vertical lines.
+
+### How to write the numbers
+
+| Rule | Write | Not |
+|---|---|---|
+| Statistical symbols are italic | *M*, *SD*, *n*, *p* | M, SD, n, p |
+| Keep decimals the same down a column | 6.20, 7.61 | 6.2, 7.6118 |
+| Drop the zero when a value can't be above 1 | *p* = .032, *r* = .45 | *p* = 0.032 |
+| Keep the zero when it can | *SD* = 0.99 | *SD* = .99 |
+| Exact *p* to two or three decimals, unless tiny | *p* < .001 | *p* = .000 |
+
+::: {.box .remember}
+Software sometimes prints *p* = .000. No *p* value is zero. Write *p* < .001.
+:::
+
+These are the everyday rules. The official source is Chapter 7 of the *Publication Manual* (7th edition), and [apastyle.apa.org](https://apastyle.apa.org/style-grammar-guidelines/tables-figures/sample-tables) has free sample tables to copy from. Your journal, instructor or program may have rules of its own; those win.
+
+## Table 1: Descriptive statistics
+
+Start with the numbers. We want one row per measure, but the measures are in separate columns, so go long first (Chapter 7):
+
+```{r}
+library(tidyverse)
+survey <- read_csv("data/clean_survey.csv")
+
+descriptives <- survey |>
+  select(sleep_hours, screen_hours, stress_fall, stress_spring, gpa) |>
+  pivot_longer(everything(), names_to = "Measure",
+               values_to = "value") |>
+  drop_na(value) |>
+  summarise(
+    n  = n(),
+    M  = mean(value),
+    SD = sd(value),
+    .by = Measure
+  )
+descriptives
+```
+
+::: {.box .code}
+What each step does:
+
+- `pivot_longer(everything(), ...)` stacks the five columns into one, with the measure's name beside each value.
+- `drop_na(value)` removes missing answers, so `n` counts only the students who answered.
+- `summarise(..., .by = Measure)` gives one row per measure.
+:::
+
+The numbers are right, but no reader should see `sleep_hours` or 7.61. Give the rows real names and set the decimals:
+
+```{r}
+table1 <- descriptives |>
+  mutate(
+    Measure = case_when(
+      Measure == "sleep_hours" ~ "Sleep (hours per night)",
+      Measure == "screen_hours" ~ "Screen time (hours per day)",
+      Measure == "stress_fall" ~ "Stress, fall",
+      Measure == "stress_spring" ~ "Stress, spring",
+      Measure == "gpa" ~ "GPA"
+    ),
+    across(c(M, SD), \(x) sprintf("%.2f", x))
+  )
+table1
+```
+
+::: {.box .code}
+- Each `case_when()` line swaps a variable name for a label.
+- `across(c(M, SD), ...)` formats both columns in one go.
+- In `"%.2f"`, `%` means "put the number here," `.2` means two decimals, and `f` means an ordinary decimal number.
+:::
+
+`sprintf("%.2f", x)` means "write this with exactly two decimals." It gives 6.20, where `round()` would drop the last zero and give 6.2. The result is text, so do it **last**, when all the math is done.
+
+## Styling it with flextable
+
+**flextable** turns a tibble into a table for Word. Install it once with `install.packages("flextable")`, then build the look one line at a time:
+
+```{r, live=FALSE}
+library(flextable)
+
+flextable(table1) |>
+  border_remove() |>
+  hline_top(part = "header") |>
+  hline_bottom(part = "header") |>
+  hline_bottom(part = "body") |>
+  italic(j = c("n", "M", "SD"), part = "header") |>
+  align(align = "center", part = "all") |>
+  align(j = 1, align = "left", part = "all") |>
+  autofit()
+```
+
+::: {.box .code}
+Read it as a list of rules:
+
+- `border_remove()` clears every line, and the three `hline` lines add back the ones APA wants.
+- `part` says where: `"header"`, `"body"` or `"all"`.
+- `j` picks columns, and `i` picks rows.
+- `italic(...)` handles the symbols.
+- `autofit()` sizes the columns to fit.
+:::
+
+::: {.box .plain}
+Tables made with flextable are built for Word, so they don't have a **Try it** button. Run those pieces in RStudio, where the table shows up in the Viewer pane. The tidyverse parts still run here.
+:::
+
+### Let a function do the rest
+
+The number, title and note take another dozen lines, and you'd need them for every table. That's what functions are for. This training comes with one, `apa_table()`, in the `scripts` folder. Load it with `source()`, which runs another script:
+
+```{r, live=FALSE, message=FALSE, results="hide"}
+source("scripts/apa_table.R")
+```
+
+::: {.box .code}
+Runs everything in that file, so `apa_table()` is ready to use. Do it once per session.
+:::
+
+```{r, live=FALSE}
+apa1 <- table1 |>
+  apa_table(
+    number = 1,
+    title  = "Descriptive Statistics for Student Wellness Measures",
+    note   = "Stress was rated from 1 (*low*) to 10 (*high*). GPA = grade point average."
+  )
+apa1
+```
+
+::: {.box .code}
+The table goes in through the pipe. The other three arguments are the words around it. In a note, put stars around anything that should be italic, such as `*N*`. APA uses italics for symbols and for the labels on a scale.
+:::
+
+You give it a finished tibble, a number, a title and a note. It does the lines, the italics, the font and the layout. Open [apa_table.R](https://github.com/josezarate408/Coding_R-Training-/blob/main/scripts/apa_table.R) to see how: it's the code above, plus the title and note.
+
+## Saving to Word
+
+```{r, eval=FALSE}
+save_as_docx(apa1, path = "table1.docx")
+```
+
+::: {.box .code}
+Saves `apa1` as a Word file in your working directory.
+:::
+
+Open the file, then copy the table into your paper. It's a real Word table, so you can still edit it. To put several in one file:
+
+```{r, eval=FALSE}
+save_as_docx(apa1, apa2, path = "all_tables.docx")
+```
+
+::: {.box .code}
+List as many tables as you like, with commas between them, then the file name.
+:::
+
+::: {.box .mistake}
+Found a mistake in a number? Fix it in the **script** and save again. If you fix it in Word, the next version will bring the mistake back. Also check the spacing after you paste: your paper's double spacing can carry over into the table.
+:::
+
+## Table 2: Who took part
+
+Nearly every paper needs a table of participants, with *n* and percent for each group. The pattern is the same for each variable, so stack them:
+
+```{r}
+participants <- survey |>
+  mutate(grade = str_c("Grade ", grade)) |>
+  select(grade, gender, home_language) |>
+  pivot_longer(everything(), names_to = "variable",
+               values_to = "Characteristic") |>
+  mutate(Characteristic = replace_na(Characteristic, "Not reported")) |>
+  count(variable, Characteristic) |>
+  mutate(percent = n / sum(n) * 100, .by = variable)
+participants
+```
+
+::: {.box .code}
+- `str_c("Grade ", grade)` turns 6 into "Grade 6." It also makes grade text, like the other two, so the three can be stacked.
+- `pivot_longer(everything(), ...)` stacks the three columns.
+- `replace_na()` gives missing answers a label, so readers can see them.
+- `count()` finds *n*, and `n / sum(n) * 100` turns it into a percent.
+:::
+
+`.by = variable` makes the percentages add up to 100 within each variable, not across the whole table.
+
+Now put a heading row above each group, and indent what's under it:
+
+```{r}
+headings <- tibble(
+  variable       = c("gender", "grade", "home_language"),
+  Characteristic = c("Gender", "Grade level", "Home language"),
+  n = NA, percent = NA
+)
+
+table2 <- bind_rows(
+  headings |> mutate(is_heading = TRUE),
+  participants |> mutate(is_heading = FALSE)
+) |>
+  arrange(variable, desc(is_heading)) |>
+  mutate(
+    Characteristic = if_else(is_heading, Characteristic,
+                             str_c("\u00a0\u00a0\u00a0", Characteristic)),
+    n   = if_else(is_heading, "", as.character(n)),
+    `%` = if_else(is_heading, "", sprintf("%.1f", percent))
+  ) |>
+  select(Characteristic, n, `%`)
+```
+
+::: {.box .code}
+The new ideas:
+
+- `bind_rows()` stacks the headings and the counts.
+- `arrange(variable, desc(is_heading))` puts each heading on top of its own group.
+- `"\u00a0"` is a space that Word won't remove. Three of them make the indent.
+:::
+
+```{r, live=FALSE}
+apa2 <- table2 |>
+  apa_table(
+    number = 2,
+    title  = "Characteristics of Participating Students",
+    note   = "*N* = 240. Percentages may not total 100 because of rounding."
+  )
+apa2
+```
+
+::: {.box .code}
+The same function, with a new number, title and note. This is where writing it once pays off.
+:::
+
+## Table 3: Comparing two groups
+
+A common results table: mean and standard deviation for each group, and a *t* test for the difference. First the numbers for each group:
+
+```{r}
+long <- survey |>
+  select(in_program, stress_fall, stress_spring, help_seeking) |>
+  pivot_longer(-in_program, names_to = "Measure",
+               values_to = "value") |>
+  drop_na(value)
+
+means <- long |>
+  summarise(
+    m_sd = sprintf("%.2f (%.2f)", mean(value), sd(value)),
+    .by  = c(Measure, in_program)
+  ) |>
+  pivot_wider(names_from = in_program, values_from = m_sd)
+means
+```
+
+::: {.box .code}
+- `-in_program` means "stack every column except this one."
+- `"%.2f (%.2f)"` has two slots. The mean fills the first, and the standard deviation fills the second, inside parentheses.
+- `.by = c(Measure, in_program)` gives one row per measure and group.
+- `pivot_wider()` puts the two groups side by side.
+:::
+
+Then the test for each measure:
+
+```{r}
+tests <- long |>
+  summarise(
+    result = list(t.test(value ~ in_program)),
+    .by    = Measure
+  ) |>
+  mutate(
+    t  = map_dbl(result, \(x) x$statistic),
+    df = map_dbl(result, \(x) x$parameter),
+    p  = map_dbl(result, \(x) x$p.value)
+  ) |>
+  select(-result)
+tests
+```
+
+::: {.box .code}
+This is the hardest code in the training, so take it slowly:
+
+- `t.test(value ~ in_program)` compares `value` between the two groups. It gives back a **list** (Chapter 3), so we store it inside `list()`.
+- `map_dbl()` goes down the column of results and pulls one number out of each. `x$p.value` is the same `$` you've used all along.
+- The sign of *t* depends on the order. R takes the groups alphabetically, so this is No minus Yes, and a negative *t* means the program group scored higher. That's why No comes first in the table below.
+- R runs Welch's *t* test unless you say otherwise. It doesn't assume the groups have equal spread, and it's why `df` has decimals.
+:::
+
+*p* values need their own rule: three decimals, no leading zero, and `< .001` when tiny. Write it once as a function:
+
+```{r}
+format_p <- function(p) {
+  if_else(p < .001, "< .001", str_remove(sprintf("%.3f", p), "^0"))
+}
+format_p(c(0.0321, 0.2, 0.00004))
+```
+
+::: {.box .code}
+- `p < .001`: is it tiny? Then write `"< .001"`.
+- Otherwise, `sprintf("%.3f", p)` keeps three decimals, and `str_remove(..., "^0")` takes off the zero in front.
+- The last line tries it on three values. Always test a function you've written.
+:::
+
+Put the pieces together:
+
+```{r}
+table3 <- means |>
+  left_join(tests, by = "Measure") |>
+  mutate(
+    Measure = case_when(
+      Measure == "stress_fall" ~ "Stress, fall",
+      Measure == "stress_spring" ~ "Stress, spring",
+      Measure == "help_seeking" ~ "Help seeking"
+    ),
+    t  = sprintf("%.2f", t),
+    df = sprintf("%.1f", df),
+    p  = format_p(p)
+  ) |>
+  select(Measure, `No program M (SD)` = No,
+         `Program M (SD)` = Yes, t, df, p)
+```
+
+::: {.box .code}
+- `left_join()` adds the test results next to the means.
+- `case_when()` puts in the readable labels.
+- `sprintf()` and `format_p()` format the numbers.
+- `select()` sets the column order and renames two at once. Names with spaces need backticks.
+:::
+
+```{r, live=FALSE}
+apa3 <- table3 |>
+  apa_table(
+    number = 3,
+    title  = "Stress and Help Seeking by Program Membership",
+    note   = "Welch's *t* tests. A negative *t* means the program group scored higher. Stress was rated from 1 (*low*) to 10 (*high*), and help seeking from 1 (*never*) to 5 (*always*)."
+  ) |>
+  compose(i = 3, j = 2, part = "header",
+          value = as_paragraph("No program ", as_i("M"), " (", as_i("SD"), ")")) |>
+  compose(i = 3, j = 3, part = "header",
+          value = as_paragraph("Program ", as_i("M"), " (", as_i("SD"), ")"))
+apa3
+```
+
+::: {.box .code}
+- The first part is the same as before.
+- `i = 3, j = 2, part = "header"` points to one cell: row 3, column 2 of the header.
+- `as_paragraph()` builds the text for that cell from pieces, and `as_i()` makes a piece italic.
+:::
+
+`apa_table()` puts single symbols in italics on its own. When a heading mixes words and symbols, `compose()` lets you write it piece by piece, with `as_i()` around the italic parts. It's row 3 of the header because the number and title are rows 1 and 2.
+
+::: {.box .mistake}
+Three tests means three chances for a false alarm. Decide which comparisons matter before you look, and say how many you ran. And remember that students chose the program, so a difference here doesn't show that the program caused it.
+:::
+
+## Write about it, don't repeat it
+
+Mention every table by number in your text, and tell the reader what to look for. Don't read the numbers back to them:
+
+- **Less useful:** "The mean for fall stress was 6.21, the mean for spring stress was..."
+- **Better:** "As Table 3 shows, the two groups reported similar stress in the fall, but program members reported less in the spring."
+
+## Shortcuts, once you know the rules
+
+| Package | Good for |
+|---|---|
+| gtsummary | A participant table in one line with `tbl_summary()` |
+| apaTables | Correlation and ANOVA tables saved straight to Word |
+| rempsyc | `nice_table()`, an APA table built on flextable |
+
+They save time, but none of them writes your title or checks your decimals. That's still you, and now you know what to look for.
+
+::: {.box .remember}
+**The APA checklist.** Number in bold? Title in italics and Title Case? Three horizontal lines, no vertical ones? Plain-language labels? Symbols in italics? Decimals consistent? Abbreviations explained in the note? Mentioned in the text?
+:::
